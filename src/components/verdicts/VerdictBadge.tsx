@@ -9,6 +9,7 @@ interface VerdictBadgeProps {
   size?: 'sm' | 'md' | 'lg';
   showCount?: boolean;
   interactive?: boolean;
+  hideWhenEmpty?: boolean;
   className?: string;
 }
 
@@ -19,13 +20,14 @@ export default function VerdictBadge({
   size = 'md',
   showCount = true,
   interactive = true,
+  hideWhenEmpty = false,
   className = '',
 }: VerdictBadgeProps) {
   const { getSummary, openVerdictModal } = useVerdictStore();
   const summary = getSummary(tmdbId, mediaType);
 
   if (summary.totalVerdicts === 0) {
-    if (!interactive) return null;
+    if (!interactive || hideWhenEmpty) return null;
     return (
       <button
         onClick={() => openVerdictModal({ tmdbId, mediaType, mediaTitle })}
