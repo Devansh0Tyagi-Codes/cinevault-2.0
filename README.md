@@ -53,6 +53,11 @@ The entire interface is styled in a cohesive editorial palette:
   3. **Cast & Crew Leadership Carousel ([`CastCarousel.tsx`](src/components/details/CastCarousel.tsx)):** Responsive horizontal reel with actor portraits, character roles, initials fallback, and dedicated Director, Writer, Cinematographer, and TV Creator leadership cards.
   4. **Where to Watch ([`WhereToWatch.tsx`](src/components/details/WhereToWatch.tsx)):** Regional streaming availability defaulting to 🇮🇳 **India (`IN`)** with interactive region switching (`IN`, `US`, `GB`, `CA`, `AU`), categorized into Stream, Rent, and Buy sections with official provider logos, JustWatch deep links, and compliance attribution.
 
+### Milestone 4: Global Omni-Search & Command Palette
+- Platform-aware global search shortcut (`Ctrl+K` on Windows/Linux, `⌘K` on macOS, `Escape` to dismiss) plus responsive [`Navbar`](src/components/layout/Navbar.tsx) triggers across desktop, tablet, and mobile viewports (without hijacking external form inputs).
+- Debounced live TMDB `/search/multi` integration ([`useSearch.ts`](src/hooks/useSearch.ts), `350ms` debounce, skips `< 2`-character queries, React Query caching, `AbortSignal` cancellation).
+- Accessible ARIA combobox/listbox [`CommandPalette.tsx`](src/components/search/CommandPalette.tsx) displaying poster thumbnails (with SVG fallback), titles, release/first-air years, genres, TMDB ratings, and distinct **Movie** / **TV Show** badges, with keyboard navigation (`ArrowUp`/`ArrowDown`/`Enter`) straight into `/movie/:id` and `/tv/:id`.
+
 ---
 
 ## 📡 TMDB API Integration & React Query Architecture
@@ -77,6 +82,7 @@ The entire interface is styled in a cohesive editorial palette:
 | **Details** | `/tv/{id}/watch/providers` | Episodic show streaming availability powered by JustWatch |
 | **Details** | `/movie/{id}/release_dates` | Theatrical release dates and Indian/US age ratings |
 | **Details** | `/tv/{id}/content_ratings` | TV series content ratings (`U/A 16+`, `TV-MA`, etc.) |
+| **Search** | `/search/multi` | Live debounced multi-search across movies and TV series |
 
 ### React Query Hooks & Caching Strategy
 
@@ -88,6 +94,7 @@ All remote data is fetched and cached via TanStack Query (`@tanstack/react-query
 | `useMediaCredits(id, type)` | `['tmdb', type, id, 'credits', isMock]` | 24 hours | Fetches raw credits; normalizes cast and crew leadership. |
 | `useMediaVideos(id, type)` | `['tmdb', type, id, 'videos', isMock]` | 24 hours | Selects single best YouTube trailer (official first, trailer fallback; excludes teasers/clips). |
 | `useWatchProviders(id, type, region)` | `['tmdb', type, id, 'watch_providers', region, isMock]` | 1 hour | Dynamically queries country availability (default `IN`); normalizes provider lists. |
+| `useMultiSearch(rawQuery)` | `['tmdb', 'search', 'multi', debouncedQuery]` | 5 minutes | Debounces input (`350ms`), skips `< 2` chars, maps Movie & TV results cleanly with `AbortSignal`. |
 
 ### Anti-Deception & Live Error Handling
 - **No Silent Mock Substitution:** When a valid API key is present, remote API errors (HTTP 404, 500, network loss) are never silently replaced with mock data. Errors are surfaced directly via `ErrorCard` with explicit retry triggers (`refetch()`).
@@ -137,7 +144,7 @@ Open [http://localhost:5173](http://localhost:5173).
 
 ### 5. Automated Testing & Verification
 ```bash
-# Run Vitest test suite (72 tests across 6 files)
+# Run Vitest test suite (80 tests across 7 files)
 npm test
 
 # Run TypeScript compiler check
@@ -151,14 +158,14 @@ npm run build
 
 ## 📦 Current Scope & Upcoming Milestones
 
-| Feature | Milestone 3 Status | Future Roadmap Target |
+| Feature | Current Status | Future Roadmap Target |
 | :--- | :--- | :--- |
 | **Media Discovery & Details** | **Live TMDB Data** | Milestone 3 (Complete) |
 | **Cast, Crew, Trailers, Streaming** | **Live TMDB Data** | Milestone 3 (Complete) |
+| **Global Omni-Search (`Ctrl+K`)** | **Live TMDB Multi-Search** | Milestone 4 (Complete — Movies & TV Shows) |
+| **Actor Profiles (`/person/:id`)** | Scaffolding | Future Milestone (Filmmaker biography & filmography) |
 | **Community Verdicts** | Local Zustand Prototype | Milestone 5 (Supabase PostgreSQL persistence & live sync) |
 | **Watchlist / My Vault** | Local Toast Prototype | Milestone 6 (Supabase Auth & cloud watchlist sync) |
-| **Global Omni-Search (`Ctrl+K`)** | Scaffolding | Milestone 4 (Debounced multi-search across movies, TV, actors) |
-| **Actor Profiles (`/person/:id`)** | Scaffolding | Milestone 4 (Filmmaker biography & filmography) |
 
 ---
 

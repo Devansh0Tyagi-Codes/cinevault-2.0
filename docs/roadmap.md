@@ -17,7 +17,7 @@
 │ Milestone 2 │ Discovery Feeds & Live TMDB Integration   │ COMPLETED     │ `feat/m2-discovery`           │
 │ M2.5        │ Community Verdicts (UI & Local Store)     │ COMPLETED     │ `feat/m2-discovery`           │
 │ Milestone 3 │ Media Details, Cast, Trailers & Providers │ COMPLETED     │ `feat/m2-discovery`           │
-│ Milestone 4 │ Omni-Search & Command Palette (Ctrl+K)    │ UPCOMING      │ `feat/m4-search`              │
+│ Milestone 4 │ Global Omni-Search & Command Palette      │ COMPLETED     │ `feat/m2-discovery`           │
 │ Milestone 5 │ Supabase Auth & PostgreSQL Verdicts DB    │ UPCOMING      │ `feat/m5-backend`             │
 │ Milestone 6 │ Watchlist, Favorites & User Profiles      │ UPCOMING      │ `feat/m6-user-vault`          │
 │ Milestone 7 │ Reviews, Ratings & Comprehensive QA       │ UPCOMING      │ `feat/m7-qa-reviews`          │
@@ -62,10 +62,10 @@
   3. **Cast & Crew Leadership Carousel (`CastCarousel.tsx`):** Responsive horizontal reel with actor portraits, character roles, initials fallback, and dedicated Director, Writer, Cinematographer, and TV Creator leadership cards.
   4. **Where to Watch (`WhereToWatch.tsx`):** Regional streaming availability defaulting to 🇮🇳 **India (`IN`)** with interactive region switching (`IN`, `US`, `GB`, `CA`, `AU`), categorized into Stream, Rent, and Buy sections with official provider logos, JustWatch deep links, and compliance attribution.
 
-### Milestone 4: Global Omni-Search & Command Palette (Upcoming)
-- Instant fuzzy search across movies, TV series, actors, and directors.
-- Keyboard-driven command palette triggered with OS-aware shortcut (`Ctrl+K` on Windows/Linux, `⌘K` on macOS).
-- Dedicated Actor and Filmmaker profiles (`/person/:id`).
+### Milestone 4: Global Omni-Search & Command Palette (Completed)
+- Live debounced multi-search across movies and TV shows via TMDB `/search/multi` (`350ms` debounce, skips `< 2`-char queries, React Query caching, `AbortSignal` cancellation).
+- Keyboard-driven accessible `CommandPalette` modal (`Ctrl+K` on Windows/Linux, `Cmd+K` on macOS, `Escape`, `ArrowUp`/`ArrowDown`, `Enter`, input-focus guard) wired to `/movie/:id` and `/tv/:id` detail routes and responsive `Navbar` triggers.
+- Note: Dedicated Actor and Filmmaker profiles (`/person/:id`) remain scheduled separately; `'person'` search entries are intentionally excluded until `/person/:id` routes exist.
 
 ### Milestone 5: Supabase Authentication & PostgreSQL Database (Upcoming)
 - User registration, login, and OAuth session management.
