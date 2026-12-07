@@ -8,7 +8,7 @@ export default function LatestReleases() {
   const { data, isLoading, isError, error, refetch } = useNowPlayingMovies();
 
   return (
-    <section id="latest-releases" className="py-14 border-b border-[#6D8795] bg-[#446879]" aria-labelledby="latest-releases-title">
+    <section id="latest-releases" className="scroll-mt-16 sm:scroll-mt-20 py-14 border-b border-[#6D8795] bg-[#446879]" aria-labelledby="latest-releases-title">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Section Header with Polished Alignment & Hierarchy */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-[#6D8795]">

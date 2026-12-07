@@ -2,7 +2,7 @@ import { Bookmark, Sparkles, Shield, ArrowRight } from 'lucide-react';
 
 export default function WatchlistTeaser() {
   return (
-    <section id="watchlist-teaser" className="py-14 border-b border-[#6D8795] bg-[#385665]" aria-labelledby="vault-teaser-title">
+    <section id="watchlist-teaser" className="scroll-mt-16 sm:scroll-mt-20 py-14 border-b border-[#6D8795] bg-[#385665]" aria-labelledby="vault-teaser-title">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative rounded-2xl overflow-hidden bg-white border border-[#DEDFDC] p-8 sm:p-12 shadow-card text-[#202020]">
           <div className="max-w-2xl space-y-4">

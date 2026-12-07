@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Sparkles, MessageSquare, Flame } from 'lucide-react';
 import { useVerdictStore } from '@/stores/verdict-store';
 import { VERDICT_PRESETS } from '@/types/verdict';
@@ -15,7 +16,7 @@ export default function CommunityVerdictsShowcase() {
   ];
 
   return (
-    <section id="verdicts" className="py-14 border-b border-[#6D8795] bg-[#446879]" aria-labelledby="community-verdicts-title">
+    <section id="verdicts" className="scroll-mt-16 sm:scroll-mt-20 py-14 border-b border-[#6D8795] bg-[#446879]" aria-labelledby="community-verdicts-title">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#6D8795]">
@@ -55,8 +56,13 @@ export default function CommunityVerdictsShowcase() {
                   >
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-display text-base font-bold text-[#202020]">
-                          {film.title} <span className="text-[#686868] text-xs font-normal">({film.year})</span>
+                        <h4>
+                          <Link
+                            to={`/${film.mediaType}/${film.tmdbId}`}
+                            className="font-display text-base font-bold text-[#202020] hover:text-[#304957] transition-colors"
+                          >
+                            {film.title} <span className="text-[#686868] text-xs font-normal">({film.year})</span>
+                          </Link>
                         </h4>
                         <p className="text-[11px] font-mono text-[#686868] uppercase">
                           Consensus: <span className={`font-bold ${tagColor}`}>{summary.topVerdict}</span> ({summary.topVerdictPercentage}% of {summary.totalVerdicts} verdicts)

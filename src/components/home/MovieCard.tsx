@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Star, Bookmark, Calendar } from 'lucide-react';
 import { NormalizedMediaItem } from '@/types/media';
 import VerdictBadge from '@/components/verdicts/VerdictBadge';
@@ -36,13 +37,19 @@ export default function MovieCard({
     <div className="group relative flex flex-col rounded-xl bg-white border border-[#DEDFDC] overflow-hidden hover:border-[#6D8795] shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 text-[#202020]">
       {/* Poster Media Frame (Strict 2:3 Aspect Ratio) */}
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#F4F4F1]">
-        <img
-          src={imageSrc}
-          alt={`${item.title} poster`}
-          loading="lazy"
-          onError={() => setHasImageError(true)}
-          className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500 ease-out"
-        />
+        <Link
+          to={`/${item.mediaType}/${item.rawId}`}
+          className="block w-full h-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#304957]"
+          aria-label={`View details for ${item.title}`}
+        >
+          <img
+            src={imageSrc}
+            alt={`${item.title} poster`}
+            loading="lazy"
+            onError={() => setHasImageError(true)}
+            className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+          />
+        </Link>
 
         {/* Top Badges (Z-10 to prevent overlapping with any image artifacts) */}
         <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 z-10 pointer-events-none">
@@ -70,7 +77,7 @@ export default function MovieCard({
         {/* Quick Save Bookmark Action Button */}
         <button
           onClick={() => setIsSaved(!isSaved)}
-          className={`absolute bottom-2.5 right-2.5 z-10 p-2 rounded-lg backdrop-blur-sm border transition-all cursor-pointer shadow-subtle ${
+          className={`absolute bottom-2.5 right-2.5 z-20 p-2 rounded-lg backdrop-blur-sm border transition-all cursor-pointer shadow-subtle ${
             isSaved
               ? 'bg-[#304957] border-[#304957] text-white'
               : 'bg-white/90 border-[#DEDFDC] text-[#686868] hover:text-[#202020] hover:border-[#6D8795]'
@@ -83,7 +90,7 @@ export default function MovieCard({
 
         {/* Countdown Pill for Upcoming Movies */}
         {countdownDays !== undefined && (
-          <div className="absolute bottom-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-white/95 backdrop-blur-sm border border-[#304957]/40 text-[10px] font-mono text-[#304957] font-bold flex items-center space-x-1 shadow-subtle">
+          <div className="absolute bottom-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-white/95 backdrop-blur-sm border border-[#304957]/40 text-[10px] font-mono text-[#304957] font-bold flex items-center space-x-1 shadow-subtle pointer-events-none">
             <Calendar className="h-2.5 w-2.5" />
             <span>IN {countdownDays} DAYS</span>
           </div>
@@ -93,9 +100,14 @@ export default function MovieCard({
       {/* Card Content (Strictly outside poster frame to prevent title overlap) */}
       <div className="p-3.5 flex flex-col justify-between flex-1 space-y-2 bg-white">
         <div>
-          <h4 className="font-display text-sm font-bold text-[#202020] line-clamp-1 group-hover:text-[#304957] transition-colors">
-            {item.title}
-          </h4>
+          <Link
+            to={`/${item.mediaType}/${item.rawId}`}
+            className="block focus:outline-none focus:underline after:content-[''] after:absolute after:inset-0 after:z-[5]"
+          >
+            <h4 className="font-display text-sm font-bold text-[#202020] line-clamp-1 group-hover:text-[#304957] transition-colors">
+              {item.title}
+            </h4>
+          </Link>
           <p className="text-[11px] font-mono text-[#686868] flex items-center space-x-1.5 mt-0.5">
             <span>{item.year}</span>
             <span>•</span>
@@ -110,7 +122,7 @@ export default function MovieCard({
         </div>
 
         {/* Community Verdict Badge */}
-        <div className="pt-1">
+        <div className="pt-1 relative z-20">
           <VerdictBadge
             tmdbId={item.rawId}
             mediaType={item.mediaType}

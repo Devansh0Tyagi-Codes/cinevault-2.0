@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export default function Footer() {
   return (
     <footer className="bg-[#385665] border-t border-[#6D8795] text-[#E1E9ED] text-xs font-sans transition-colors" role="contentinfo">
@@ -26,13 +28,13 @@ export default function Footer() {
               Discovery
             </h4>
             <ul className="space-y-2 text-[#E1E9ED]">
-              <li><a href="#featured" className="hover:text-white transition-colors">Cinematic Hero</a></li>
-              <li><a href="#latest-releases" className="hover:text-white transition-colors">Latest Releases</a></li>
-              <li><a href="#coming-soon" className="hover:text-white transition-colors">Coming Soon</a></li>
-              <li><a href="#trending" className="hover:text-white transition-colors">Trending Movies</a></li>
-              <li><a href="#series" className="hover:text-white transition-colors">Popular TV Shows</a></li>
-              <li><a href="#calendar" className="hover:text-white transition-colors">Release Calendar</a></li>
-              <li><a href="#verdicts" className="hover:text-white transition-colors">Community Verdicts</a></li>
+              <li><Link to="/#featured" className="hover:text-white transition-colors">Cinematic Hero</Link></li>
+              <li><Link to="/#latest-releases" className="hover:text-white transition-colors">Latest Releases</Link></li>
+              <li><Link to="/#coming-soon" className="hover:text-white transition-colors">Coming Soon</Link></li>
+              <li><Link to="/#trending" className="hover:text-white transition-colors">Trending Movies</Link></li>
+              <li><Link to="/#series" className="hover:text-white transition-colors">Popular TV Shows</Link></li>
+              <li><Link to="/#calendar" className="hover:text-white transition-colors">Release Calendar</Link></li>
+              <li><Link to="/#verdicts" className="hover:text-white transition-colors">Community Verdicts</Link></li>
             </ul>
           </div>
 

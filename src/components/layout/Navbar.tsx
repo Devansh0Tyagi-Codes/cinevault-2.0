@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Search, Globe2, Menu, X, Bookmark, Clapperboard, Calendar, Sparkles } from 'lucide-react';
 import { useUIStore } from '@/stores/ui-store';
 import { getPlatformShortcut } from '@/lib/platform';
@@ -9,13 +10,13 @@ export default function Navbar() {
   const shortcut = getPlatformShortcut();
 
   return (
-    <header className="sticky top-0 z-40 bg-[#446879]/95 backdrop-blur-md border-b border-[#6D8795] transition-colors">
+    <header className="sticky top-0 z-40 transform-gpu bg-[#446879] border-b border-[#6D8795] transition-colors">
       {/* Primary Navigation Bar */}
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between" aria-label="Main Navigation">
         {/* Brand Wordmark */}
         <div className="flex items-center space-x-6">
-          <a
-            href="/"
+          <Link
+            to="/"
             className="flex items-center space-x-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded"
           >
             <div className="h-8 w-8 rounded-lg bg-white flex items-center justify-center text-[#304957] shadow-subtle">
@@ -29,54 +30,54 @@ export default function Navbar() {
                 2.0
               </span>
             </div>
-          </a>
+          </Link>
 
           {/* Desktop Primary Links */}
           <div className="hidden lg:flex items-center space-x-6 text-[13px] font-medium tracking-wide text-[#E1E9ED]">
-            <a
-              href="#featured"
+            <Link
+              to="/#featured"
               className="hover:text-white transition-colors py-1"
             >
               Featured
-            </a>
-            <a
-              href="#latest-releases"
+            </Link>
+            <Link
+              to="/#latest-releases"
               className="hover:text-white transition-colors py-1 flex items-center space-x-1"
             >
               <span>Latest Releases</span>
-            </a>
-            <a
-              href="#coming-soon"
+            </Link>
+            <Link
+              to="/#coming-soon"
               className="hover:text-white transition-colors py-1"
             >
               Coming Soon
-            </a>
-            <a
-              href="#trending"
+            </Link>
+            <Link
+              to="/#trending"
               className="hover:text-white transition-colors py-1"
             >
               Trending
-            </a>
-            <a
-              href="#series"
+            </Link>
+            <Link
+              to="/#series"
               className="hover:text-white transition-colors py-1"
             >
               Series
-            </a>
-            <a
-              href="#calendar"
+            </Link>
+            <Link
+              to="/#calendar"
               className="hover:text-white transition-colors py-1 flex items-center space-x-1"
             >
               <Calendar className="h-3 w-3 text-[#C4D2D9]" />
               <span>Calendar</span>
-            </a>
-            <a
-              href="#verdicts"
+            </Link>
+            <Link
+              to="/#verdicts"
               className="hover:text-white transition-colors py-1 flex items-center space-x-1 text-white font-semibold"
             >
               <Sparkles className="h-3 w-3 text-[#C4D2D9]" />
               <span>Verdicts</span>
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -107,15 +108,15 @@ export default function Navbar() {
           </button>
 
           {/* Vault Saved Trigger */}
-          <a
-            href="#watchlist-teaser"
+          <Link
+            to="/#watchlist-teaser"
             className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#527789] hover:bg-[#385665] border border-[#6D8795] text-white text-xs font-medium transition-colors shadow-subtle"
             title="Open Watchlist"
             aria-label="Open Watchlist"
           >
             <Bookmark className="h-3.5 w-3.5 text-[#C4D2D9]" />
             <span className="hidden xl:inline">My Vault</span>
-          </a>
+          </Link>
         </div>
 
         {/* Mobile Menu & Search Button */}
@@ -142,75 +143,65 @@ export default function Navbar() {
       {isMobileMenuOpen && (
         <div className="lg:hidden border-b border-[#6D8795] bg-[#446879] px-6 py-6 animate-in fade-in slide-in-from-top-2 duration-200 shadow-card">
           <div className="flex flex-col space-y-4 font-display text-base text-white">
-            <a
-              href="#featured"
+            <Link
+              to="/#featured"
               onClick={() => setIsMobileMenuOpen(false)}
               className="py-1 hover:text-[#E1E9ED] transition-colors"
             >
               Featured Spotlight
-            </a>
-            <a
-              href="#latest-releases"
+            </Link>
+            <Link
+              to="/#latest-releases"
               onClick={() => setIsMobileMenuOpen(false)}
               className="py-1 hover:text-[#E1E9ED] transition-colors"
             >
               Latest Movie Releases
-            </a>
-            <a
-              href="#coming-soon"
+            </Link>
+            <Link
+              to="/#coming-soon"
               onClick={() => setIsMobileMenuOpen(false)}
               className="py-1 hover:text-[#E1E9ED] transition-colors"
             >
               Coming Soon
-            </a>
-            <a
-              href="#trending"
+            </Link>
+            <Link
+              to="/#trending"
               onClick={() => setIsMobileMenuOpen(false)}
               className="py-1 hover:text-[#E1E9ED] transition-colors"
             >
               Trending Movies
-            </a>
-            <a
-              href="#series"
+            </Link>
+            <Link
+              to="/#series"
               onClick={() => setIsMobileMenuOpen(false)}
               className="py-1 hover:text-[#E1E9ED] transition-colors"
             >
               Popular TV Shows
-            </a>
-            <a
-              href="#calendar"
+            </Link>
+            <Link
+              to="/#calendar"
               onClick={() => setIsMobileMenuOpen(false)}
               className="py-1 flex items-center space-x-2 text-[#E1E9ED] hover:text-white"
             >
               <Calendar className="h-4 w-4" />
               <span>Release Calendar</span>
-            </a>
-            <a
-              href="#verdicts"
+            </Link>
+            <Link
+              to="/#verdicts"
               onClick={() => setIsMobileMenuOpen(false)}
               className="py-1 flex items-center space-x-2 font-medium text-white"
             >
               <Sparkles className="h-4 w-4 text-[#C4D2D9]" />
               <span>Community Verdicts</span>
-            </a>
-            <a
-              href="#watchlist-teaser"
+            </Link>
+            <Link
+              to="/#watchlist-teaser"
               onClick={() => setIsMobileMenuOpen(false)}
               className="py-1 text-[#E1E9ED] hover:text-white flex items-center space-x-2"
             >
               <Bookmark className="h-4 w-4 text-[#C4D2D9]" />
-              <span>Personal Watchlist</span>
-            </a>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-[#6D8795] flex items-center justify-between text-xs font-mono text-[#C4D2D9]">
-            <span>ACTIVE REGION: {preferredRegion}</span>
-            <button
-              onClick={() => setPreferredRegion(preferredRegion === 'IN' ? 'US' : 'IN')}
-              className="underline text-white font-medium"
-            >
-              Switch to {preferredRegion === 'IN' ? 'US' : 'IN'}
-            </button>
+              <span>My Watchlist</span>
+            </Link>
           </div>
         </div>
       )}

@@ -8,7 +8,7 @@ export default function TopRatedSection() {
   const { data, isLoading, isError, error, refetch } = useTopRated();
 
   return (
-    <section id="top-rated" className="py-12 border-b border-[#6D8795] bg-[#446879]" aria-labelledby="top-rated-title">
+    <section id="top-rated" className="scroll-mt-16 sm:scroll-mt-20 py-12 border-b border-[#6D8795] bg-[#446879]" aria-labelledby="top-rated-title">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-[#6D8795]">

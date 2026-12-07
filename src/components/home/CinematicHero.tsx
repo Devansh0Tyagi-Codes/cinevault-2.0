@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Bookmark, Star, Play, Clapperboard } from 'lucide-react';
 import { useTrendingMovies } from '@/hooks/useTMDB';
 import MediaSkeleton from '@/components/common/MediaSkeleton';
@@ -54,7 +55,7 @@ export default function CinematicHero() {
   }
 
   return (
-    <section id="featured" className="relative pt-4 pb-14 border-b border-[#6D8795] bg-[#446879] overflow-hidden" aria-labelledby="hero-title">
+    <section id="featured" className="scroll-mt-16 sm:scroll-mt-20 relative pt-4 pb-14 border-b border-[#6D8795] bg-[#446879] overflow-hidden" aria-labelledby="hero-title">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Mock Mode Alert Banner (If credentials are missing) */}
         {data?.isMockMode && <MockModeBadge className="mb-2" />}
@@ -133,13 +134,13 @@ export default function CinematicHero() {
 
                 {/* High-Contrast Action Buttons */}
                 <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                  <a
-                    href="#latest-releases"
+                  <Link
+                    to={`/${heroItem.mediaType}/${heroItem.rawId}`}
                     className="inline-flex items-center space-x-2 px-6 py-3 rounded-xl bg-white hover:bg-[#E1E9ED] text-[#304957] font-display text-xs font-extrabold tracking-wider transition-all shadow-card cursor-pointer"
                   >
                     <Play className="h-3.5 w-3.5 fill-[#304957] text-[#304957]" />
                     <span>EXPLORE TITLE</span>
-                  </a>
+                  </Link>
 
                   <button
                     onClick={handleSaveToggle}

@@ -8,7 +8,7 @@ export default function ComingSoon() {
   const { data, isLoading, isError, error, refetch } = useUpcomingMovies();
 
   return (
-    <section id="coming-soon" className="py-12 border-b border-[#6D8795] bg-[#385665]" aria-labelledby="coming-soon-title">
+    <section id="coming-soon" className="scroll-mt-16 sm:scroll-mt-20 py-12 border-b border-[#6D8795] bg-[#385665]" aria-labelledby="coming-soon-title">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-[#6D8795]">

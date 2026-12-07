@@ -8,7 +8,7 @@ export default function PopularSeries() {
   const { data, isLoading, isError, error, refetch } = usePopularSeries();
 
   return (
-    <section id="series" className="py-12 border-b border-[#6D8795] bg-[#385665]" aria-labelledby="popular-tv-title">
+    <section id="series" className="scroll-mt-16 sm:scroll-mt-20 py-12 border-b border-[#6D8795] bg-[#385665]" aria-labelledby="popular-tv-title">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-[#6D8795]">
