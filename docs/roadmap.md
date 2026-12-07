@@ -1,8 +1,8 @@
 # CineVault 2.0 — Product Roadmap & Milestone Matrix
 
 **Updated:** November 2026  
-**Product Strategy:** Premium Dark Cinematic Movie Discovery & Release-Tracking Platform  
-**Visual Direction:** Dark Cinematic Discovery (inspired by Moctale's product philosophy; original CineVault identity)  
+**Product Strategy:** Premium Editorial Movie Discovery, Community Consensus & Release-Tracking Platform  
+**Visual Direction:** Premium Blue-Grey Editorial (`#446879` canvas, `#385665` alternate, `#527789` surface, white cards `#FFFFFF`)
 
 ---
 
@@ -12,11 +12,11 @@
 ┌─────────────┬───────────────────────────────────────────┬───────────────┬───────────────────────────────┐
 │ Milestone   │ Objective / Capability                    │ Status        │ Target Branch                 │
 ├─────────────┼───────────────────────────────────────────┼───────────────┼───────────────────────────────┤
-│ Milestone 0 │ Foundation, Scaffolding & CI Pipeline     │ COMPLETED     │ `feat/m0-scaffolding` (34cb935│
-│ Milestone 1 │ Shell & Layout (Editorial Proto)          │ COMPLETED     │ `feat/m1-shell` (c35ad13)     │
-│ Milestone 2 │ Dark Cinematic Discovery & TMDB Services  │ IN PROGRESS   │ `feat/m2-discovery`           │
-│ M2.5        │ Community Verdicts (UI & Local Store)     │ UPCOMING      │ `feat/m2-discovery`           │
-│ Milestone 3 │ Media Details, Trailers & Watch Providers │ UPCOMING      │ `feat/m3-details`             │
+│ Milestone 0 │ Foundation, Scaffolding & CI Pipeline     │ COMPLETED     │ `feat/m0-scaffolding`         │
+│ Milestone 1 │ Shell & Layout (Editorial Proto)          │ COMPLETED     │ `feat/m1-shell`               │
+│ Milestone 2 │ Discovery Feeds & Live TMDB Integration   │ COMPLETED     │ `feat/m2-discovery`           │
+│ M2.5        │ Community Verdicts (UI & Local Store)     │ COMPLETED     │ `feat/m2-discovery`           │
+│ Milestone 3 │ Media Details, Cast, Trailers & Providers │ COMPLETED     │ `feat/m2-discovery`           │
 │ Milestone 4 │ Omni-Search & Command Palette (Ctrl+K)    │ UPCOMING      │ `feat/m4-search`              │
 │ Milestone 5 │ Supabase Auth & PostgreSQL Verdicts DB    │ UPCOMING      │ `feat/m5-backend`             │
 │ Milestone 6 │ Watchlist, Favorites & User Profiles      │ UPCOMING      │ `feat/m6-user-vault`          │
@@ -36,56 +36,56 @@
 - Commit: `34cb935`.
 
 ### Milestone 1: Layout Foundations (Completed)
-- Modern Film Journal prototype shell, accessibility landmarks, responsive viewport tests.
+- Shell layout, sticky header, responsive navigation drawer, accessibility skip link, footer.
 - Commit: `c35ad13`.
 
-### Milestone 2: Dark Cinematic Discovery & Live TMDB Feeds (Current)
-- Complete visual transition to **Dark Cinematic Discovery** (`#0B0C0E` canvas, `#14161B` surface, amber/gold accents).
-- Working TMDB client, resilient bounded backoff, image URL fallbacks, React Query caching.
+### Milestone 2 & 2.1: Discovery Feeds & Live TMDB Services (Completed)
+- Transitioned to **Premium Blue-Grey Editorial** palette (`#446879` canvas, `#385665` alternate, `#527789` surface, white cards).
+- Live TMDB v3 API client with exponential backoff and rate-limit handling.
 - 9 prioritized homepage discovery sections:
-  1. Featured Movie / Cinematic Hero
-  2. Latest Movie Releases (`now_playing`)
-  3. Coming Soon (`upcoming`)
-  4. Trending Movies (`trending/movie/week`)
-  5. Popular TV Shows (`tv/popular` or `trending/tv/week`)
-  6. Top Rated Movies (`movie/top_rated`)
+  1. Featured Movie / Cinematic Hero Spotlight
+  2. Latest Movie Releases (`/movie/now_playing`)
+  3. Coming Soon (`/movie/upcoming`)
+  4. Trending Movies (`/trending/movie/week`)
+  5. Popular TV Shows (`/tv/popular`)
+  6. Top Rated Movies (`/movie/top_rated`)
   7. Release Calendar Radar (Theatrical vs Streaming)
-  8. Community Verdicts Showcase (UI Prototype)
+  8. Community Verdicts Showcase (UI Prototype with live consensus recalculation)
   9. Personalized Watchlist Teaser
 
-### Milestone 2.5: Community Feature — The Verdict (UI & Client State)
-- 8 Curated presets (*Masterpiece*, *Must Watch*, *Mind Blowing*, *Banger*, *Worth It*, *One Time Watch*, *Overrated*, *Disappointing*) + custom verdict input (<= 30 chars).
-- Verdict modal, breakdown percentage bar, and recent community submissions ticker.
-- Client-side store with clearly labeled demonstration mode (waiting for Supabase auth in M5).
+### Milestone 3: Deep Media Details, Cast & Crew, Dynamic Trailers & Streaming Providers (Completed)
+- Full client-side routing via `react-router-dom` v6 (`/`, `/movie/:id`, `/tv/:id`).
+- Discovery card navigation linking across all 9 discovery sections.
+- Four-section cinematic detail experience:
+  1. **Cinematic Media Detail Hero (`MediaDetailHero.tsx`):** Backdrop with blue-grey scrims, 2:3 official poster, runtime or seasons/episodes count, regional certifications (`UA (IN)` or non-deceptive `PG-13 (US)`), TMDB score, tagline, synopsis, Watch Trailer CTA, Save to Vault CTA, and Cast Verdict CTA.
+  2. **Dynamic Trailer Player (`TrailerPlayer.tsx`):** Responsive 16:9 single-trailer embed using `youtube-nocookie.com`, no autoplay, prioritizing official YouTube trailers with clean unavailable fallback and external YouTube link.
+  3. **Cast & Crew Leadership Carousel (`CastCarousel.tsx`):** Responsive horizontal reel with actor portraits, character roles, initials fallback, and dedicated Director, Writer, Cinematographer, and TV Creator leadership cards.
+  4. **Where to Watch (`WhereToWatch.tsx`):** Regional streaming availability defaulting to 🇮🇳 **India (`IN`)** with interactive region switching (`IN`, `US`, `GB`, `CA`, `AU`), categorized into Stream, Rent, and Buy sections with official provider logos, JustWatch deep links, and compliance attribution.
 
-### Milestone 3: Media Details, Modal Viewers & Trailers
-- Deep detail pages (`/movie/:id`, `/tv/:id`) and quick-view modals.
-- YouTube trailer embeds with lazy loading.
-- Official watch provider badges (powered by TMDB `watch/providers`).
-
-### Milestone 4: Global Omni-Search & Command Palette
+### Milestone 4: Global Omni-Search & Command Palette (Upcoming)
 - Instant fuzzy search across movies, TV series, actors, and directors.
 - Keyboard-driven command palette triggered with OS-aware shortcut (`Ctrl+K` on Windows/Linux, `⌘K` on macOS).
+- Dedicated Actor and Filmmaker profiles (`/person/:id`).
 
-### Milestone 5: Supabase Authentication & PostgreSQL Database
+### Milestone 5: Supabase Authentication & PostgreSQL Database (Upcoming)
 - User registration, login, and OAuth session management.
 - Live PostgreSQL `community_verdicts` table with Row Level Security (RLS).
-- Live cloud persistence replacing mock verdict data.
+- Real-time cloud persistence replacing client-side demonstration store.
 
-### Milestone 6: Personal Watchlist, Favorites & User Profiles
-- User vault to save, rate, and organize watched films.
-- User profile page showing their verdicts and custom lists.
+### Milestone 6: Personal Watchlist, Favorites & User Profiles (Upcoming)
+- User vault to save, rate, and organize watched films and series.
+- Cloud-persisted watchlist with optimistic UI updates.
 
-### Milestone 7: Reviews, Social Ratings & Comprehensive Test Suite
-- Extended written reviews and detailed ratings.
+### Milestone 7: Reviews, Social Ratings & Comprehensive Test Suite (Upcoming)
+- Extended written reviews and star ratings.
 - E2E testing with Playwright, full WCAG 2.1 AA automated audit.
 
-### Milestone 8: Release Radar Engine
+### Milestone 8: Release Radar Engine (Upcoming)
 - Live theatrical release dates vs streaming platform availability.
 - Countdown reminders and notifications.
 
-### Milestone 9: AI Movie Recommendations
-- Smart natural language film discovery ("films that feel like Blade Runner 2049 meets Arrival").
+### Milestone 9: AI Movie Recommendations (Upcoming)
+- Natural language film discovery grounded in TMDB data.
 
-### Milestone 10: PWA, Offline & Production Deployment
-- Service worker, offline viewing of user watchlist, Vercel/Netlify deployment.
+### Milestone 10: PWA, Offline & Production Deployment (Upcoming)
+- Service worker, offline viewing of user watchlist, production launch.
