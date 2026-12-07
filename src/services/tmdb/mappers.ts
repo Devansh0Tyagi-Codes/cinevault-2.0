@@ -8,6 +8,7 @@ import {
   TMDBRawWatchProvidersResponse,
   TMDBRawReleaseDatesResponse,
   TMDBRawContentRatingsResponse,
+  TMDBRawMultiSearchItem,
 } from '@/types/tmdb';
 import { NormalizedMediaItem } from '@/types/media';
 import {
@@ -449,4 +450,63 @@ export function mapWatchProvidersToDomain(
     rent: mapItems(regionData.rent),
     buy: mapItems(regionData.buy),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 4: Multi-Search Domain Mapper
+// ---------------------------------------------------------------------------
+
+/**
+ * Normalizes mixed TMDB `/search/multi` results into movie & TV domain items.
+ * Filters strictly to `movie` and `tv` items (excluding `person` entries) and
+ * reuses existing movie/TV normalizers for consistent artwork & year fallbacks.
+ */
+export function mapMultiSearchToDomain(
+  results: TMDBRawMultiSearchItem[] | undefined,
+  genreMap?: Map<number, string>
+): NormalizedMediaItem[] {
+  if (!results || results.length === 0) return [];
+
+  const normalized: NormalizedMediaItem[] = [];
+
+  for (const item of results) {
+    if (!item || !item.id || item.id <= 0) continue;
+
+    if (item.media_type === 'movie') {
+      const rawMovie: TMDBRawMovie = {
+        id: item.id,
+        title: item.title || item.original_title || 'Untitled Feature',
+        original_title: item.original_title,
+        overview: item.overview || '',
+        poster_path: item.poster_path ?? null,
+        backdrop_path: item.backdrop_path ?? null,
+        release_date: item.release_date,
+        vote_average: item.vote_average ?? 0,
+        vote_count: item.vote_count ?? 0,
+        popularity: item.popularity ?? 0,
+        genre_ids: item.genre_ids,
+        adult: item.adult,
+        original_language: item.original_language,
+      };
+      normalized.push(mapTMDBMovieToNormalized(rawMovie, genreMap));
+    } else if (item.media_type === 'tv') {
+      const rawTV: TMDBRawTVShow = {
+        id: item.id,
+        name: item.name || item.original_name || 'Untitled Series',
+        original_name: item.original_name,
+        overview: item.overview || '',
+        poster_path: item.poster_path ?? null,
+        backdrop_path: item.backdrop_path ?? null,
+        first_air_date: item.first_air_date,
+        vote_average: item.vote_average ?? 0,
+        vote_count: item.vote_count ?? 0,
+        popularity: item.popularity ?? 0,
+        genre_ids: item.genre_ids,
+        original_language: item.original_language,
+      };
+      normalized.push(mapTMDBTVToNormalized(rawTV, genreMap));
+    }
+  }
+
+  return normalized;
 }

@@ -190,3 +190,28 @@ export interface TMDBRawContentRatingsResponse {
   id: number;
   results: TMDBRawContentRatingItem[];
 }
+
+// ---------------------------------------------------------------------------
+// Milestone 4: Global Multi-Search (/search/multi)
+// ---------------------------------------------------------------------------
+
+export interface TMDBRawMultiSearchItem {
+  id: number;
+  media_type: 'movie' | 'tv' | 'person' | string;
+  title?: string;
+  original_title?: string;
+  name?: string;
+  original_name?: string;
+  overview?: string;
+  poster_path?: string | null;
+  backdrop_path?: string | null;
+  profile_path?: string | null;
+  release_date?: string;
+  first_air_date?: string;
+  vote_average?: number;
+  vote_count?: number;
+  popularity?: number;
+  genre_ids?: number[];
+  adult?: boolean;
+  original_language?: string;
+}

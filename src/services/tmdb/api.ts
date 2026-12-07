@@ -11,6 +11,7 @@ import {
   TMDBRawWatchProvidersResponse,
   TMDBRawReleaseDatesResponse,
   TMDBRawContentRatingsResponse,
+  TMDBRawMultiSearchItem,
 } from '@/types/tmdb';
 import { tmdbFetch } from './client';
 
@@ -197,4 +198,23 @@ export async function getTVContentRatings(
   signal?: AbortSignal
 ): Promise<TMDBRawContentRatingsResponse> {
   return tmdbFetch<TMDBRawContentRatingsResponse>(`/tv/${id}/content_ratings`, { signal });
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 4: Global Multi-Search (Movies & TV Shows)
+// ---------------------------------------------------------------------------
+
+export async function searchMulti(
+  query: string,
+  page = 1,
+  signal?: AbortSignal
+): Promise<TMDBPaginatedResponse<TMDBRawMultiSearchItem>> {
+  return tmdbFetch<TMDBPaginatedResponse<TMDBRawMultiSearchItem>>('/search/multi', {
+    params: {
+      query,
+      page,
+      include_adult: false,
+    },
+    signal,
+  });
 }
