@@ -6,10 +6,8 @@ import MediaDetailPage from '@/components/details/MediaDetailPage';
 import Footer from '@/components/layout/Footer';
 import VerdictModal from '@/components/verdicts/VerdictModal';
 import ScrollManager from '@/components/common/ScrollManager';
-import { useUIStore } from '@/stores/ui-store';
-import { getPlatformShortcut } from '@/lib/platform';
+import CommandPalette from '@/components/search/CommandPalette';
 import { MediaType } from '@/types/media';
-import { Search, X } from 'lucide-react';
 
 function MediaDetailRoute({ mediaType }: { mediaType: MediaType }) {
   const { id } = useParams<{ id: string }>();
@@ -29,9 +27,6 @@ const queryClient = new QueryClient({
 });
 
 export default function App() {
-  const { isCommandPaletteOpen, toggleCommandPalette } = useUIStore();
-  const shortcut = getPlatformShortcut();
-
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
@@ -71,54 +66,8 @@ export default function App() {
           {/* Community Verdict Submission & Detail Modal */}
           <VerdictModal />
 
-          {/* Omni-Search Prototype Dialog (Active in Milestone 4) */}
-          {isCommandPaletteOpen && (
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="search-dialog-title"
-              className="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
-              onClick={toggleCommandPalette}
-            >
-              <div
-                className="w-full max-w-xl bg-white border border-[#DEDFDC] rounded-xl shadow-card-hover p-6 space-y-4"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="flex items-center justify-between pb-3 border-b border-[#DEDFDC]">
-                  <div className="flex items-center space-x-3 text-[#202020]">
-                    <Search className="h-4 w-4 text-[#304957]" />
-                    <h3 id="search-dialog-title" className="font-display text-base font-bold text-[#202020]">
-                      Omni-Search Cinema
-                    </h3>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <kbd className="px-2 py-0.5 text-[10px] font-mono bg-[#F4F4F1] border border-[#DEDFDC] rounded text-[#686868] font-semibold">
-                      {shortcut}
-                    </kbd>
-                    <button
-                      onClick={toggleCommandPalette}
-                      className="p-1 text-[#686868] hover:text-[#202020] hover:bg-[#F4F4F1] rounded transition-colors"
-                      aria-label="Close search"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <input
-                    type="text"
-                    readOnly
-                    value="Search movies, TV series, directors, release dates..."
-                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-[#F4F4F1] border border-[#DEDFDC] rounded-lg text-[#202020] focus:outline-none"
-                  />
-                  <p className="text-[11px] font-mono text-[#686868] leading-relaxed">
-                    Prototype trigger active. Live debounced multi-search across movies, TV series, and filmmakers connects in <strong>Milestone 4</strong>.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
+          {/* Global Omni-Search Command Palette (Milestone 4) */}
+          <CommandPalette />
         </div>
       </BrowserRouter>
     </QueryClientProvider>

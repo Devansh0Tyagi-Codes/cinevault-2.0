@@ -6,7 +6,12 @@ import { getPlatformShortcut } from '@/lib/platform';
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { preferredRegion, setPreferredRegion, toggleCommandPalette } = useUIStore();
+  const {
+    preferredRegion,
+    setPreferredRegion,
+    isCommandPaletteOpen,
+    toggleCommandPalette,
+  } = useUIStore();
   const shortcut = getPlatformShortcut();
 
   return (
@@ -85,12 +90,18 @@ export default function Navbar() {
         <div className="hidden md:flex items-center space-x-3">
           {/* Omni-Search Platform-Aware Trigger */}
           <button
-            onClick={toggleCommandPalette}
-            className="flex items-center space-x-2.5 px-3 py-1.5 rounded-lg bg-[#527789] hover:bg-[#385665] border border-[#6D8795] text-[#E1E9ED] hover:text-white text-xs transition-colors cursor-pointer group shadow-subtle"
+            type="button"
+            onClick={() => {
+              setIsMobileMenuOpen(false);
+              toggleCommandPalette();
+            }}
+            className="flex items-center space-x-2.5 px-3 py-1.5 rounded-lg bg-[#527789] hover:bg-[#385665] border border-[#6D8795] text-[#E1E9ED] hover:text-white text-xs transition-colors cursor-pointer group shadow-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             aria-label="Open Omni-Search Command Palette"
+            aria-haspopup="dialog"
+            aria-expanded={isCommandPaletteOpen}
           >
             <Search className="h-3.5 w-3.5 text-[#C4D2D9] group-hover:text-white transition-colors" />
-            <span className="font-sans">Search cinema...</span>
+            <span className="font-sans">Search movies &amp; TV...</span>
             <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-[#385665] border border-[#6D8795] rounded text-[#C4D2D9] font-semibold">
               {shortcut}
             </kbd>
@@ -122,13 +133,20 @@ export default function Navbar() {
         {/* Mobile Menu & Search Button */}
         <div className="flex items-center space-x-2 lg:hidden">
           <button
-            onClick={toggleCommandPalette}
-            className="p-2 text-[#E1E9ED] hover:text-white border border-[#6D8795] rounded-lg bg-[#527789]"
+            type="button"
+            onClick={() => {
+              setIsMobileMenuOpen(false);
+              toggleCommandPalette();
+            }}
+            className="md:hidden p-2 text-[#E1E9ED] hover:text-white border border-[#6D8795] rounded-lg bg-[#527789] hover:bg-[#385665] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             aria-label="Open Search"
+            aria-haspopup="dialog"
+            aria-expanded={isCommandPaletteOpen}
           >
             <Search className="h-4 w-4" />
           </button>
           <button
+            type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className="p-2 text-white border border-[#6D8795] rounded-lg bg-[#527789] hover:bg-[#385665]"
             aria-label="Toggle Navigation Menu"
@@ -143,6 +161,25 @@ export default function Navbar() {
       {isMobileMenuOpen && (
         <div className="lg:hidden border-b border-[#6D8795] bg-[#446879] px-6 py-6 animate-in fade-in slide-in-from-top-2 duration-200 shadow-card">
           <div className="flex flex-col space-y-4 font-display text-base text-white">
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                toggleCommandPalette();
+              }}
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-[#527789] hover:bg-[#385665] border border-[#6D8795] text-sm font-sans text-[#E1E9ED] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              aria-label="Search Movies and TV Shows"
+              aria-haspopup="dialog"
+              aria-expanded={isCommandPaletteOpen}
+            >
+              <span className="flex items-center space-x-2.5">
+                <Search className="h-4 w-4 text-[#C4D2D9]" />
+                <span>Search movies &amp; TV...</span>
+              </span>
+              <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-[#385665] border border-[#6D8795] rounded text-[#C4D2D9] font-semibold">
+                {shortcut}
+              </kbd>
+            </button>
             <Link
               to="/#featured"
               onClick={() => setIsMobileMenuOpen(false)}
