@@ -4,6 +4,13 @@ import {
   TMDBPaginatedResponse,
   TMDBGenreResponse,
   TMDBGenre,
+  TMDBRawMovieDetails,
+  TMDBRawTVDetails,
+  TMDBRawCreditsResponse,
+  TMDBRawVideosResponse,
+  TMDBRawWatchProvidersResponse,
+  TMDBRawReleaseDatesResponse,
+  TMDBRawContentRatingsResponse,
 } from '@/types/tmdb';
 import { tmdbFetch } from './client';
 
@@ -116,4 +123,78 @@ export async function discoverByGenre(
     },
     signal,
   });
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 3: Details, Credits, Videos, Providers & Content Ratings
+// ---------------------------------------------------------------------------
+
+export async function getMovieDetails(
+  id: number,
+  signal?: AbortSignal
+): Promise<TMDBRawMovieDetails> {
+  return tmdbFetch<TMDBRawMovieDetails>(`/movie/${id}`, { signal });
+}
+
+export async function getMovieCredits(
+  id: number,
+  signal?: AbortSignal
+): Promise<TMDBRawCreditsResponse> {
+  return tmdbFetch<TMDBRawCreditsResponse>(`/movie/${id}/credits`, { signal });
+}
+
+export async function getMovieVideos(
+  id: number,
+  signal?: AbortSignal
+): Promise<TMDBRawVideosResponse> {
+  return tmdbFetch<TMDBRawVideosResponse>(`/movie/${id}/videos`, { signal });
+}
+
+export async function getMovieWatchProviders(
+  id: number,
+  signal?: AbortSignal
+): Promise<TMDBRawWatchProvidersResponse> {
+  return tmdbFetch<TMDBRawWatchProvidersResponse>(`/movie/${id}/watch/providers`, { signal });
+}
+
+export async function getMovieReleaseDates(
+  id: number,
+  signal?: AbortSignal
+): Promise<TMDBRawReleaseDatesResponse> {
+  return tmdbFetch<TMDBRawReleaseDatesResponse>(`/movie/${id}/release_dates`, { signal });
+}
+
+export async function getTVDetails(
+  id: number,
+  signal?: AbortSignal
+): Promise<TMDBRawTVDetails> {
+  return tmdbFetch<TMDBRawTVDetails>(`/tv/${id}`, { signal });
+}
+
+export async function getTVCredits(
+  id: number,
+  signal?: AbortSignal
+): Promise<TMDBRawCreditsResponse> {
+  return tmdbFetch<TMDBRawCreditsResponse>(`/tv/${id}/credits`, { signal });
+}
+
+export async function getTVVideos(
+  id: number,
+  signal?: AbortSignal
+): Promise<TMDBRawVideosResponse> {
+  return tmdbFetch<TMDBRawVideosResponse>(`/tv/${id}/videos`, { signal });
+}
+
+export async function getTVWatchProviders(
+  id: number,
+  signal?: AbortSignal
+): Promise<TMDBRawWatchProvidersResponse> {
+  return tmdbFetch<TMDBRawWatchProvidersResponse>(`/tv/${id}/watch/providers`, { signal });
+}
+
+export async function getTVContentRatings(
+  id: number,
+  signal?: AbortSignal
+): Promise<TMDBRawContentRatingsResponse> {
+  return tmdbFetch<TMDBRawContentRatingsResponse>(`/tv/${id}/content_ratings`, { signal });
 }
