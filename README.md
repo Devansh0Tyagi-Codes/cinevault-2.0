@@ -1,149 +1,191 @@
 # CineVault 2.0 🎬
 
 > **The Next-Generation Cinematic & Television Discovery Platform**  
-> *Engineered with modern full-stack architecture, dark cinema aesthetics, and real-time regional release intelligence.*
+> *Engineered with modern full-stack architecture, the Premium Blue-Grey Editorial aesthetic, and real-time regional release intelligence.*
 
 ---
 
-## 🌟 Product Vision
+## 🌟 Product Vision & Visual Direction
 
-CineVault 2.0 is a portfolio-grade, cinematic media discovery and personal library application designed for film enthusiasts, series bingers, and cinema purists. It marries an immersive, dark-mode-first aesthetic with a resilient, type-safe software engineering foundation.
+CineVault 2.0 is an editorial media discovery platform and personal library application designed for film enthusiasts, series bingers, and cinema purists.
 
-### Key Highlights
-* **Cinematic Experience:** Atmospheric glow tokens, glassmorphism, responsive hero backdrops, and integrated high-definition trailer playback.
-* **Regional Release Radar:** Advanced release discovery engine featuring Indian theatrical release dates, regional calendars, upcoming OTT premiere countdowns, and "Notify Me" tracking.
-* **Stream / Rent / Buy Availability:** Transparent, region-aware TMDB Watch Providers integration (powered by JustWatch metadata).
-* **Data Transparency:** Dedicated TMDB ratings with vote counts and external IMDb references (no misrepresented rating badges).
-* **Cloud Sync:** Supabase PostgreSQL with strict Row-Level Security (RLS) policies for watchlists, custom collections, and spoiler-flagged reviews.
-* **Omni-Search:** Instant `Cmd+K` global command bar with debounced multi-search across movies, TV series, and actors.
-* **Offline-Ready PWA:** Service worker caching and graceful offline viewing for saved libraries.
+### Approved Visual Direction: Premium Blue-Grey Editorial
+The entire interface is styled in a cohesive editorial palette:
+- **Primary Canvas Background:** `#446879` (Deep, elegant slate blue-grey)
+- **Alternate Section Canvas:** `#385665` (Darker supporting blue-grey tone for alternating section contrast)
+- **Interactive Pill Surfaces:** `#527789` (Slightly lighter blue-grey for active states, badges, and filters)
+- **Content Surfaces & Cards:** `#FFFFFF` (High-contrast pure white cards for media posters and provider tiles)
+- **Dividers & Subtle Borders:** `#6D8795` (Refined framing lines)
+- **Typography:** Plus Jakarta Sans (Display), Inter (Body), and Space Mono (Metadata).
 
 ---
 
-## 🛠️ Technology Stack (Mutually Compatible LTS)
+## 🗺️ Completed Milestones & Architecture
 
-| Layer | Technology | Version | Purpose |
+### Milestone 0: Tooling & Scaffolding
+- React 18 (`^18.3.1`) + Vite 5 (`^5.4.11`) + Strict TypeScript (`^5.6.3`).
+- Tailwind CSS (`^3.4.14`) design system.
+- Path aliases (`@/*`), Zustand store architecture, and Vitest test runner.
+
+### Milestone 1: Shell & Navigation Foundations
+- Sticky top navigation bar with search shortcut, region indicator, and responsive mobile drawer.
+- Universal footer with TMDB and JustWatch data attribution notices.
+- Skip link navigation and WCAG 2.1 AA accessibility foundation.
+
+### Milestone 2 & 2.1: Discovery Hub & Live TMDB Integration
+- Centralized TMDB v3 API client with exponential backoff, request deduplication, and HTTP 429 rate-limit resilience.
+- 9 prioritized discovery sections:
+  1. **Cinematic Hero Spotlight** (Dynamic backdrop with subtle gradient scrims and "EXPLORE TITLE" CTA)
+  2. **Latest Movie Releases** (`/movie/now_playing`)
+  3. **Coming Soon** (`/movie/upcoming`)
+  4. **Trending Movies** (`/trending/movie/week`)
+  5. **Popular TV Series** (`/tv/popular`)
+  6. **Top Rated Movies** (`/movie/top_rated`)
+  7. **Release Calendar Radar** (Theatrical vs. Streaming timeline breakdown)
+  8. **Community Consensus // The Verdict** (Live consensus bars & interactive modal)
+  9. **Personalized Watchlist Teaser** (Vault preview)
+
+### Milestone 3: Deep Media Details, Cast & Crew, Dynamic Trailers & Streaming Providers
+- Full SPA client-side routing via `react-router-dom` v6 (`/`, `/movie/:id`, `/tv/:id`).
+- Four-section cinematic detail experience:
+  1. **Media Detail Hero ([`MediaDetailHero.tsx`](src/components/details/MediaDetailHero.tsx)):** Full-bleed TMDB backdrop with blue-grey scrims, 2:3 official poster, runtime or seasons/episodes count, regional certifications (`UA (IN)` or non-deceptive `PG-13 (US)`), TMDB rating with vote counts, tagline, synopsis, Watch Trailer CTA, Save to Vault CTA, and Cast Verdict CTA.
+  2. **Dynamic Motion Picture Trailer Player ([`TrailerPlayer.tsx`](src/components/details/TrailerPlayer.tsx)):** Responsive 16:9 single-trailer YouTube embed container powered by `youtube-nocookie.com`, strictly disabling autoplay, prioritizing official YouTube trailers (falling back to another YouTube trailer if needed while excluding teasers and miscellaneous clips), with an external YouTube link button and clean unavailable fallback state.
+  3. **Cast & Crew Leadership Carousel ([`CastCarousel.tsx`](src/components/details/CastCarousel.tsx)):** Responsive horizontal reel with actor portraits, character roles, initials fallback, and dedicated Director, Writer, Cinematographer, and TV Creator leadership cards.
+  4. **Where to Watch ([`WhereToWatch.tsx`](src/components/details/WhereToWatch.tsx)):** Regional streaming availability defaulting to 🇮🇳 **India (`IN`)** with interactive region switching (`IN`, `US`, `GB`, `CA`, `AU`), categorized into Stream, Rent, and Buy sections with official provider logos, JustWatch deep links, and compliance attribution.
+
+### Milestone 4: Global Omni-Search & Command Palette
+- Platform-aware global search shortcut (`Ctrl+K` on Windows/Linux, `⌘K` on macOS, `Escape` to dismiss) plus responsive [`Navbar`](src/components/layout/Navbar.tsx) triggers across desktop, tablet, and mobile viewports (without hijacking external form inputs).
+- Debounced live TMDB `/search/multi` integration ([`useSearch.ts`](src/hooks/useSearch.ts), `350ms` debounce, skips `< 2`-character queries, React Query caching, `AbortSignal` cancellation).
+- Accessible ARIA combobox/listbox [`CommandPalette.tsx`](src/components/search/CommandPalette.tsx) displaying poster thumbnails (with SVG fallback), titles, release/first-air years, genres, TMDB ratings, and distinct **Movie** / **TV Show** badges, with keyboard navigation (`ArrowUp`/`ArrowDown`/`Enter`) straight into `/movie/:id` and `/tv/:id`.
+
+### Milestone 5: Supabase Authentication & User Profiles Foundation
+- Integrated `@supabase/supabase-js` (`src/services/supabase/`) using public client credentials (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) with safe missing-configuration handling and persistent session restoration.
+- Implemented email/password Sign Up, Sign In, Sign Out, Forgot Password, and Reset Password routes (`/login`, `/signup`, `/forgot-password`, `/reset-password`), plus [`ProtectedRoute`](src/components/auth/ProtectedRoute.tsx) guarding `/profile` with open-redirect-safe destination preservation.
+- Added version-controlled SQL migration [`supabase/migrations/20261207000001_create_profiles.sql`](supabase/migrations/20261207000001_create_profiles.sql) creating `public.profiles`, `SECURITY DEFINER` signup trigger (`SET search_path = ''`), `updated_at` protection trigger, and strict least-privilege Row Level Security (`SELECT` and `UPDATE` scoped to `auth.uid() = id`).
+- Integrated responsive member profile and sign-in/sign-out controls across [`Navbar.tsx`](src/components/layout/Navbar.tsx) while preserving all M2–M4 public routes and Omni-Search.
+
+---
+
+## 📡 TMDB API Integration & React Query Architecture
+
+### Supported Endpoints
+
+| Category | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| **Discovery** | `/movie/now_playing` | Theatrical releases currently in cinemas |
+| **Discovery** | `/movie/upcoming` | Confirmed upcoming movie releases |
+| **Discovery** | `/trending/movie/week` | Trending movies across the global pulse |
+| **Discovery** | `/tv/popular` | High-engagement episodic television series |
+| **Discovery** | `/movie/top_rated` | Hall of Fame critically acclaimed titles |
+| **Discovery** | `/genre/movie/list` & `/genre/tv/list` | Numerical genre ID to human name mapping |
+| **Details** | `/movie/{id}` | Comprehensive movie metadata (budget, runtime, status) |
+| **Details** | `/tv/{id}` | Comprehensive TV metadata (seasons, episodes, networks) |
+| **Details** | `/movie/{id}/credits` | Cast ensemble and crew leadership for films |
+| **Details** | `/tv/{id}/credits` | Cast ensemble and crew leadership for television |
+| **Details** | `/movie/{id}/videos` | YouTube official trailers and trailer fallbacks |
+| **Details** | `/tv/{id}/videos` | TV series promotional trailers |
+| **Details** | `/movie/{id}/watch/providers` | Stream, rent, and buy availability powered by JustWatch |
+| **Details** | `/tv/{id}/watch/providers` | Episodic show streaming availability powered by JustWatch |
+| **Details** | `/movie/{id}/release_dates` | Theatrical release dates and Indian/US age ratings |
+| **Details** | `/tv/{id}/content_ratings` | TV series content ratings (`U/A 16+`, `TV-MA`, etc.) |
+| **Search** | `/search/multi` | Live debounced multi-search across movies and TV series |
+
+### React Query Hooks & Caching Strategy
+
+All remote data is fetched and cached via TanStack Query (`@tanstack/react-query`):
+
+| Hook | Query Key | Caching / Stale Time | Behavior |
 | :--- | :--- | :--- | :--- |
-| **Bundler & Dev Server** | [Vite](https://vitejs.dev/) | `^5.4.11` | Instant HMR, ES module bundling, zero cold starts |
-| **UI Framework** | [React](https://react.dev/) | `^18.3.1` | Declarative component architecture |
-| **Language** | [TypeScript](https://www.typescriptlang.org/) | `^5.6.3` | End-to-end type safety, strict null checking |
-| **Styling** | [Tailwind CSS](https://tailwindcss.com/) | `^3.4.14` | Custom cinema dark theme, micro-utilities |
-| **Animations** | [Framer Motion](https://www.framer.com/motion/) | `^11.11.11` | Spring physics, layout transitions, exit anims |
-| **Client UI State** | [Zustand](https://github.com/pmndrs/zustand) | `^5.0.1` | Ephemeral UI state (modals, drawers, palette) |
-| **Icons** | [Lucide React](https://lucide.dev/) | `^0.454.0` | Accessible, tree-shakeable SVG icons |
-| **Unit Testing** | [Vitest](https://vitest.dev/) | `^2.1.4` | Vite-native fast test runner |
-| **DOM Testing** | [Testing Library](https://testing-library.com/) | `^16.0.1` | User-centric UI and accessibility assertions |
+| `useMediaDetails(id, type)` | `['tmdb', type, id, 'details', isMock]` | 15 minutes | Fetches details and age certification in parallel; maps to `DetailedMediaItem`. |
+| `useMediaCredits(id, type)` | `['tmdb', type, id, 'credits', isMock]` | 24 hours | Fetches raw credits; normalizes cast and crew leadership. |
+| `useMediaVideos(id, type)` | `['tmdb', type, id, 'videos', isMock]` | 24 hours | Selects single best YouTube trailer (official first, trailer fallback; excludes teasers/clips). |
+| `useWatchProviders(id, type, region)` | `['tmdb', type, id, 'watch_providers', region, isMock]` | 1 hour | Dynamically queries country availability (default `IN`); normalizes provider lists. |
+| `useMultiSearch(rawQuery)` | `['tmdb', 'search', 'multi', debouncedQuery]` | 5 minutes | Debounces input (`350ms`), skips `< 2` chars, maps Movie & TV results cleanly with `AbortSignal`. |
+
+### Anti-Deception & Live Error Handling
+- **No Silent Mock Substitution:** When a valid API key is present, remote API errors (HTTP 404, 500, network loss) are never silently replaced with mock data. Errors are surfaced directly via `ErrorCard` with explicit retry triggers (`refetch()`).
+- **Mock Mode:** When no API key is detected (`hasTMDBKey() === false`), the app operates in an explicit, clearly labeled Demonstration Mode with archival badges.
 
 ---
 
-## 🗺️ Engineering Roadmap & Milestones
+## 🔒 Security & Privacy Standards
 
-### Core MVP Releases (v1.0)
-
-* [x] **Milestone 0: Tooling, Architecture & Design Scaffolding** *(Current)*
-  * Vite 5 + React 18 + Strict TypeScript environment.
-  * Tailwind CSS with dark cinema design tokens (Obsidian `#080B11`, Crimson `#E50914`, Gold `#F5C518`).
-  * Path alias mapping (`@/*`), Zustand store foundation, and passing Vitest smoke suite.
-* [ ] **Milestone 1: Cinematic Shell, Navigation & Responsive Layout**
-  * Glassmorphism top navigation bar with scroll threshold blur.
-  * Responsive mobile navigation drawer and global footer with TMDB attribution.
-  * Dynamic Hero Showcase component with trailer trigger button.
-* [ ] **Milestone 2: TMDB API Layer, Resilient Client & Discovery Feeds**
-  * Centralized TMDB HTTP client with exponential backoff and rate-limit handling (HTTP 429).
-  * TanStack Query caching (`staleTime: 10 min`).
-  * Trending This Week, Top Rated Movies, Popular TV Series, and Now Playing carousels.
-* [ ] **Milestone 3: Deep Media Details, Trailer Modal & Watch Providers**
-  * Dynamic detail pages (`/movie/:id`, `/tv/:id`) with full-bleed backdrops and certifications.
-  * Embedded YouTube player modal for official trailers.
-  * Cast & Crew horizontal carousel.
-  * Region-aware Watch Providers (Stream, Rent, Buy).
-* [ ] **Milestone 4: Actor & Person Profiles (`/person/:id`)**
-  * Dedicated actor and filmmaker profiles with biography and chronological filmography.
-* [ ] **Milestone 5: Omni-Search & Command Palette (`Cmd+K`)**
-  * Keyboard-accessible `Cmd+K` / `Ctrl+K` command dialog.
-  * Debounced multi-search querying Movies, TV Shows, and People.
-* [ ] **Milestone 6: Supabase Auth, Watchlists & Favorites**
-  * User registration and authentication via Supabase Auth.
-  * Cloud-persisted Watchlist and Favorites with optimistic UI updates.
-  * PostgreSQL Row-Level Security (RLS) enforcement.
-* [ ] **Milestone 7: Comprehensive Testing Suite & Quality Assurance**
-  * Unit tests with Vitest, component tests with React Testing Library, and E2E flows with Playwright.
-  * WCAG 2.1 AA accessibility audit.
-
-### Post-MVP Releases (v2.0 / v2.1)
-
-* [ ] **Milestone 8: RELEASE RADAR — New Releases & Upcoming Movies and Shows**
-  * Recently Released & Upcoming Movies and TV shows.
-  * Releasing Today & Releasing This Week curated tabs.
-  * Monthly interactive release calendar.
-  * **India-specific theatrical release dates** via TMDB release-dates endpoint (`ISO 3166-1` `IN`).
-  * Theatrical vs. OTT release timeline distinction.
-  * Live release countdown timers and "Notify Me" alerts.
-* [ ] **Milestone 9: Custom Collections, User Reviews & Watch History**
-  * Custom user-curated public/private collections.
-  * Star ratings (1–10) and reviews with spoiler masking.
-  * Automatic watch history logger.
-* [ ] **Milestone 10: AI Movie Assistant**
-  * Secure server-proxied natural language cinematic recommendations grounded in TMDB data.
-* [ ] **Milestone 11: PWA Offline Support, Performance & Vercel Deployment**
-  * Service worker caching with `vite-plugin-pwa` and offline fallback.
-  * Lighthouse score optimization and production launch on Vercel.
+- **Secret Protection:** `.env` and `.env.local` are strictly protected in `.gitignore`. Frontend code only reads public `VITE_TMDB_API_KEY`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY`; never add `SUPABASE_SERVICE_ROLE_KEY` or other privileged secrets to client code.
+- **Database Row Level Security (RLS):** `public.profiles` enables PostgreSQL RLS with `SELECT` and `UPDATE` policies scoped strictly to `(SELECT auth.uid()) = id`, column-level update grants (`display_name`, `avatar_url`), and a `SECURITY DEFINER` signup trigger locked with `SET search_path = ''`.
+- **Open-Redirect Protection:** Post-login route restoration validates router `state.from` targets via `getSafeRedirectPath`, rejecting external URLs.
+- **Embedded Media:** YouTube iframes use privacy-enhanced `youtube-nocookie.com` with no autoplay parameters.
+- **Safe External Links:** All external anchors (`JustWatch`, `YouTube`, `TMDB`) use `target="_blank" rel="noopener noreferrer"`.
+- **No Ticket Sales Masquerade:** The platform explicitly states that it is an informational discovery catalog and does not sell cinema tickets or display live theatre seating.
 
 ---
 
 ## 🚦 Local Development Setup
 
 ### 1. Prerequisites
-* **Node.js:** v18.0.0 or higher (v24.15+ recommended)
-* **npm:** v9.0.0 or higher
+- **Node.js:** v18.0.0 or higher
+- **npm:** v9.0.0 or higher
+- **Supabase Project** (optional for public TMDB discovery; required for live authentication & profiles)
 
 ### 2. Installation
 ```bash
-# Clone the repository
 git clone https://github.com/Devansh0Tyagi-Codes/cinevault-2.0.git
 cd cinevault-2.0
-
-# Install dependencies
 npm install
 ```
 
-### 3. Environment Variables
-Copy `.env.example` to `.env` and fill in your keys:
+### 3. Environment Variables & Supabase Configuration
+Copy `.env.example` to `.env.local` and supply your TMDB and Supabase project credentials:
 ```bash
-cp .env.example .env
+cp .env.example .env.local
 ```
+Edit `.env.local`:
+```env
+VITE_TMDB_API_KEY="your_actual_tmdb_api_key_here"
+VITE_DEFAULT_REGION="IN"
 
-### 4. Run Development Server
+VITE_SUPABASE_URL="https://your-project-id.supabase.co"
+VITE_SUPABASE_ANON_KEY="your_supabase_anon_key_here"
+```
+Never place a Supabase `service_role` key in `.env.local` under a `VITE_*` prefix. If Supabase credentials are omitted, public discovery pages continue working and auth routes display a clear setup notice.
+
+### 4. Apply Database Migration & Configure Supabase Auth
+Run the SQL migration in [`supabase/migrations/20261207000001_create_profiles.sql`](supabase/migrations/20261207000001_create_profiles.sql) against your Supabase project (via `supabase db push` or the Supabase Dashboard SQL Editor), then configure in **Authentication -> URL Configuration**:
+- **Site URL:** `http://localhost:5173`
+- **Additional Redirect URLs:** `http://localhost:5173/reset-password`
+
+### 5. Run Development Server
 ```bash
 npm run dev
 ```
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+Open [http://localhost:5173](http://localhost:5173).
 
-### 5. Run Test Suite
+### 6. Automated Testing & Verification
 ```bash
-# Run unit & smoke tests
+# Run Vitest test suite (88 tests across 8 files)
 npm test
 
-# Run tests in watch mode
-npm run test:watch
-```
+# Run TypeScript compiler check
+npx tsc --noEmit
 
-### 6. Production Build
-```bash
+# Run production build
 npm run build
-npm run preview
 ```
 
 ---
 
-## 🔒 Security & Git Workflow
+## 📦 Current Scope & Upcoming Milestones
 
-* **Protected Branch:** `main` holds production-verified code.
-* **Feature Branches:** All work is staged on branches such as `feat/m0-scaffolding`.
-* **Conventional Commits:** Follows the standard (`feat:`, `fix:`, `test:`, `chore:`, `refactor:`).
-* **Secret Hygiene:** Environment files (`.env`) are strictly ignored by Git and never committed.
+| Feature | Current Status | Future Roadmap Target |
+| :--- | :--- | :--- |
+| **Media Discovery & Details** | **Live TMDB Data** | Milestone 3 (Complete) |
+| **Cast, Crew, Trailers, Streaming** | **Live TMDB Data** | Milestone 3 (Complete) |
+| **Global Omni-Search (`Ctrl+K`)** | **Live TMDB Multi-Search** | Milestone 4 (Complete — Movies & TV Shows) |
+| **Supabase Auth & User Profiles** | **Implemented (RLS & Email Auth)** | Milestone 5 (Complete — Profile schema & Auth UI) |
+| **Community Verdicts DB Sync** | Local Zustand Prototype | Future Milestone (Supabase PostgreSQL persistence & live sync) |
+| **Watchlist / My Vault** | Local Toast Prototype | Milestone 6 (Supabase Auth & cloud watchlist sync) |
+| **Actor Profiles (`/person/:id`)** | Scaffolding | Future Milestone (Filmmaker biography & filmography) |
 
 ---
 
 ## 📜 License
-Distributed under the MIT License. See `LICENSE` for more information.
+Distributed under the MIT License. See `LICENSE` for details.

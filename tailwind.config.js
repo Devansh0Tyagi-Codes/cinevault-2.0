@@ -1,71 +1,92 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  darkMode: ['class'],
-  content: [
-    './index.html',
-    './src/**/*.{js,ts,jsx,tsx}',
-  ],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        background: '#080B11',
-        foreground: '#F8FAFC',
-        card: {
-          DEFAULT: '#0F141C',
-          foreground: '#F8FAFC',
-          hover: '#161D27',
+        // Premium Blue-Grey Editorial Theme Tokens
+        minimal: {
+          canvas: '#446879',
+          'section-alt': '#385665',
+          surface: '#FFFFFF',
+          'surface-secondary': '#527789',
+          'surface-dark': '#385665',
+          'surface-subtle': '#527789',
         },
-        popover: {
-          DEFAULT: '#0F141C',
-          foreground: '#F8FAFC',
+        bluegrey: {
+          canvas: '#446879',
+          lighter: '#527789',
+          darker: '#385665',
+          border: '#6D8795',
+          btntext: '#304957',
+          text: '#FFFFFF',
+          secondary: '#E1E9ED',
+          muted: '#C4D2D9',
         },
-        cinema: {
-          obsidian: '#080B11',
-          carbon: '#0F141C',
-          elevated: '#161D27',
-          surface: '#1E2633',
-          border: 'rgba(255, 255, 255, 0.08)',
-          glow: 'rgba(229, 9, 20, 0.25)',
+        ink: {
+          primary: '#FFFFFF',
+          secondary: '#E1E9ED',
+          muted: '#C4D2D9',
+          inactive: '#8CA4B1',
         },
-        crimson: {
-          DEFAULT: '#E50914',
-          50: '#FDE8E8',
-          100: '#FBD5D5',
-          200: '#F8B4B4',
-          300: '#F98080',
-          400: '#F05252',
-          500: '#E50914',
-          600: '#C81E1E',
-          700: '#9B1C1C',
-          800: '#771D1D',
-          900: '#4A1D1D',
-        },
-        gold: {
-          DEFAULT: '#F5C518',
-          400: '#FCD34D',
-          500: '#F5C518',
-          600: '#D97706',
-        },
-        muted: {
-          DEFAULT: '#1E2633',
-          foreground: '#94A3B8',
+        border: {
+          default: '#6D8795',
+          strong: '#8CA4B1',
+          divider: '#527789',
+          card: '#DEDFDC',
         },
         accent: {
-          DEFAULT: 'rgba(229, 9, 20, 0.15)',
-          foreground: '#F8FAFC',
+          primary: '#FFFFFF',
+          hover: '#E1E9ED',
+          text: '#304957',
+          success: '#64836F',
+          warning: '#D4AF37',
+          error: '#E06D6D',
+          wash: '#527789',
+          gold: '#FFFFFF',
+          amber: '#D4AF37',
+          theatre: '#E1E9ED',
+          ott: '#C4D2D9',
+          warm: '#FFFFFF',
+        },
+        cinema: {
+          canvas: '#446879',
+          surface: '#385665',
+          card: '#FFFFFF',
+          rule: '#6D8795',
+          border: '#6D8795',
+        },
+        text: {
+          primary: '#FFFFFF',
+          secondary: '#E1E9ED',
+          caption: '#C4D2D9',
+        },
+        paper: {
+          canvas: '#446879',
+          surface: '#FFFFFF',
+          rule: '#6D8795',
+          highlight: '#385665',
+        },
+        rating: {
+          gold: '#A58B60',
         },
       },
-      borderRadius: {
-        lg: '0.75rem',
-        md: '0.5rem',
-        sm: '0.25rem',
-      },
       fontFamily: {
-        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-        display: ['Cabinet Grotesk', 'Plus Jakarta Sans', 'sans-serif'],
+        sans: ['Inter', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+        display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+        mono: ['Space Mono', 'JetBrains Mono', 'Courier New', 'monospace'],
       },
-      animation: {
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+      letterSpacing: {
+        widest: '0.15em',
+        tightest: '-0.02em',
+      },
+      maxWidth: {
+        '7xl': '1380px',
+      },
+      boxShadow: {
+        'subtle': '0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02)',
+        'card': '0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02)',
+        'card-hover': '0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04)',
       },
     },
   },
