@@ -58,6 +58,12 @@ The entire interface is styled in a cohesive editorial palette:
 - Debounced live TMDB `/search/multi` integration ([`useSearch.ts`](src/hooks/useSearch.ts), `350ms` debounce, skips `< 2`-character queries, React Query caching, `AbortSignal` cancellation).
 - Accessible ARIA combobox/listbox [`CommandPalette.tsx`](src/components/search/CommandPalette.tsx) displaying poster thumbnails (with SVG fallback), titles, release/first-air years, genres, TMDB ratings, and distinct **Movie** / **TV Show** badges, with keyboard navigation (`ArrowUp`/`ArrowDown`/`Enter`) straight into `/movie/:id` and `/tv/:id`.
 
+### Milestone 5: Supabase Authentication & User Profiles Foundation
+- Integrated `@supabase/supabase-js` (`src/services/supabase/`) using public client credentials (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) with safe missing-configuration handling and persistent session restoration.
+- Implemented email/password Sign Up, Sign In, Sign Out, Forgot Password, and Reset Password routes (`/login`, `/signup`, `/forgot-password`, `/reset-password`), plus [`ProtectedRoute`](src/components/auth/ProtectedRoute.tsx) guarding `/profile` with open-redirect-safe destination preservation.
+- Added version-controlled SQL migration [`supabase/migrations/20261207000001_create_profiles.sql`](supabase/migrations/20261207000001_create_profiles.sql) creating `public.profiles`, `SECURITY DEFINER` signup trigger (`SET search_path = ''`), `updated_at` protection trigger, and strict least-privilege Row Level Security (`SELECT` and `UPDATE` scoped to `auth.uid() = id`).
+- Integrated responsive member profile and sign-in/sign-out controls across [`Navbar.tsx`](src/components/layout/Navbar.tsx) while preserving all M2–M4 public routes and Omni-Search.
+
 ---
 
 ## 📡 TMDB API Integration & React Query Architecture
@@ -104,9 +110,10 @@ All remote data is fetched and cached via TanStack Query (`@tanstack/react-query
 
 ## 🔒 Security & Privacy Standards
 
-- **Secret Protection:** `.env` and `.env.local` are strictly protected in `.gitignore`. No credentials, tokens, or API keys are ever committed to version control or printed in client logs.
-- **Embedded Media:** YouTube iframes use privacy-enhanced `youtube-nocookie.com`.
-- **Autoplay Restriction:** No autoplay parameters are injected (`autoplay=0` / omitted).
+- **Secret Protection:** `.env` and `.env.local` are strictly protected in `.gitignore`. Frontend code only reads public `VITE_TMDB_API_KEY`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY`; never add `SUPABASE_SERVICE_ROLE_KEY` or other privileged secrets to client code.
+- **Database Row Level Security (RLS):** `public.profiles` enables PostgreSQL RLS with `SELECT` and `UPDATE` policies scoped strictly to `(SELECT auth.uid()) = id`, column-level update grants (`display_name`, `avatar_url`), and a `SECURITY DEFINER` signup trigger locked with `SET search_path = ''`.
+- **Open-Redirect Protection:** Post-login route restoration validates router `state.from` targets via `getSafeRedirectPath`, rejecting external URLs.
+- **Embedded Media:** YouTube iframes use privacy-enhanced `youtube-nocookie.com` with no autoplay parameters.
 - **Safe External Links:** All external anchors (`JustWatch`, `YouTube`, `TMDB`) use `target="_blank" rel="noopener noreferrer"`.
 - **No Ticket Sales Masquerade:** The platform explicitly states that it is an informational discovery catalog and does not sell cinema tickets or display live theatre seating.
 
@@ -117,6 +124,7 @@ All remote data is fetched and cached via TanStack Query (`@tanstack/react-query
 ### 1. Prerequisites
 - **Node.js:** v18.0.0 or higher
 - **npm:** v9.0.0 or higher
+- **Supabase Project** (optional for public TMDB discovery; required for live authentication & profiles)
 
 ### 2. Installation
 ```bash
@@ -125,8 +133,8 @@ cd cinevault-2.0
 npm install
 ```
 
-### 3. Environment Variables
-Copy `.env.example` to `.env.local` and add your TMDB API credentials:
+### 3. Environment Variables & Supabase Configuration
+Copy `.env.example` to `.env.local` and supply your TMDB and Supabase project credentials:
 ```bash
 cp .env.example .env.local
 ```
@@ -134,17 +142,26 @@ Edit `.env.local`:
 ```env
 VITE_TMDB_API_KEY="your_actual_tmdb_api_key_here"
 VITE_DEFAULT_REGION="IN"
-```
 
-### 4. Run Development Server
+VITE_SUPABASE_URL="https://your-project-id.supabase.co"
+VITE_SUPABASE_ANON_KEY="your_supabase_anon_key_here"
+```
+Never place a Supabase `service_role` key in `.env.local` under a `VITE_*` prefix. If Supabase credentials are omitted, public discovery pages continue working and auth routes display a clear setup notice.
+
+### 4. Apply Database Migration & Configure Supabase Auth
+Run the SQL migration in [`supabase/migrations/20261207000001_create_profiles.sql`](supabase/migrations/20261207000001_create_profiles.sql) against your Supabase project (via `supabase db push` or the Supabase Dashboard SQL Editor), then configure in **Authentication -> URL Configuration**:
+- **Site URL:** `http://localhost:5173`
+- **Additional Redirect URLs:** `http://localhost:5173/reset-password`
+
+### 5. Run Development Server
 ```bash
 npm run dev
 ```
 Open [http://localhost:5173](http://localhost:5173).
 
-### 5. Automated Testing & Verification
+### 6. Automated Testing & Verification
 ```bash
-# Run Vitest test suite (80 tests across 7 files)
+# Run Vitest test suite (88 tests across 8 files)
 npm test
 
 # Run TypeScript compiler check
@@ -163,9 +180,10 @@ npm run build
 | **Media Discovery & Details** | **Live TMDB Data** | Milestone 3 (Complete) |
 | **Cast, Crew, Trailers, Streaming** | **Live TMDB Data** | Milestone 3 (Complete) |
 | **Global Omni-Search (`Ctrl+K`)** | **Live TMDB Multi-Search** | Milestone 4 (Complete — Movies & TV Shows) |
-| **Actor Profiles (`/person/:id`)** | Scaffolding | Future Milestone (Filmmaker biography & filmography) |
-| **Community Verdicts** | Local Zustand Prototype | Milestone 5 (Supabase PostgreSQL persistence & live sync) |
+| **Supabase Auth & User Profiles** | **Implemented (RLS & Email Auth)** | Milestone 5 (Complete — Profile schema & Auth UI) |
+| **Community Verdicts DB Sync** | Local Zustand Prototype | Future Milestone (Supabase PostgreSQL persistence & live sync) |
 | **Watchlist / My Vault** | Local Toast Prototype | Milestone 6 (Supabase Auth & cloud watchlist sync) |
+| **Actor Profiles (`/person/:id`)** | Scaffolding | Future Milestone (Filmmaker biography & filmography) |
 
 ---
 

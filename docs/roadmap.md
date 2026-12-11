@@ -18,7 +18,7 @@
 │ M2.5        │ Community Verdicts (UI & Local Store)     │ COMPLETED     │ `feat/m2-discovery`           │
 │ Milestone 3 │ Media Details, Cast, Trailers & Providers │ COMPLETED     │ `feat/m2-discovery`           │
 │ Milestone 4 │ Global Omni-Search & Command Palette      │ COMPLETED     │ `feat/m2-discovery`           │
-│ Milestone 5 │ Supabase Auth & PostgreSQL Verdicts DB    │ UPCOMING      │ `feat/m5-backend`             │
+│ Milestone 5 │ Supabase Authentication & Profiles Schema │ COMPLETED     │ `feat/m2-discovery`           │
 │ Milestone 6 │ Watchlist, Favorites & User Profiles      │ UPCOMING      │ `feat/m6-user-vault`          │
 │ Milestone 7 │ Reviews, Ratings & Comprehensive QA       │ UPCOMING      │ `feat/m7-qa-reviews`          │
 │ Milestone 8 │ Release Radar Engine (Theatrical vs OTT)  │ UPCOMING      │ `feat/m8-release-radar`       │
@@ -67,10 +67,11 @@
 - Keyboard-driven accessible `CommandPalette` modal (`Ctrl+K` on Windows/Linux, `Cmd+K` on macOS, `Escape`, `ArrowUp`/`ArrowDown`, `Enter`, input-focus guard) wired to `/movie/:id` and `/tv/:id` detail routes and responsive `Navbar` triggers.
 - Note: Dedicated Actor and Filmmaker profiles (`/person/:id`) remain scheduled separately; `'person'` search entries are intentionally excluded until `/person/:id` routes exist.
 
-### Milestone 5: Supabase Authentication & PostgreSQL Database (Upcoming)
-- User registration, login, and OAuth session management.
-- Live PostgreSQL `community_verdicts` table with Row Level Security (RLS).
-- Real-time cloud persistence replacing client-side demonstration store.
+### Milestone 5: Supabase Authentication & User Profiles Foundation (Completed)
+- Official `@supabase/supabase-js` client integration (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) with safe unconfigured-env handling and persistent session restoration.
+- Email/password Sign Up, Sign In, Sign Out, Forgot Password, and Reset Password UI routes plus `<ProtectedRoute>` guarding `/profile` with safe destination preservation.
+- Version-controlled SQL migration (`supabase/migrations/20261207000001_create_profiles.sql`) provisioning `public.profiles` linked to `auth.users`, `SECURITY DEFINER` signup trigger (`SET search_path = ''`), and strict Row Level Security (`SELECT`/`UPDATE` scoped to `auth.uid() = id`).
+- Note: Watchlist, favorites, reviews, ratings, collections, and PostgreSQL verdict persistence remain deferred to Milestone 6+.
 
 ### Milestone 6: Personal Watchlist, Favorites & User Profiles (Upcoming)
 - User vault to save, rate, and organize watched films and series.
