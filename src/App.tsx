@@ -1,5 +1,14 @@
+import { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+} from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar';
 import DiscoveryHome from '@/components/home/DiscoveryHome';
 import MediaDetailPage from '@/components/details/MediaDetailPage';
@@ -7,11 +16,38 @@ import Footer from '@/components/layout/Footer';
 import VerdictModal from '@/components/verdicts/VerdictModal';
 import ScrollManager from '@/components/common/ScrollManager';
 import CommandPalette from '@/components/search/CommandPalette';
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import LoginPage from '@/components/auth/LoginPage';
+import SignUpPage from '@/components/auth/SignUpPage';
+import ForgotPasswordPage from '@/components/auth/ForgotPasswordPage';
+import ResetPasswordPage from '@/components/auth/ResetPasswordPage';
+import ProfilePage from '@/components/auth/ProfilePage';
+import { useAuthStore } from '@/stores/auth-store';
 import { MediaType } from '@/types/media';
 
 function MediaDetailRoute({ mediaType }: { mediaType: MediaType }) {
   const { id } = useParams<{ id: string }>();
   return <MediaDetailPage key={`${mediaType}-${id}`} mediaType={mediaType} />;
+}
+
+function AuthSessionObserver() {
+  const initialize = useAuthStore((state) => state.initialize);
+  const isPasswordRecovery = useAuthStore((state) => state.isPasswordRecovery);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const cleanup = initialize();
+    return cleanup;
+  }, [initialize]);
+
+  useEffect(() => {
+    if (isPasswordRecovery && location.pathname !== '/reset-password') {
+      navigate('/reset-password', { replace: true });
+    }
+  }, [isPasswordRecovery, location.pathname, navigate]);
+
+  return null;
 }
 
 // Single QueryClient instance with 10-minute cache validity and zero automatic retry storms
@@ -30,6 +66,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
+        <AuthSessionObserver />
         <ScrollManager />
         <div className="min-h-screen bg-minimal-canvas text-white font-sans flex flex-col selection:bg-white selection:text-[#304957]">
           {/* Skip to Content for Accessibility */}
@@ -46,16 +83,28 @@ export default function App() {
           {/* Main Content Landmark with Dynamic Routes */}
           <main id="main-content" className="flex-1 bg-minimal-canvas relative z-0 isolate" role="main">
             <Routes>
-              {/* Route 1: Homepage Discovery Feed */}
+              {/* Public Discovery & Detail Routes */}
               <Route path="/" element={<DiscoveryHome />} />
-
-              {/* Route 2: Movie Detail Page */}
               <Route path="/movie/:id" element={<MediaDetailRoute mediaType="movie" />} />
-
-              {/* Route 3: TV Series Detail Page */}
               <Route path="/tv/:id" element={<MediaDetailRoute mediaType="tv" />} />
 
-              {/* Route 4: Fallback to Home */}
+              {/* Public Authentication Routes */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignUpPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+              {/* Protected Member Profile Route */}
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute>
+                    <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+
+              {/* Fallback to Home */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
