@@ -3,31 +3,38 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
+  Bookmark,
   CheckCircle2,
+  Heart,
   Loader2,
   LogOut,
   RotateCcw,
   Save,
   ShieldCheck,
   User as UserIcon,
+  X,
 } from 'lucide-react';
 import { validateAvatarUrl, validateDisplayName } from '@/lib/auth-validation';
+import { useFavorites, useWatchlist } from '@/hooks/useVault';
 import { useAuthStore } from '@/stores/auth-store';
 
 export default function ProfilePage() {
   const navigate = useNavigate();
   const { user, profile, profileError, saveProfile, refreshProfile, signOut } =
     useAuthStore();
+  const watchlistQuery = useWatchlist();
+  const favoritesQuery = useFavorites();
 
-  const initialName =
+  const savedDisplayName =
     profile?.display_name ??
     (typeof user?.user_metadata?.display_name === 'string'
       ? user.user_metadata.display_name
       : '') ??
     '';
+  const savedAvatarUrl = profile?.avatar_url ?? '';
 
-  const [displayName, setDisplayName] = useState(initialName);
-  const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url ?? '');
+  const [displayName, setDisplayName] = useState(savedDisplayName);
+  const [avatarUrl, setAvatarUrl] = useState(savedAvatarUrl);
   const [brokenAvatar, setBrokenAvatar] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{
     displayName?: string;
@@ -39,12 +46,22 @@ export default function ProfilePage() {
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   useEffect(() => {
-    if (profile) {
-      setDisplayName(profile.display_name);
-      setAvatarUrl(profile.avatar_url ?? '');
-      setBrokenAvatar(false);
-    }
-  }, [profile]);
+    setDisplayName(savedDisplayName);
+    setAvatarUrl(savedAvatarUrl);
+    setBrokenAvatar(false);
+  }, [savedAvatarUrl, savedDisplayName]);
+
+  const hasUnsavedChanges =
+    displayName !== savedDisplayName || avatarUrl !== savedAvatarUrl;
+
+  const handleCancelEdit = () => {
+    setDisplayName(savedDisplayName);
+    setAvatarUrl(savedAvatarUrl);
+    setBrokenAvatar(false);
+    setFieldErrors({});
+    setSaveError(null);
+    setSaveMessage(null);
+  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -217,6 +234,7 @@ export default function ProfilePage() {
                   value={displayName}
                   onChange={(e) => {
                     setDisplayName(e.target.value);
+                    if (saveMessage) setSaveMessage(null);
                     if (fieldErrors.displayName) {
                       setFieldErrors((prev) => ({ ...prev, displayName: undefined }));
                     }
@@ -250,6 +268,7 @@ export default function ProfilePage() {
                   onChange={(e) => {
                     setAvatarUrl(e.target.value);
                     setBrokenAvatar(false);
+                    if (saveMessage) setSaveMessage(null);
                     if (fieldErrors.avatarUrl) {
                       setFieldErrors((prev) => ({ ...prev, avatarUrl: undefined }));
                     }
@@ -266,26 +285,49 @@ export default function ProfilePage() {
                     {fieldErrors.avatarUrl}
                   </p>
                 )}
+                {!fieldErrors.avatarUrl && brokenAvatar && avatarUrl.trim() && (
+                  <p className="text-xs font-mono text-[#686868]">
+                    Avatar image preview could not be loaded; verify the public image URL before saving.
+                  </p>
+                )}
               </div>
 
               <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                <button
-                  type="submit"
-                  disabled={isSaving}
-                  className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#304957] hover:bg-[#20343F] disabled:opacity-60 text-white font-display text-xs font-bold tracking-wider uppercase transition-colors shadow-subtle cursor-pointer"
-                >
-                  {isSaving ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>SAVING PROFILE...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Save className="h-4 w-4" />
-                      <span>SAVE PROFILE</span>
-                    </>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="submit"
+                    disabled={isSaving}
+                    className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#304957] hover:bg-[#20343F] disabled:opacity-60 text-white font-display text-xs font-bold tracking-wider uppercase transition-colors shadow-subtle cursor-pointer"
+                  >
+                    {isSaving ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>SAVING PROFILE...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Save className="h-4 w-4" />
+                        <span>SAVE PROFILE</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCancelEdit}
+                    disabled={!hasUnsavedChanges || isSaving}
+                    className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-lg bg-[#F4F5F3] hover:bg-[#E1E9ED] disabled:opacity-50 border border-[#DEDFDC] text-[#304957] font-display text-xs font-bold tracking-wider uppercase transition-colors cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    <span>CANCEL</span>
+                  </button>
+
+                  {hasUnsavedChanges && (
+                    <span className="text-[11px] font-mono font-semibold text-[#304957]">
+                      Unsaved changes
+                    </span>
                   )}
-                </button>
+                </div>
 
                 <Link
                   to="/reset-password"
@@ -295,6 +337,53 @@ export default function ProfilePage() {
                 </Link>
               </div>
             </form>
+
+            {/* Personal Vault Shortcuts */}
+            <div className="pt-5 border-t border-[#EBEBE8] grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <Link
+                to="/watchlist"
+                className="flex items-center justify-between p-4 rounded-xl bg-[#F8F8F6] hover:bg-[#F0F5F7] border border-[#DEDFDC] hover:border-[#6D8795] transition-colors group"
+              >
+                <div className="flex items-center space-x-3">
+                  <div className="h-9 w-9 rounded-lg bg-[#304957] text-white flex items-center justify-center shrink-0">
+                    <Bookmark className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="font-display text-sm font-bold text-[#202020] group-hover:text-[#304957]">
+                      My Watchlist
+                    </p>
+                    <p className="text-[11px] font-mono text-[#686868]">
+                      Queued movies & series
+                    </p>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-md bg-white border border-[#DEDFDC] text-xs font-mono font-bold text-[#304957]">
+                  {watchlistQuery.isLoading ? '...' : watchlistQuery.items.length}
+                </span>
+              </Link>
+
+              <Link
+                to="/favorites"
+                className="flex items-center justify-between p-4 rounded-xl bg-[#F8F8F6] hover:bg-[#F0F5F7] border border-[#DEDFDC] hover:border-[#6D8795] transition-colors group"
+              >
+                <div className="flex items-center space-x-3">
+                  <div className="h-9 w-9 rounded-lg bg-[#304957] text-white flex items-center justify-center shrink-0">
+                    <Heart className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="font-display text-sm font-bold text-[#202020] group-hover:text-[#304957]">
+                      My Favorites
+                    </p>
+                    <p className="text-[11px] font-mono text-[#686868]">
+                      Curated standout titles
+                    </p>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-md bg-white border border-[#DEDFDC] text-xs font-mono font-bold text-[#304957]">
+                  {favoritesQuery.isLoading ? '...' : favoritesQuery.items.length}
+                </span>
+              </Link>
+            </div>
 
             {/* Account Metadata */}
             <div className="pt-5 border-t border-[#EBEBE8] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono text-[#686868]">
