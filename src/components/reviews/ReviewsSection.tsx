@@ -1,16 +1,23 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
+  ArrowUpDown,
   Edit3,
   MessageSquarePlus,
   RefreshCw,
+  SlidersHorizontal,
   Star,
 } from 'lucide-react';
 import { useReviewMutations, useTitleReviews } from '@/hooks/useReviews';
+import { sortAndFilterReviews } from '@/services/supabase/reviews';
 import { useAuthStore } from '@/stores/auth-store';
 import { MediaType } from '@/types/media';
-import { MediaReview } from '@/types/review';
+import {
+  MediaReview,
+  ReviewRatingFilter,
+  ReviewSortOption,
+} from '@/types/review';
 import ReviewCard from './ReviewCard';
 import ReviewForm from './ReviewForm';
 
@@ -53,6 +60,13 @@ export default function ReviewsSection({
   const [editingReview, setEditingReview] = useState<MediaReview | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<ReviewSortOption>('newest');
+  const [ratingFilter, setRatingFilter] = useState<ReviewRatingFilter>('all');
+
+  const visibleReviews = useMemo(
+    () => sortAndFilterReviews(reviews, sortBy, ratingFilter),
+    [ratingFilter, reviews, sortBy]
+  );
 
   const handleOpenComposer = () => {
     setActionError(null);
@@ -342,16 +356,107 @@ export default function ReviewsSection({
           </div>
         ) : (
           <div className="space-y-4">
-            {reviews.map((review) => (
-              <ReviewCard
-                key={review.id}
-                review={review}
-                isOwner={Boolean(user && user.id === review.userId)}
-                isDeleting={isDeleting}
-                onEdit={handleEditReview}
-                onDelete={handleDeleteReview}
-              />
-            ))}
+            {/* Sorting & Rating Filter Controls */}
+            <div className="bg-white border border-[#DEDFDC] rounded-2xl p-4 shadow-subtle flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-[#202020]">
+              {/* Filter Pills */}
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                role="group"
+                aria-label="Filter community reviews by rating"
+              >
+                <span className="inline-flex items-center space-x-1 text-[11px] font-mono font-bold text-[#686868] uppercase mr-1">
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <span>Filter:</span>
+                </span>
+                {(
+                  [
+                    { key: 'all', label: `All (${aggregate.totalCount})` },
+                    { key: 'positive', label: `Positive (${aggregate.positiveCount})` },
+                    { key: 'mixed', label: `Mixed (${aggregate.mixedCount})` },
+                    { key: 'critical', label: `Critical (${aggregate.criticalCount})` },
+                  ] as const
+                ).map((tab) => {
+                  const active = ratingFilter === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setRatingFilter(tab.key)}
+                      aria-pressed={active}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#304957] border-[#304957] text-white shadow-subtle'
+                          : 'bg-[#F8F8F6] hover:bg-[#E1E9ED] border-[#DEDFDC] text-[#304957]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Sort Controls */}
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                role="group"
+                aria-label="Sort community reviews"
+              >
+                <span className="inline-flex items-center space-x-1 text-[11px] font-mono font-bold text-[#686868] uppercase mr-1">
+                  <ArrowUpDown className="h-3.5 w-3.5" />
+                  <span>Sort:</span>
+                </span>
+                {(
+                  [
+                    { key: 'newest', label: 'Newest' },
+                    { key: 'highest', label: 'Highest Rated' },
+                    { key: 'lowest', label: 'Lowest Rated' },
+                  ] as const
+                ).map((option) => {
+                  const active = sortBy === option.key;
+                  return (
+                    <button
+                      key={option.key}
+                      type="button"
+                      onClick={() => setSortBy(option.key)}
+                      aria-pressed={active}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#304957] border-[#304957] text-white shadow-subtle'
+                          : 'bg-[#F8F8F6] hover:bg-[#E1E9ED] border-[#DEDFDC] text-[#304957]'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {visibleReviews.length === 0 ? (
+              <div className="bg-white border border-[#DEDFDC] rounded-2xl p-8 text-center space-y-3 text-[#202020] shadow-card">
+                <p className="font-display text-base font-bold text-[#202020]">
+                  No {ratingFilter} reviews match this filter yet.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setRatingFilter('all')}
+                  className="inline-flex items-center px-4 py-2 rounded-lg bg-[#304957] hover:bg-[#20343F] text-white text-xs font-mono font-bold uppercase cursor-pointer"
+                >
+                  Show All Reviews ({aggregate.totalCount})
+                </button>
+              </div>
+            ) : (
+              visibleReviews.map((review) => (
+                <ReviewCard
+                  key={review.id}
+                  review={review}
+                  isOwner={Boolean(user && user.id === review.userId)}
+                  isDeleting={isDeleting}
+                  onEdit={handleEditReview}
+                  onDelete={handleDeleteReview}
+                />
+              ))
+            )}
           </div>
         )}
       </div>

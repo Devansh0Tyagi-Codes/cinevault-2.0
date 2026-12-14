@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Edit3, Loader2, ShieldAlert, Star, Trash2 } from 'lucide-react';
+import { Edit3, Eye, EyeOff, Loader2, ShieldAlert, Star, Trash2 } from 'lucide-react';
 import { MediaReview } from '@/types/review';
 
 interface ReviewCardProps {
@@ -19,6 +19,7 @@ export default function ReviewCard({
 }: ReviewCardProps) {
   const [brokenAvatar, setBrokenAvatar] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [isSpoilerRevealed, setIsSpoilerRevealed] = useState(false);
 
   const initial = review.authorName.trim().charAt(0).toUpperCase() || 'C';
   const wasEdited =
@@ -91,17 +92,60 @@ export default function ReviewCard({
         </div>
       </div>
 
-      {/* Review Content */}
-      <div className="space-y-1.5">
-        {review.title && (
-          <h3 className="font-display text-base font-bold text-[#202020]">
-            {review.title}
-          </h3>
-        )}
-        <p className="font-sans text-sm text-[#4A4A4A] leading-relaxed whitespace-pre-line">
-          {review.body}
-        </p>
-      </div>
+      {/* Review Content (with spoiler guard when flagged) */}
+      {review.containsSpoilers && !isSpoilerRevealed ? (
+        <div
+          className="rounded-xl bg-[#F4F5F3] border border-[#DEDFDC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          role="region"
+          aria-label="Spoiler warning"
+        >
+          <div className="flex items-start space-x-2.5">
+            <ShieldAlert className="h-4 w-4 text-[#304957] shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="text-xs font-mono font-bold text-[#304957] uppercase">
+                Spoiler Warning
+              </p>
+              <p className="text-xs font-sans text-[#686868]">
+                This review discusses key plot details{review.title ? ` (“${review.title}”)` : ''}.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsSpoilerRevealed(true)}
+            aria-expanded={false}
+            className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#304957] hover:bg-[#20343F] text-white text-xs font-mono font-bold transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
+          >
+            <Eye className="h-3.5 w-3.5" />
+            <span>Reveal Spoiler</span>
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          {review.title && (
+            <h3 className="font-display text-base font-bold text-[#202020]">
+              {review.title}
+            </h3>
+          )}
+          <p className="font-sans text-sm text-[#4A4A4A] leading-relaxed whitespace-pre-line">
+            {review.body}
+          </p>
+          {review.containsSpoilers && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setIsSpoilerRevealed(false)}
+                aria-expanded={true}
+                className="inline-flex items-center space-x-1.5 text-[11px] font-mono font-bold text-[#304957] hover:text-[#20343F] underline underline-offset-2 cursor-pointer"
+              >
+                <EyeOff className="h-3 w-3" />
+                <span>Hide Spoiler</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Owner Actions */}
       {isOwner && (
