@@ -9,6 +9,7 @@ import MediaDetailHero from './MediaDetailHero';
 import TrailerPlayer from './TrailerPlayer';
 import CastCarousel from './CastCarousel';
 import WhereToWatch from './WhereToWatch';
+import ReviewsSection from '@/components/reviews/ReviewsSection';
 
 interface MediaDetailPageProps {
   mediaType: MediaType;
@@ -119,6 +120,13 @@ export default function MediaDetailPage({ mediaType }: MediaDetailPageProps) {
 
       {/* 4. Where to Watch Streaming Providers */}
       <WhereToWatch
+        id={details.rawId}
+        mediaType={mediaType}
+        title={details.title}
+      />
+
+      {/* 5. Community Reviews & Ratings (Milestone 7) */}
+      <ReviewsSection
         id={details.rawId}
         mediaType={mediaType}
         title={details.title}

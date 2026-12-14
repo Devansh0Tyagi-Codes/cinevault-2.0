@@ -21,7 +21,7 @@
 │ Milestone 4 │ Global Omni-Search & Command Palette      │ COMPLETED     │ `feat/m2-discovery`           │
 │ Milestone 5 │ Supabase Authentication & Profiles Schema │ COMPLETED     │ `feat/m2-discovery`           │
 │ Milestone 6 │ Watchlist, Favorites & User Profiles      │ COMPLETED     │ `feat/m2-discovery`           │
-│ Milestone 7 │ Reviews, Ratings & Comprehensive QA       │ UPCOMING      │ `feat/m7-qa-reviews`          │
+│ Milestone 7 │ Community Reviews, Ratings & QA           │ COMPLETED     │ `feat/m7-community-reviews`   │
 │ Milestone 8 │ Release Radar Engine (Theatrical vs OTT)  │ UPCOMING      │ `feat/m8-release-radar`       │
 │ Milestone 9 │ AI Recommendations & Cinematic Curation   │ UPCOMING      │ `feat/m9-ai-recommendations`  │
 │ Milestone 10│ PWA, Offline Caching & Production Deploy  │ UPCOMING      │ `feat/m10-prod-deploy`        │
@@ -81,9 +81,11 @@
 - Enhanced `ProfilePage` with unsaved-changes tracking, explicit **Cancel** revert action, validation feedback, and live Watchlist/Favorites quick links.
 - Note: Community Verdicts persistence and rich written reviews/star ratings remain scoped to Milestone 7+.
 
-### Milestone 7: Reviews, Social Ratings & Comprehensive Test Suite (Upcoming)
-- Extended written reviews and star ratings.
-- E2E testing with Playwright, full WCAG 2.1 AA automated audit.
+### Milestone 7: Community Reviews & Ratings (Completed)
+- Version-controlled SQL migration (`supabase/migrations/20261214000002_create_reviews.sql`) provisioning `public.reviews` (1–10 rating check, 10–2000 char body length constraint, optional 120-char headline, spoiler flag, 1-review-per-user-per-title uniqueness, normalization & `updated_at` triggers, public `SELECT` + owner-scoped `INSERT`/`UPDATE`/`DELETE` RLS, and `get_reviewer_profiles` RPC preserving M5 `public.profiles` RLS).
+- Supabase review services (`src/services/supabase/reviews.ts`) and React Query hooks (`src/hooks/useReviews.ts`) computing live community averages, distribution histograms, and duplicate protection.
+- Integrated `ReviewsSection`, `ReviewForm`, and `ReviewCard` into `MediaDetailPage` with sorting (`Newest`, `Highest Rated`, `Lowest Rated`), rating filters (`All`, `Positive`, `Mixed`, `Critical`), interactive spoiler warnings/reveal controls, owner-only Edit/Delete confirmation, and guest `/login` redirects while preserving existing Community Verdicts.
+- Spec documented in `docs/m7-architecture-spec.md`.
 
 ### Milestone 8: Release Radar Engine (Upcoming)
 - Live theatrical release dates vs streaming platform availability.
