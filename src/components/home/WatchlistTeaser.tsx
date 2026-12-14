@@ -1,6 +1,9 @@
-import { Bookmark, Sparkles, Shield, ArrowRight } from 'lucide-react';
+import { Bookmark, Heart, Sparkles, Shield, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useAuthStore } from '@/stores/auth-store';
 
 export default function WatchlistTeaser() {
+  const user = useAuthStore((state) => state.user);
   return (
     <section id="watchlist-teaser" className="scroll-mt-16 sm:scroll-mt-20 py-14 border-b border-[#6D8795] bg-[#385665]" aria-labelledby="vault-teaser-title">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -37,15 +40,40 @@ export default function WatchlistTeaser() {
 
             {/* Action */}
             <div className="pt-4 flex flex-wrap items-center gap-3">
+              {user ? (
+                <>
+                  <Link
+                    to="/watchlist"
+                    className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#304957] hover:bg-[#20343F] text-white font-display text-xs font-bold tracking-wider transition-colors shadow-card"
+                  >
+                    <Bookmark className="h-3.5 w-3.5" />
+                    <span>OPEN MY WATCHLIST</span>
+                  </Link>
+                  <Link
+                    to="/favorites"
+                    className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#527789] hover:bg-[#385665] text-white font-display text-xs font-bold tracking-wider transition-colors shadow-subtle"
+                  >
+                    <Heart className="h-3.5 w-3.5" />
+                    <span>OPEN FAVORITES</span>
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  to="/login"
+                  className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#304957] hover:bg-[#20343F] text-white font-display text-xs font-bold tracking-wider transition-colors shadow-card"
+                >
+                  <span>SIGN IN TO SYNC VAULT</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              )}
               <a
                 href="#featured"
-                className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#304957] hover:bg-[#20343F] text-white font-display text-xs font-bold tracking-wider transition-colors shadow-card"
+                className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#F4F5F3] hover:bg-[#E1E9ED] text-[#304957] border border-[#DEDFDC] font-display text-xs font-bold tracking-wider transition-colors"
               >
                 <span>EXPLORE DISCOVERY</span>
-                <ArrowRight className="h-3.5 w-3.5" />
               </a>
               <span className="text-[11px] font-mono text-[#929292]">
-                * Cloud account sync connects with Supabase in Milestone 5
+                Synced across sessions and devices via Supabase Row Level Security.
               </span>
             </div>
           </div>

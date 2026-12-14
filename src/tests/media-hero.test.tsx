@@ -1,11 +1,14 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
+import type { User } from '@supabase/supabase-js';
 import MediaDetailHero from '@/components/details/MediaDetailHero';
 import MovieCard from '@/components/home/MovieCard';
 import { DetailedMediaItem } from '@/types/details';
 import { NormalizedMediaItem } from '@/types/media';
 import { useVerdictStore } from '@/stores/verdict-store';
+import { useAuthStore } from '@/stores/auth-store';
+import * as watchlistService from '@/services/supabase/watchlist';
 
 const mockMovieDetails: DetailedMediaItem = {
   id: 'movie-693134',
@@ -95,6 +98,22 @@ const mockTVItem: NormalizedMediaItem = {
 describe('Milestone 3 Phase 3 — MediaDetailHero Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://cinevault-hero-test.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'sb_publishable_hero_test');
+    useVerdictStore.setState({ verdicts: [] });
+    useAuthStore.setState({
+      user: null,
+      session: null,
+      profile: null,
+      isConfigured: true,
+      isInitialized: true,
+      isLoading: false,
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it('renders all movie metadata, tagline, certification and scores properly', () => {
@@ -156,23 +175,69 @@ describe('Milestone 3 Phase 3 — MediaDetailHero Component', () => {
     expect(handleWatchTrailer).toHaveBeenCalledTimes(1);
   });
 
-  it('toggles Vault save state and displays status toast', () => {
+  it('redirects guests to /login and toggles authenticated Watchlist persistence with status toast', async () => {
+    function LocationBadge() {
+      const loc = useLocation();
+      return <span data-testid="hero-loc">{loc.pathname}</span>;
+    }
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/movie/693134']}>
+        <LocationBadge />
+        <Routes>
+          <Route path="/movie/:id" element={<MediaDetailHero details={mockMovieDetails} />} />
+          <Route path="/login" element={<div data-testid="login-screen">Login Screen</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const guestBtn = screen.getByRole('button', { name: /ADD TO WATCHLIST/i });
+    expect(guestBtn).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(guestBtn);
+    expect(screen.getByTestId('hero-loc')).toHaveTextContent('/login');
+    expect(screen.getByTestId('login-screen')).toBeInTheDocument();
+    unmount();
+
+    const savedRows: { id: string; user_id: string; tmdb_id: number; media_type: 'movie' | 'tv'; created_at: string }[] = [];
+    vi.spyOn(watchlistService, 'fetchWatchlist').mockImplementation(async () => [...savedRows]);
+    vi.spyOn(watchlistService, 'addToWatchlist').mockImplementation(async (uid, item) => {
+      const record = {
+        id: 'wl-hero-1',
+        user_id: uid,
+        tmdb_id: item.tmdbId,
+        media_type: item.mediaType,
+        created_at: '2026-12-14T12:00:00.000Z',
+      };
+      savedRows.push(record);
+      return record;
+    });
+    vi.spyOn(watchlistService, 'removeFromWatchlist').mockImplementation(async () => {
+      savedRows.length = 0;
+    });
+
+    useAuthStore.setState({
+      user: { id: 'user-hero-1', email: 'hero@cinevault.dev' } as unknown as User,
+    });
+
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/movie/693134']}>
         <MediaDetailHero details={mockMovieDetails} />
       </MemoryRouter>
     );
 
-    const vaultBtn = screen.getByRole('button', { name: /ADD TO VAULT/i });
-    expect(vaultBtn).toHaveAttribute('aria-pressed', 'false');
+    const authBtn = await screen.findByRole('button', { name: /ADD TO WATCHLIST/i });
+    fireEvent.click(authBtn);
 
-    fireEvent.click(vaultBtn);
-    expect(screen.getByRole('button', { name: /SAVED TO VAULT/i })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('status')).toHaveTextContent(/Saved to Vault/i);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /SAVED TO WATCHLIST/i })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('status')).toHaveTextContent(/Saved to your Watchlist/i);
+    });
 
-    fireEvent.click(vaultBtn);
-    expect(screen.getByRole('button', { name: /ADD TO VAULT/i })).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByRole('status')).toHaveTextContent(/Removed from Vault/i);
+    fireEvent.click(screen.getByRole('button', { name: /SAVED TO WATCHLIST/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /ADD TO WATCHLIST/i })).toHaveAttribute('aria-pressed', 'false');
+      expect(screen.getByRole('status')).toHaveTextContent(/Removed from your Watchlist/i);
+    });
   });
 
   it('triggers openVerdictModal when CAST VERDICT button is clicked', () => {
@@ -210,6 +275,24 @@ describe('Milestone 3 Phase 3 — MediaDetailHero Component', () => {
 });
 
 describe('Milestone 3 Phase 3 — MovieCard Navigation Linking', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://cinevault-card-test.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'sb_publishable_card_test');
+    useAuthStore.setState({
+      user: null,
+      session: null,
+      profile: null,
+      isConfigured: true,
+      isInitialized: true,
+      isLoading: false,
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
   it('renders poster and title links navigating to /movie/:id for movies', () => {
     render(
       <MemoryRouter>
@@ -246,16 +329,36 @@ describe('Milestone 3 Phase 3 — MovieCard Navigation Linking', () => {
     expect(titleLink).toHaveAttribute('href', '/tv/126308');
   });
 
-  it('maintains non-nested bookmark button functioning independently from links', () => {
+  it('maintains non-nested Watchlist bookmark button functioning independently from links', async () => {
+    const savedRows: { id: string; user_id: string; tmdb_id: number; media_type: 'movie' | 'tv'; created_at: string }[] = [];
+    vi.spyOn(watchlistService, 'fetchWatchlist').mockImplementation(async () => [...savedRows]);
+    vi.spyOn(watchlistService, 'addToWatchlist').mockImplementation(async (uid, item) => {
+      const record = {
+        id: 'wl-card-1',
+        user_id: uid,
+        tmdb_id: item.tmdbId,
+        media_type: item.mediaType,
+        created_at: '2026-12-14T12:00:00.000Z',
+      };
+      savedRows.push(record);
+      return record;
+    });
+
+    useAuthStore.setState({
+      user: { id: 'user-card-1', email: 'card@cinevault.dev' } as unknown as User,
+    });
+
     render(
       <MemoryRouter>
         <MovieCard item={mockMovieItem} />
       </MemoryRouter>
     );
 
-    const bookmarkBtn = screen.getByRole('button', { name: /Save Dune: Part Two to vault/i });
+    const bookmarkBtn = screen.getByRole('button', { name: /Save Dune: Part Two to Watchlist/i });
     expect(bookmarkBtn).toBeInTheDocument();
     fireEvent.click(bookmarkBtn);
-    expect(screen.getByRole('button', { name: /Remove Dune: Part Two from vault/i })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Remove Dune: Part Two from Watchlist/i })).toBeInTheDocument();
+    });
   });
 });

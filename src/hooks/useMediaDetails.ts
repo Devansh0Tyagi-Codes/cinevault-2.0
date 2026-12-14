@@ -148,6 +148,48 @@ function getMockWatchProviders(region = 'IN'): RegionalWatchProviders {
 }
 
 /**
+ * Shared fetcher for movie or TV detail records (used by detail routes & saved vault hydration).
+ */
+export async function fetchDetailedMediaItem(
+  numericId: number,
+  mediaType: MediaType = 'movie',
+  isMock: boolean = !hasTMDBKey()
+): Promise<{ details: DetailedMediaItem; isMockMode: boolean }> {
+  if (!numericId || isNaN(numericId) || numericId <= 0) {
+    throw new Error('Valid numeric TMDB identifier is required.');
+  }
+
+  if (isMock) {
+    return {
+      details: getMockDetailItem(numericId, mediaType),
+      isMockMode: true,
+    };
+  }
+
+  if (mediaType === 'tv') {
+    const [rawDetails, contentRatings] = await Promise.all([
+      getTVDetails(numericId),
+      getTVContentRatings(numericId).catch(() => ({ id: numericId, results: [] })),
+    ]);
+    const cert = extractTVCertification(contentRatings, 'IN', true);
+    return {
+      details: mapTVDetailsToDomain(rawDetails, cert),
+      isMockMode: false,
+    };
+  }
+
+  const [rawDetails, releaseDates] = await Promise.all([
+    getMovieDetails(numericId),
+    getMovieReleaseDates(numericId).catch(() => ({ id: numericId, results: [] })),
+  ]);
+  const cert = extractMovieCertification(releaseDates, 'IN', true);
+  return {
+    details: mapMovieDetailsToDomain(rawDetails, cert),
+    isMockMode: false,
+  };
+}
+
+/**
  * Hook to retrieve comprehensive media details (movie or TV).
  */
 export function useMediaDetails(id: number | string | undefined, mediaType: MediaType = 'movie') {
@@ -157,41 +199,7 @@ export function useMediaDetails(id: number | string | undefined, mediaType: Medi
 
   return useQuery({
     queryKey: ['tmdb', mediaType, numericId, 'details', isMock],
-    queryFn: async (): Promise<{ details: DetailedMediaItem; isMockMode: boolean }> => {
-      if (!isValidId) {
-        throw new Error('Valid numeric TMDB identifier is required.');
-      }
-
-      if (isMock) {
-        return {
-          details: getMockDetailItem(numericId as number, mediaType),
-          isMockMode: true,
-        };
-      }
-
-      if (mediaType === 'tv') {
-        const [rawDetails, contentRatings] = await Promise.all([
-          getTVDetails(numericId as number),
-          getTVContentRatings(numericId as number).catch(() => ({ id: numericId as number, results: [] })),
-        ]);
-        const cert = extractTVCertification(contentRatings, 'IN', true);
-        return {
-          details: mapTVDetailsToDomain(rawDetails, cert),
-          isMockMode: false,
-        };
-      }
-
-      // Default: movie
-      const [rawDetails, releaseDates] = await Promise.all([
-        getMovieDetails(numericId as number),
-        getMovieReleaseDates(numericId as number).catch(() => ({ id: numericId as number, results: [] })),
-      ]);
-      const cert = extractMovieCertification(releaseDates, 'IN', true);
-      return {
-        details: mapMovieDetailsToDomain(rawDetails, cert),
-        isMockMode: false,
-      };
-    },
+    queryFn: () => fetchDetailedMediaItem(numericId as number, mediaType, isMock),
     enabled: isValidId,
     staleTime: 1000 * 60 * 15, // 15 minutes
   });
