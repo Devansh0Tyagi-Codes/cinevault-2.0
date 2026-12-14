@@ -1,26 +1,69 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Bookmark, Star, Play, Clapperboard } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Bookmark, Star, Play, Clapperboard, Loader2 } from 'lucide-react';
 import { useTrendingMovies } from '@/hooks/useTMDB';
+import { useMediaVaultStatus } from '@/hooks/useVault';
 import MediaSkeleton from '@/components/common/MediaSkeleton';
 import ErrorCard from '@/components/common/ErrorCard';
 import MockModeBadge from '@/components/common/MockModeBadge';
 import VerdictBadge from '@/components/verdicts/VerdictBadge';
 
 export default function CinematicHero() {
-  const [isSaved, setIsSaved] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const timerRef = useRef<number | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useTrendingMovies('week');
+  const heroItem = data?.items?.[0];
 
-  const handleSaveToggle = () => {
-    setIsSaved(!isSaved);
-    setToastMessage(
-      !isSaved
-        ? 'Saved to Vault (Prototype state — full database persistence connects in Milestone 6)'
-        : 'Removed from Vault'
-    );
-    setTimeout(() => setToastMessage(null), 3500);
+  const {
+    isAuthenticated,
+    isInWatchlist,
+    isUpdatingWatchlist,
+    toggleWatchlist,
+  } = useMediaVaultStatus(heroItem?.rawId ?? 0, heroItem?.mediaType ?? 'movie');
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
+    timerRef.current = window.setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  const handleSaveToggle = async () => {
+    if (!heroItem) return;
+    if (!isAuthenticated) {
+      navigate('/login', {
+        state: {
+          from: location,
+          notice: `Sign in to save "${heroItem.title}" to your personal Watchlist.`,
+        },
+      });
+      return;
+    }
+
+    try {
+      const result = await toggleWatchlist();
+      showToast(
+        result.action === 'removed'
+          ? 'Removed from your Watchlist'
+          : 'Saved to your Watchlist'
+      );
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'Unable to update your Watchlist.'
+      );
+    }
   };
 
   if (isLoading) {
@@ -46,9 +89,6 @@ export default function CinematicHero() {
       </section>
     );
   }
-
-  const items = data?.items || [];
-  const heroItem = items[0];
 
   if (!heroItem) {
     return null;
@@ -143,16 +183,26 @@ export default function CinematicHero() {
                   </Link>
 
                   <button
-                    onClick={handleSaveToggle}
-                    className={`inline-flex items-center space-x-2 px-5 py-3 rounded-xl border text-xs font-display font-bold tracking-wide transition-all shadow-subtle cursor-pointer ${
-                      isSaved
+                    type="button"
+                    onClick={() => void handleSaveToggle()}
+                    disabled={isUpdatingWatchlist}
+                    className={`inline-flex items-center space-x-2 px-5 py-3 rounded-xl border text-xs font-display font-bold tracking-wide transition-all shadow-subtle cursor-pointer disabled:opacity-60 ${
+                      isInWatchlist
                         ? 'bg-white text-[#304957] border-white'
                         : 'bg-transparent hover:bg-white/10 border-white text-white'
                     }`}
-                    aria-pressed={isSaved}
+                    aria-pressed={isInWatchlist}
                   >
-                    <Bookmark className={`h-3.5 w-3.5 ${isSaved ? 'fill-[#304957] text-[#304957]' : 'text-white'}`} />
-                    <span>{isSaved ? 'SAVED TO VAULT' : 'ADD TO VAULT'}</span>
+                    {isUpdatingWatchlist ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Bookmark
+                        className={`h-3.5 w-3.5 ${
+                          isInWatchlist ? 'fill-[#304957] text-[#304957]' : 'text-white'
+                        }`}
+                      />
+                    )}
+                    <span>{isInWatchlist ? 'SAVED TO WATCHLIST' : 'ADD TO WATCHLIST'}</span>
                   </button>
                 </div>
 

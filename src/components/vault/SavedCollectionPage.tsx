@@ -1,0 +1,485 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Bookmark,
+  Film,
+  Heart,
+  Loader2,
+  RefreshCw,
+  Star,
+  Trash2,
+  Tv,
+  User as UserIcon,
+} from 'lucide-react';
+import {
+  useFavoriteMutations,
+  useFavorites,
+  useSavedMediaDetails,
+  useWatchlist,
+  useWatchlistMutations,
+} from '@/hooks/useVault';
+import { MediaType } from '@/types/media';
+import { VaultCollectionType } from '@/types/vault';
+
+const FALLBACK_POSTER =
+  'https://placehold.co/400x600/385665/ffffff?text=CineVault';
+
+type FilterTab = 'all' | MediaType;
+
+interface SavedCollectionPageProps {
+  collectionType: VaultCollectionType;
+  secondaryLink?: {
+    to: string;
+    label: string;
+  };
+}
+
+const COLLECTION_COPY: Record<
+  VaultCollectionType,
+  {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    emptyTitle: string;
+    emptyBody: string;
+    removeAriaPrefix: string;
+    removedToast: string;
+  }
+> = {
+  watchlist: {
+    kicker: 'PERSONAL CINEMA VAULT',
+    title: 'My Watchlist',
+    subtitle:
+      'Movies and series queued for your next screening. Persisted to your Supabase account with strict Row Level Security.',
+    emptyTitle: 'Your Watchlist Is Empty',
+    emptyBody:
+      'Save any movie or TV series from Discovery or a title detail page to build your personal queue.',
+    removeAriaPrefix: 'Remove from Watchlist',
+    removedToast: 'Removed from your Watchlist.',
+  },
+  favorites: {
+    kicker: 'CURATED FILM ARCHIVE',
+    title: 'My Favorites',
+    subtitle:
+      'Standout films and series you marked as favorites across Discovery and Detail views, synced to your Supabase account.',
+    emptyTitle: 'No Favorites Yet',
+    emptyBody:
+      'Mark movies or TV series with the favorite heart control to curate your all-time standouts.',
+    removeAriaPrefix: 'Remove from Favorites',
+    removedToast: 'Removed from your Favorites.',
+  },
+};
+
+export default function SavedCollectionPage({
+  collectionType,
+  secondaryLink,
+}: SavedCollectionPageProps) {
+  const [filter, setFilter] = useState<FilterTab>('all');
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+  const [brokenPosters, setBrokenPosters] = useState<Record<string, boolean>>({});
+  const timerRef = useRef<number | null>(null);
+
+  const watchlistQuery = useWatchlist();
+  const favoritesQuery = useFavorites();
+  const watchlistMut = useWatchlistMutations();
+  const favoritesMut = useFavoriteMutations();
+
+  const activeQuery =
+    collectionType === 'watchlist' ? watchlistQuery : favoritesQuery;
+  const activeMutations =
+    collectionType === 'watchlist' ? watchlistMut : favoritesMut;
+
+  const copy = COLLECTION_COPY[collectionType];
+  const HeaderIcon = collectionType === 'watchlist' ? Bookmark : Heart;
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const showFeedback = (type: 'success' | 'error', message: string) => {
+    setFeedback({ type, message });
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
+    timerRef.current = window.setTimeout(() => {
+      setFeedback(null);
+    }, 4000);
+  };
+
+  const counts = useMemo(() => {
+    let movies = 0;
+    let tv = 0;
+    for (const item of activeQuery.items) {
+      if (item.media_type === 'movie') movies += 1;
+      else tv += 1;
+    }
+    return {
+      all: activeQuery.items.length,
+      movie: movies,
+      tv,
+    };
+  }, [activeQuery.items]);
+
+  const filteredRecords = useMemo(() => {
+    if (filter === 'all') return activeQuery.items;
+    return activeQuery.items.filter((entry) => entry.media_type === filter);
+  }, [activeQuery.items, filter]);
+
+  const hydratedItems = useSavedMediaDetails(filteredRecords);
+
+  const handleRemove = async (
+    tmdbId: number,
+    mediaType: MediaType,
+    title: string
+  ) => {
+    const key = `${mediaType}:${tmdbId}`;
+    setPendingKey(key);
+    try {
+      await activeMutations.removeItem({ tmdbId, mediaType });
+      showFeedback('success', `${copy.removedToast} (${title})`);
+    } catch (err) {
+      showFeedback(
+        'error',
+        err instanceof Error ? err.message : `Unable to remove "${title}".`
+      );
+    } finally {
+      setPendingKey(null);
+    }
+  };
+
+  return (
+    <section
+      className="min-h-[calc(100vh-14rem)] py-10 sm:py-14 px-4 sm:px-6 lg:px-8 bg-minimal-canvas"
+      aria-labelledby="vault-collection-heading"
+    >
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Top Utility Navigation */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            to="/"
+            className="inline-flex items-center space-x-2 text-xs font-mono font-bold text-[#E1E9ED] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded px-1 py-0.5"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>BACK TO DISCOVERY</span>
+          </Link>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {secondaryLink && (
+              <Link
+                to={secondaryLink.to}
+                className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#527789] hover:bg-[#385665] border border-[#6D8795] text-xs font-mono font-bold text-white transition-colors shadow-subtle"
+              >
+                <span>{secondaryLink.label}</span>
+              </Link>
+            )}
+            <Link
+              to="/profile"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#385665] hover:bg-[#304957] border border-[#6D8795] text-xs font-mono font-bold text-[#E1E9ED] hover:text-white transition-colors shadow-subtle"
+            >
+              <UserIcon className="h-3.5 w-3.5" />
+              <span>MEMBER PROFILE</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Editorial Header Surface */}
+        <div className="bg-white border border-[#DEDFDC] rounded-2xl shadow-card p-6 sm:p-8 text-[#202020] space-y-5">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-2xl">
+              <div className="inline-flex items-center space-x-2 text-[11px] font-mono font-bold uppercase tracking-wider text-[#304957]">
+                <HeaderIcon className="h-3.5 w-3.5" />
+                <span>{copy.kicker}</span>
+              </div>
+              <h1
+                id="vault-collection-heading"
+                className="font-display text-2xl sm:text-4xl font-extrabold text-[#202020] tracking-tight"
+              >
+                {copy.title}
+              </h1>
+              <p className="font-sans text-xs sm:text-sm text-[#686868] leading-relaxed">
+                {copy.subtitle}
+              </p>
+            </div>
+
+            {/* Type Filter Tabs */}
+            <div
+              className="inline-flex items-center p-1 rounded-xl bg-[#F4F5F3] border border-[#DEDFDC] self-start md:self-auto"
+              role="group"
+              aria-label="Filter saved titles by media type"
+            >
+              <button
+                type="button"
+                onClick={() => setFilter('all')}
+                aria-pressed={filter === 'all'}
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
+                  filter === 'all'
+                    ? 'bg-[#304957] text-white shadow-subtle'
+                    : 'text-[#686868] hover:text-[#202020]'
+                }`}
+              >
+                ALL ({counts.all})
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilter('movie')}
+                aria-pressed={filter === 'movie'}
+                className={`inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
+                  filter === 'movie'
+                    ? 'bg-[#304957] text-white shadow-subtle'
+                    : 'text-[#686868] hover:text-[#202020]'
+                }`}
+              >
+                <Film className="h-3 w-3" />
+                <span>MOVIES ({counts.movie})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilter('tv')}
+                aria-pressed={filter === 'tv'}
+                className={`inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
+                  filter === 'tv'
+                    ? 'bg-[#304957] text-white shadow-subtle'
+                    : 'text-[#686868] hover:text-[#202020]'
+                }`}
+              >
+                <Tv className="h-3 w-3" />
+                <span>SERIES ({counts.tv})</span>
+              </button>
+            </div>
+          </div>
+
+          {feedback && (
+            <div
+              role={feedback.type === 'error' ? 'alert' : 'status'}
+              aria-live="polite"
+              className={`rounded-xl px-4 py-3 text-xs font-mono border ${
+                feedback.type === 'error'
+                  ? 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+                  : 'bg-[#F0F5F7] border-[#C4D2D9] text-[#304957]'
+              }`}
+            >
+              {feedback.message}
+            </div>
+          )}
+        </div>
+
+        {/* Collection Body States */}
+        {activeQuery.isLoading ? (
+          <div
+            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"
+            role="status"
+            aria-label={`Loading ${copy.title}`}
+          >
+            {Array.from({ length: 5 }).map((_, index) => (
+              <div
+                key={index}
+                className="bg-white rounded-xl border border-[#DEDFDC] overflow-hidden shadow-card animate-pulse"
+              >
+                <div className="aspect-[2/3] bg-[#E1E9ED]" />
+                <div className="p-3.5 space-y-2">
+                  <div className="h-4 bg-[#E1E9ED] rounded w-3/4" />
+                  <div className="h-3 bg-[#EBEBE8] rounded w-1/2" />
+                  <div className="h-8 bg-[#F4F5F3] rounded w-full mt-2" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : activeQuery.isError ? (
+          <div
+            className="bg-white border border-[#DEDFDC] rounded-2xl shadow-card p-8 text-center max-w-lg mx-auto space-y-4 text-[#202020]"
+            role="alert"
+          >
+            <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]">
+              <AlertTriangle className="h-5 w-5" />
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="font-display text-lg font-bold text-[#202020]">
+                Unable to Load {copy.title}
+              </h2>
+              <p className="font-sans text-xs sm:text-sm text-[#686868]">
+                {activeQuery.error?.message ||
+                  'A Supabase network or policy error prevented loading your saved collection.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void activeQuery.refetch()}
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#304957] hover:bg-[#20343F] text-white font-display text-xs font-bold tracking-wider uppercase transition-colors cursor-pointer"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>Retry Loading</span>
+            </button>
+          </div>
+        ) : activeQuery.items.length === 0 ? (
+          <div className="bg-white border border-[#DEDFDC] rounded-2xl shadow-card p-8 sm:p-12 text-center max-w-xl mx-auto space-y-4 text-[#202020]">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E1E9ED] text-[#304957]">
+              <HeaderIcon className="h-5 w-5" />
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="font-display text-xl font-bold text-[#202020]">
+                {copy.emptyTitle}
+              </h2>
+              <p className="font-sans text-sm text-[#686868] leading-relaxed">
+                {copy.emptyBody}
+              </p>
+            </div>
+            <div className="pt-2">
+              <Link
+                to="/"
+                className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#304957] hover:bg-[#20343F] text-white font-display text-xs font-bold tracking-wider uppercase transition-colors shadow-subtle"
+              >
+                <span>Explore Discovery</span>
+              </Link>
+            </div>
+          </div>
+        ) : filteredRecords.length === 0 ? (
+          <div className="bg-white border border-[#DEDFDC] rounded-2xl shadow-card p-8 text-center max-w-lg mx-auto space-y-3 text-[#202020]">
+            <p className="font-display text-base font-bold text-[#202020]">
+              No {filter === 'movie' ? 'movies' : 'TV series'} saved in {copy.title} yet.
+            </p>
+            <button
+              type="button"
+              onClick={() => setFilter('all')}
+              className="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-[#304957] hover:bg-[#20343F] text-white font-mono text-xs font-bold uppercase cursor-pointer"
+            >
+              <span>Show All ({counts.all})</span>
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+            {hydratedItems.map(({ record, details, isLoading, isError, refetch }) => {
+              const key = `${record.media_type}:${record.tmdb_id}`;
+              const detailRoute = `/${record.media_type}/${record.tmdb_id}`;
+              const resolvedTitle =
+                details?.title ||
+                `${record.media_type === 'movie' ? 'Movie' : 'Series'} #${record.tmdb_id}`;
+              const isBusy = pendingKey === key;
+              const posterUrl =
+                !brokenPosters[key] && details?.posterUrl
+                  ? details.posterUrl
+                  : FALLBACK_POSTER;
+
+              return (
+                <article
+                  key={key}
+                  className="group relative bg-white rounded-xl overflow-hidden border border-[#DEDFDC] hover:border-[#6D8795] hover:shadow-editorial transition-all duration-300 flex flex-col shadow-card"
+                >
+                  {/* Poster Link (No nested buttons inside <a>) */}
+                  <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#385665]">
+                    <Link
+                      to={detailRoute}
+                      aria-label={`View details for ${resolvedTitle}`}
+                      className="block w-full h-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#304957]"
+                    >
+                      <img
+                        src={posterUrl}
+                        alt={`${resolvedTitle} poster`}
+                        loading="lazy"
+                        onError={() =>
+                          setBrokenPosters((prev) => ({ ...prev, [key]: true }))
+                        }
+                        className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                      />
+                    </Link>
+
+                    {/* Top Metadata Pills */}
+                    <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 z-10 pointer-events-none">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-white/95 text-[#304957] border border-[#DEDFDC] shadow-subtle">
+                        {record.media_type === 'movie' ? 'MOVIE' : 'TV'}
+                      </span>
+
+                      {details && details.tmdbRating > 0 && (
+                        <div className="flex items-center space-x-1 px-1.5 py-0.5 rounded-md bg-white/95 border border-[#DEDFDC] text-[11px] font-mono font-bold text-[#202020] shadow-subtle">
+                          <Star className="h-3 w-3 text-[#D4AF37] fill-[#D4AF37]" />
+                          <span>{details.tmdbRating}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Footer */}
+                  <div className="p-3.5 flex flex-col justify-between flex-1 space-y-3 bg-white">
+                    <div className="space-y-1">
+                      {isLoading && !details ? (
+                        <div className="space-y-1.5 animate-pulse">
+                          <div className="h-4 bg-[#E1E9ED] rounded w-4/5" />
+                          <div className="h-3 bg-[#EBEBE8] rounded w-1/2" />
+                        </div>
+                      ) : (
+                        <>
+                          <Link
+                            to={detailRoute}
+                            className="block focus:outline-none focus:underline"
+                          >
+                            <h2 className="font-display text-sm font-bold text-[#202020] line-clamp-1 group-hover:text-[#304957] transition-colors">
+                              {resolvedTitle}
+                            </h2>
+                          </Link>
+                          <p className="text-[11px] font-mono text-[#686868] flex items-center space-x-1.5">
+                            <span>{details?.year || '—'}</span>
+                            <span>•</span>
+                            <span className="uppercase">{record.media_type}</span>
+                            {details && details.genres.length > 0 && (
+                              <>
+                                <span>•</span>
+                                <span className="line-clamp-1">
+                                  {details.genres[0].name}
+                                </span>
+                              </>
+                            )}
+                          </p>
+                        </>
+                      )}
+
+                      {isError && !details && (
+                        <button
+                          type="button"
+                          onClick={refetch}
+                          className="inline-flex items-center space-x-1 text-[11px] font-mono text-[#304957] hover:text-[#20343F] underline cursor-pointer pt-0.5"
+                        >
+                          <RefreshCw className="h-3 w-3" />
+                          <span>Retry TMDB details</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() =>
+                        void handleRemove(
+                          record.tmdb_id,
+                          record.media_type,
+                          resolvedTitle
+                        )
+                      }
+                      aria-label={`${copy.removeAriaPrefix}: ${resolvedTitle}`}
+                      className="w-full inline-flex items-center justify-center space-x-1.5 px-3 py-2 rounded-lg border border-[#DEDFDC] hover:border-[#991B1B]/40 hover:bg-[#FEF2F2] text-[#686868] hover:text-[#991B1B] text-[11px] font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      {isBusy ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-3.5 w-3.5" />
+                      )}
+                      <span>{isBusy ? 'Removing...' : 'Remove'}</span>
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

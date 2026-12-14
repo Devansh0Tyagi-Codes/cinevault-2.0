@@ -158,16 +158,28 @@ export default function Navbar() {
             <span>{preferredRegion}</span>
           </button>
 
-          {/* Vault Saved Trigger */}
-          <Link
-            to="/#watchlist-teaser"
-            className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#527789] hover:bg-[#385665] border border-[#6D8795] text-white text-xs font-medium transition-colors shadow-subtle shrink-0 whitespace-nowrap"
-            title="Open Watchlist"
-            aria-label="Open Watchlist"
-          >
-            <Bookmark className="h-3.5 w-3.5 text-[#C4D2D9] shrink-0" />
-            <span className="hidden 2xl:inline">My Vault</span>
-          </Link>
+          {/* Watchlist / Vault Trigger */}
+          {user ? (
+            <Link
+              to="/watchlist"
+              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#527789] hover:bg-[#385665] border border-[#6D8795] text-white text-xs font-medium transition-colors shadow-subtle shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              title="My Watchlist"
+              aria-label="Open Watchlist"
+            >
+              <Bookmark className="h-3.5 w-3.5 text-[#C4D2D9] shrink-0" />
+              <span className="hidden 2xl:inline">Watchlist</span>
+            </Link>
+          ) : (
+            <Link
+              to="/#watchlist-teaser"
+              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#527789] hover:bg-[#385665] border border-[#6D8795] text-white text-xs font-medium transition-colors shadow-subtle shrink-0 whitespace-nowrap"
+              title="Open Watchlist"
+              aria-label="Open Watchlist"
+            >
+              <Bookmark className="h-3.5 w-3.5 text-[#C4D2D9] shrink-0" />
+              <span className="hidden 2xl:inline">My Vault</span>
+            </Link>
+          )}
 
           {/* Authentication Controls (Milestone 5) */}
           {isAuthLoading && !isInitialized ? (
@@ -322,12 +334,12 @@ export default function Navbar() {
               <span>Community Verdicts</span>
             </Link>
             <Link
-              to="/#watchlist-teaser"
+              to={user ? '/watchlist' : '/#watchlist-teaser'}
               onClick={() => setIsMobileMenuOpen(false)}
               className="py-1 text-[#E1E9ED] hover:text-white flex items-center space-x-2"
             >
               <Bookmark className="h-4 w-4 text-[#C4D2D9]" />
-              <span>My Watchlist</span>
+              <span>{user ? 'My Watchlist' : 'My Vault'}</span>
             </Link>
 
             {/* Mobile Drawer Auth Actions (Milestone 5) */}

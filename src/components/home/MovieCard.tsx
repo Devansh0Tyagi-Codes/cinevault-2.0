@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Star, Bookmark, Calendar } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Star, Bookmark, Calendar, Loader2 } from 'lucide-react';
 import { NormalizedMediaItem } from '@/types/media';
 import VerdictBadge from '@/components/verdicts/VerdictBadge';
+import { useMediaVaultStatus } from '@/hooks/useVault';
 import { getPlaceholderImageUri } from '@/services/tmdb/images';
 
 interface MovieCardProps {
@@ -20,8 +21,33 @@ export default function MovieCard({
   badgeType = 'theatrical',
   countdownDays,
 }: MovieCardProps) {
-  const [isSaved, setIsSaved] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
   const [hasImageError, setHasImageError] = useState(false);
+  const {
+    isAuthenticated,
+    isInWatchlist,
+    isUpdatingWatchlist,
+    toggleWatchlist,
+  } = useMediaVaultStatus(item.rawId, item.mediaType);
+
+  const handleWatchlistClick = async () => {
+    if (!isAuthenticated) {
+      navigate('/login', {
+        state: {
+          from: location,
+          notice: `Sign in to save "${item.title}" to your personal Watchlist.`,
+        },
+      });
+      return;
+    }
+
+    try {
+      await toggleWatchlist();
+    } catch {
+      // Query and button feedback recover cleanly on retry
+    }
+  };
 
   const fallbackUri = getPlaceholderImageUri(item.title, 'poster');
   const imageSrc = hasImageError || !item.posterUrl ? fallbackUri : item.posterUrl;
@@ -74,18 +100,29 @@ export default function MovieCard({
           )}
         </div>
 
-        {/* Quick Save Bookmark Action Button */}
+        {/* Quick Save Watchlist Action Button */}
         <button
-          onClick={() => setIsSaved(!isSaved)}
-          className={`absolute bottom-2.5 right-2.5 z-20 p-2 rounded-lg backdrop-blur-sm border transition-all cursor-pointer shadow-subtle ${
-            isSaved
+          type="button"
+          onClick={() => void handleWatchlistClick()}
+          disabled={isUpdatingWatchlist}
+          aria-pressed={isInWatchlist}
+          className={`absolute bottom-2.5 right-2.5 z-20 p-2 rounded-lg backdrop-blur-sm border transition-all cursor-pointer shadow-subtle disabled:opacity-60 ${
+            isInWatchlist
               ? 'bg-[#304957] border-[#304957] text-white'
               : 'bg-white/90 border-[#DEDFDC] text-[#686868] hover:text-[#202020] hover:border-[#6D8795]'
           }`}
-          title={isSaved ? 'Saved to Vault' : 'Save to Vault'}
-          aria-label={isSaved ? `Remove ${item.title} from vault` : `Save ${item.title} to vault`}
+          title={isInWatchlist ? 'In Watchlist — Click to remove' : 'Add to Watchlist'}
+          aria-label={
+            isInWatchlist
+              ? `Remove ${item.title} from Watchlist`
+              : `Save ${item.title} to Watchlist`
+          }
         >
-          <Bookmark className={`h-3.5 w-3.5 ${isSaved ? 'fill-white text-white' : ''}`} />
+          {isUpdatingWatchlist ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Bookmark className={`h-3.5 w-3.5 ${isInWatchlist ? 'fill-white text-white' : ''}`} />
+          )}
         </button>
 
         {/* Countdown Pill for Upcoming Movies */}
