@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS public.watchlist (
     CONSTRAINT watchlist_tmdb_id_positive CHECK (tmdb_id > 0),
   media_type text NOT NULL
     CONSTRAINT watchlist_media_type_valid CHECK (media_type IN ('movie', 'tv')),
-  created_at timestamptz NOT NULL DEFAULT timezone('utc', now()),
+  created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT watchlist_user_media_unique UNIQUE (user_id, tmdb_id, media_type)
 );
 
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS public.favorites (
     CONSTRAINT favorites_tmdb_id_positive CHECK (tmdb_id > 0),
   media_type text NOT NULL
     CONSTRAINT favorites_media_type_valid CHECK (media_type IN ('movie', 'tv')),
-  created_at timestamptz NOT NULL DEFAULT timezone('utc', now()),
+  created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT favorites_user_media_unique UNIQUE (user_id, tmdb_id, media_type)
 );
 
