@@ -70,6 +70,12 @@ The entire interface is styled in a cohesive editorial palette:
 - Built protected [`/watchlist`](src/components/vault/WatchlistPage.tsx) and [`/favorites`](src/components/vault/FavoritesPage.tsx) routes, wired persistent Bookmark (`Watchlist`) & Heart (`Favorites`) controls across `MovieCard`, `CinematicHero`, `MediaDetailHero`, `WatchlistTeaser`, and authenticated `Navbar` links, and enhanced [`ProfilePage.tsx`](src/components/auth/ProfilePage.tsx) with unsaved-changes detection, **Cancel** revert, and Vault shortcuts.
 - Architecture specification documented in [`docs/m6-architecture-spec.md`](docs/m6-architecture-spec.md).
 
+### Milestone 7: Community Reviews & Ratings
+- Added version-controlled SQL migration [`supabase/migrations/20261214000002_create_reviews.sql`](supabase/migrations/20261214000002_create_reviews.sql) defining `public.reviews` (1–10 rating check, 10–2000 char body validation, optional 120-char headline, spoiler flag, 1-review-per-title unique constraint, `updated_at` / immutable-column triggers, public `SELECT` + owner-only `INSERT`/`UPDATE`/`DELETE` RLS, and `get_reviewer_profiles` privacy-safe author lookup keeping M5 `public.profiles` RLS intact).
+- Implemented Supabase review services ([`reviews.ts`](src/services/supabase/reviews.ts)) and React Query hooks ([`useReviews.ts`](src/hooks/useReviews.ts)) with aggregate scoring, distribution bars, duplicate handling, and owner validation.
+- Integrated [`ReviewsSection.tsx`](src/components/reviews/ReviewsSection.tsx), [`ReviewForm.tsx`](src/components/reviews/ReviewForm.tsx), and [`ReviewCard.tsx`](src/components/reviews/ReviewCard.tsx) onto [`MediaDetailPage.tsx`](src/components/details/MediaDetailPage.tsx) with sorting (`Newest`, `Highest Rated`, `Lowest Rated`), rating category filters (`All`, `Positive`, `Mixed`, `Critical`), interactive spoiler warnings/reveal controls, owner-only Edit/Delete confirmation, and guest `/login` redirects while preserving existing Community Verdicts.
+- Architecture specification documented in [`docs/m7-architecture-spec.md`](docs/m7-architecture-spec.md).
+
 ---
 
 ## 📡 TMDB API Integration & React Query Architecture
@@ -109,6 +115,7 @@ All remote data is fetched and cached via TanStack Query (`@tanstack/react-query
 | `useMultiSearch(rawQuery)` | `['tmdb', 'search', 'multi', debouncedQuery]` | 5 minutes | Debounces input (`350ms`), skips `< 2` chars, maps Movie & TV results cleanly with `AbortSignal`. |
 | `useWatchlist()` / `useFavorites()` | `['supabase', 'vault', type, userId]` | 2 minutes | Queries user-owned saved `(tmdb_id, media_type)` rows under RLS; invalidates synchronously across cards, heroes, and vault pages. |
 | `useSavedMediaDetails(records)` | `['tmdb', mediaType, id, 'details', isMock]` | 15 minutes | Reuses shared TMDB detail queries via `useQueries` to hydrate posters, years, genres, and scores. |
+| `useTitleReviews(id, type)` | `['supabase', 'reviews', type, id]` | 2 minutes | Queries public title reviews with safe `get_reviewer_profiles` display enrichment and live aggregate scoring. |
 
 ### Anti-Deception & Live Error Handling
 - **No Silent Mock Substitution:** When a valid API key is present, remote API errors (HTTP 404, 500, network loss) are never silently replaced with mock data. Errors are surfaced directly via `ErrorCard` with explicit retry triggers (`refetch()`).
@@ -119,7 +126,7 @@ All remote data is fetched and cached via TanStack Query (`@tanstack/react-query
 ## 🔒 Security & Privacy Standards
 
 - **Secret Protection:** `.env` and `.env.local` are strictly protected in `.gitignore`. Frontend code only reads public `VITE_TMDB_API_KEY`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY`; never add `SUPABASE_SERVICE_ROLE_KEY` or other privileged secrets to client code.
-- **Database Row Level Security (RLS):** `public.profiles` enables PostgreSQL RLS with `SELECT` and `UPDATE` policies scoped strictly to `(SELECT auth.uid()) = id`, column-level update grants (`display_name`, `avatar_url`), and a `SECURITY DEFINER` signup trigger locked with `SET search_path = ''`. `public.watchlist` and `public.favorites` enforce strict `(SELECT auth.uid()) = user_id` policies for `SELECT`, `INSERT`, and `DELETE`.
+- **Database Row Level Security (RLS):** `public.profiles` enables PostgreSQL RLS with `SELECT` and `UPDATE` policies scoped strictly to `(SELECT auth.uid()) = id`, column-level update grants (`display_name`, `avatar_url`), and a `SECURITY DEFINER` signup trigger locked with `SET search_path = ''`. `public.watchlist` and `public.favorites` enforce strict `(SELECT auth.uid()) = user_id` policies for `SELECT`, `INSERT`, and `DELETE`. `public.reviews` permits public `SELECT` on review fields alongside owner-only `INSERT`/`UPDATE`/`DELETE` policies, pairing with a locked `get_reviewer_profiles` lookup so private emails and `public.profiles` RLS remain unexposed.
 - **Open-Redirect Protection:** Post-login route restoration validates router `state.from` targets via `getSafeRedirectPath`, rejecting external URLs.
 - **Embedded Media:** YouTube iframes use privacy-enhanced `youtube-nocookie.com` with no autoplay parameters.
 - **Safe External Links:** All external anchors (`JustWatch`, `YouTube`, `TMDB`) use `target="_blank" rel="noopener noreferrer"`.
@@ -160,6 +167,7 @@ Never place a Supabase `service_role` key in `.env.local` under a `VITE_*` prefi
 Apply the SQL migrations in order against your Supabase project (via `supabase db push` or after manual review in the Supabase Dashboard SQL Editor):
 1. [`supabase/migrations/20261207000001_create_profiles.sql`](supabase/migrations/20261207000001_create_profiles.sql) (M5 user profiles & signup trigger)
 2. [`supabase/migrations/20261214000001_create_watchlist_and_favorites.sql`](supabase/migrations/20261214000001_create_watchlist_and_favorites.sql) (M6 watchlist & favorites tables + RLS)
+3. [`supabase/migrations/20261214000002_create_reviews.sql`](supabase/migrations/20261214000002_create_reviews.sql) (M7 community reviews table, RLS & safe reviewer lookup RPC)
 
 Then configure in **Authentication -> URL Configuration**:
 - **Site URL:** `http://localhost:5173`
@@ -173,7 +181,7 @@ Open [http://localhost:5173](http://localhost:5173).
 
 ### 6. Automated Testing & Verification
 ```bash
-# Run Vitest test suite (98 tests across 10 files)
+# Run Vitest test suite (105 tests across 12 files)
 npm test
 
 # Run TypeScript compiler check
@@ -194,7 +202,8 @@ npm run build
 | **Global Omni-Search (`Ctrl+K`)** | **Live TMDB Multi-Search** | Milestone 4 (Complete — Movies & TV Shows) |
 | **Supabase Auth & User Profiles** | **Implemented (RLS, Save & Cancel)** | Milestone 5–6 (Complete — Profile management & Vault links) |
 | **Personal Watchlist & Favorites** | **Live Supabase Persistence** | Milestone 6 (Complete — Protected routes, RLS schema, TMDB hydration) |
-| **Community Verdicts DB Sync** | Local Zustand Prototype | Future Milestone (Supabase PostgreSQL persistence & live sync) |
+| **Community Reviews & Ratings** | **Implemented (RLS & CRUD UI)** | Milestone 7 (Complete — Detail reviews, sorting, filters, spoilers) |
+| **Community Verdicts Quick Tags** | Local Zustand Prototype | Preserved (Short sentiment badges complementing M7 reviews) |
 | **Actor Profiles (`/person/:id`)** | Scaffolding | Future Milestone (Filmmaker biography & filmography) |
 
 ---
