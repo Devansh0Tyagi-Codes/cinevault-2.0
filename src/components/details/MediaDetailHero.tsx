@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Play, Bookmark, Star, Clock, Film, Tv, Sparkles, Loader2 } from 'lucide-react';
+import { ArrowLeft, Play, Bookmark, Heart, Star, Clock, Film, Tv, Sparkles, Loader2 } from 'lucide-react';
 import { DetailedMediaItem } from '@/types/details';
 import { useVerdictStore } from '@/stores/verdict-store';
 import { useMediaVaultStatus } from '@/hooks/useVault';
@@ -25,8 +25,11 @@ export default function MediaDetailHero({
   const {
     isAuthenticated,
     isInWatchlist,
+    isFavorite,
     isUpdatingWatchlist,
+    isUpdatingFavorite,
     toggleWatchlist,
+    toggleFavorite,
   } = useMediaVaultStatus(details.rawId, details.mediaType);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -69,6 +72,31 @@ export default function MediaDetailHero({
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : 'Unable to update your Watchlist.'
+      );
+    }
+  };
+
+  const handleFavoriteToggle = async () => {
+    if (!isAuthenticated) {
+      navigate('/login', {
+        state: {
+          from: location,
+          notice: `Sign in to mark "${details.title}" as a Favorite.`,
+        },
+      });
+      return;
+    }
+
+    try {
+      const result = await toggleFavorite();
+      showToast(
+        result.action === 'removed'
+          ? 'Removed from your Favorites'
+          : 'Added to your Favorites'
+      );
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'Unable to update your Favorites.'
       );
     }
   };
@@ -271,6 +299,30 @@ export default function MediaDetailHero({
                     />
                   )}
                   <span>{isInWatchlist ? 'SAVED TO WATCHLIST' : 'ADD TO WATCHLIST'}</span>
+                </button>
+
+                {/* Save to Favorites CTA */}
+                <button
+                  type="button"
+                  onClick={() => void handleFavoriteToggle()}
+                  disabled={isUpdatingFavorite}
+                  className={`inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl border text-xs font-display font-bold tracking-wide transition-all shadow-subtle cursor-pointer disabled:opacity-60 ${
+                    isFavorite
+                      ? 'bg-white text-[#304957] border-white'
+                      : 'bg-transparent hover:bg-white/10 border-white text-white'
+                  }`}
+                  aria-pressed={isFavorite}
+                >
+                  {isUpdatingFavorite ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Heart
+                      className={`h-3.5 w-3.5 ${
+                        isFavorite ? 'fill-[#304957] text-[#304957]' : 'text-white'
+                      }`}
+                    />
+                  )}
+                  <span>{isFavorite ? 'FAVORITED' : 'ADD TO FAVORITES'}</span>
                 </button>
 
                 {/* Cast Community Verdict CTA */}

@@ -78,6 +78,7 @@ export default function SavedCollectionPage({
 }: SavedCollectionPageProps) {
   const [filter, setFilter] = useState<FilterTab>('all');
   const [pendingKey, setPendingKey] = useState<string | null>(null);
+  const [crossPendingKey, setCrossPendingKey] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -94,6 +95,11 @@ export default function SavedCollectionPage({
     collectionType === 'watchlist' ? watchlistQuery : favoritesQuery;
   const activeMutations =
     collectionType === 'watchlist' ? watchlistMut : favoritesMut;
+  const secondaryQuery =
+    collectionType === 'watchlist' ? favoritesQuery : watchlistQuery;
+  const secondaryMutations =
+    collectionType === 'watchlist' ? favoritesMut : watchlistMut;
+  const SecondaryIcon = collectionType === 'watchlist' ? Heart : Bookmark;
 
   const copy = COLLECTION_COPY[collectionType];
   const HeaderIcon = collectionType === 'watchlist' ? Bookmark : Heart;
@@ -154,6 +160,33 @@ export default function SavedCollectionPage({
       );
     } finally {
       setPendingKey(null);
+    }
+  };
+
+  const handleCrossToggle = async (
+    tmdbId: number,
+    mediaType: MediaType,
+    title: string
+  ) => {
+    const key = `${mediaType}:${tmdbId}`;
+    setCrossPendingKey(key);
+    try {
+      const res = await secondaryMutations.toggleItem({ tmdbId, mediaType });
+      const targetName =
+        collectionType === 'watchlist' ? 'Favorites' : 'Watchlist';
+      showFeedback(
+        'success',
+        res.action === 'removed'
+          ? `Removed "${title}" from ${targetName}.`
+          : `Added "${title}" to ${targetName}.`
+      );
+    } catch (err) {
+      showFeedback(
+        'error',
+        err instanceof Error ? err.message : `Unable to update "${title}".`
+      );
+    } finally {
+      setCrossPendingKey(null);
     }
   };
 
@@ -453,26 +486,79 @@ export default function SavedCollectionPage({
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() =>
-                        void handleRemove(
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={crossPendingKey === key}
+                        onClick={() =>
+                          void handleCrossToggle(
+                            record.tmdb_id,
+                            record.media_type,
+                            resolvedTitle
+                          )
+                        }
+                        aria-pressed={secondaryQuery.hasItem(
                           record.tmdb_id,
-                          record.media_type,
-                          resolvedTitle
-                        )
-                      }
-                      aria-label={`${copy.removeAriaPrefix}: ${resolvedTitle}`}
-                      className="w-full inline-flex items-center justify-center space-x-1.5 px-3 py-2 rounded-lg border border-[#DEDFDC] hover:border-[#991B1B]/40 hover:bg-[#FEF2F2] text-[#686868] hover:text-[#991B1B] text-[11px] font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
-                    >
-                      {isBusy ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <Trash2 className="h-3.5 w-3.5" />
-                      )}
-                      <span>{isBusy ? 'Removing...' : 'Remove'}</span>
-                    </button>
+                          record.media_type
+                        )}
+                        aria-label={
+                          collectionType === 'watchlist'
+                            ? secondaryQuery.hasItem(record.tmdb_id, record.media_type)
+                              ? `Remove ${resolvedTitle} from Favorites`
+                              : `Add ${resolvedTitle} to Favorites`
+                            : secondaryQuery.hasItem(record.tmdb_id, record.media_type)
+                              ? `Remove ${resolvedTitle} from Watchlist`
+                              : `Add ${resolvedTitle} to Watchlist`
+                        }
+                        title={
+                          collectionType === 'watchlist'
+                            ? secondaryQuery.hasItem(record.tmdb_id, record.media_type)
+                              ? 'In Favorites'
+                              : 'Add to Favorites'
+                            : secondaryQuery.hasItem(record.tmdb_id, record.media_type)
+                              ? 'In Watchlist'
+                              : 'Add to Watchlist'
+                        }
+                        className={`p-2 rounded-lg border transition-colors cursor-pointer disabled:opacity-50 shrink-0 ${
+                          secondaryQuery.hasItem(record.tmdb_id, record.media_type)
+                            ? 'bg-[#304957] border-[#304957] text-white'
+                            : 'border-[#DEDFDC] hover:border-[#6D8795] text-[#686868] hover:text-[#202020]'
+                        }`}
+                      >
+                        {crossPendingKey === key ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <SecondaryIcon
+                            className={`h-3.5 w-3.5 ${
+                              secondaryQuery.hasItem(record.tmdb_id, record.media_type)
+                                ? 'fill-white text-white'
+                                : ''
+                            }`}
+                          />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() =>
+                          void handleRemove(
+                            record.tmdb_id,
+                            record.media_type,
+                            resolvedTitle
+                          )
+                        }
+                        aria-label={`${copy.removeAriaPrefix}: ${resolvedTitle}`}
+                        className="flex-1 inline-flex items-center justify-center space-x-1.5 px-3 py-2 rounded-lg border border-[#DEDFDC] hover:border-[#991B1B]/40 hover:bg-[#FEF2F2] text-[#686868] hover:text-[#991B1B] text-[11px] font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        {isBusy ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" />
+                        )}
+                        <span>{isBusy ? 'Removing...' : 'Remove'}</span>
+                      </button>
+                    </div>
                   </div>
                 </article>
               );

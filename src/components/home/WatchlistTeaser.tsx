@@ -1,4 +1,4 @@
-import { Bookmark, Sparkles, Shield, ArrowRight } from 'lucide-react';
+import { Bookmark, Heart, Sparkles, Shield, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '@/stores/auth-store';
 
@@ -41,13 +41,22 @@ export default function WatchlistTeaser() {
             {/* Action */}
             <div className="pt-4 flex flex-wrap items-center gap-3">
               {user ? (
-                <Link
-                  to="/watchlist"
-                  className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#304957] hover:bg-[#20343F] text-white font-display text-xs font-bold tracking-wider transition-colors shadow-card"
-                >
-                  <Bookmark className="h-3.5 w-3.5" />
-                  <span>OPEN MY WATCHLIST</span>
-                </Link>
+                <>
+                  <Link
+                    to="/watchlist"
+                    className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#304957] hover:bg-[#20343F] text-white font-display text-xs font-bold tracking-wider transition-colors shadow-card"
+                  >
+                    <Bookmark className="h-3.5 w-3.5" />
+                    <span>OPEN MY WATCHLIST</span>
+                  </Link>
+                  <Link
+                    to="/favorites"
+                    className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#527789] hover:bg-[#385665] text-white font-display text-xs font-bold tracking-wider transition-colors shadow-subtle"
+                  >
+                    <Heart className="h-3.5 w-3.5" />
+                    <span>OPEN FAVORITES</span>
+                  </Link>
+                </>
               ) : (
                 <Link
                   to="/login"

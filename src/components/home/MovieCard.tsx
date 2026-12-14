@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Star, Bookmark, Calendar, Loader2 } from 'lucide-react';
+import { Star, Bookmark, Heart, Calendar, Loader2 } from 'lucide-react';
 import { NormalizedMediaItem } from '@/types/media';
 import VerdictBadge from '@/components/verdicts/VerdictBadge';
 import { useMediaVaultStatus } from '@/hooks/useVault';
@@ -27,8 +27,11 @@ export default function MovieCard({
   const {
     isAuthenticated,
     isInWatchlist,
+    isFavorite,
     isUpdatingWatchlist,
+    isUpdatingFavorite,
     toggleWatchlist,
+    toggleFavorite,
   } = useMediaVaultStatus(item.rawId, item.mediaType);
 
   const handleWatchlistClick = async () => {
@@ -44,6 +47,24 @@ export default function MovieCard({
 
     try {
       await toggleWatchlist();
+    } catch {
+      // Query and button feedback recover cleanly on retry
+    }
+  };
+
+  const handleFavoriteClick = async () => {
+    if (!isAuthenticated) {
+      navigate('/login', {
+        state: {
+          from: location,
+          notice: `Sign in to mark "${item.title}" as a Favorite.`,
+        },
+      });
+      return;
+    }
+
+    try {
+      await toggleFavorite();
     } catch {
       // Query and button feedback recover cleanly on retry
     }
@@ -100,30 +121,56 @@ export default function MovieCard({
           )}
         </div>
 
-        {/* Quick Save Watchlist Action Button */}
-        <button
-          type="button"
-          onClick={() => void handleWatchlistClick()}
-          disabled={isUpdatingWatchlist}
-          aria-pressed={isInWatchlist}
-          className={`absolute bottom-2.5 right-2.5 z-20 p-2 rounded-lg backdrop-blur-sm border transition-all cursor-pointer shadow-subtle disabled:opacity-60 ${
-            isInWatchlist
-              ? 'bg-[#304957] border-[#304957] text-white'
-              : 'bg-white/90 border-[#DEDFDC] text-[#686868] hover:text-[#202020] hover:border-[#6D8795]'
-          }`}
-          title={isInWatchlist ? 'In Watchlist — Click to remove' : 'Add to Watchlist'}
-          aria-label={
-            isInWatchlist
-              ? `Remove ${item.title} from Watchlist`
-              : `Save ${item.title} to Watchlist`
-          }
-        >
-          {isUpdatingWatchlist ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <Bookmark className={`h-3.5 w-3.5 ${isInWatchlist ? 'fill-white text-white' : ''}`} />
-          )}
-        </button>
+        {/* Quick Vault Actions (Favorites + Watchlist) */}
+        <div className="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => void handleFavoriteClick()}
+            disabled={isUpdatingFavorite}
+            aria-pressed={isFavorite}
+            className={`p-2 rounded-lg backdrop-blur-sm border transition-all cursor-pointer shadow-subtle disabled:opacity-60 ${
+              isFavorite
+                ? 'bg-[#304957] border-[#304957] text-white'
+                : 'bg-white/90 border-[#DEDFDC] text-[#686868] hover:text-[#202020] hover:border-[#6D8795]'
+            }`}
+            title={isFavorite ? 'Favorited — Click to remove' : 'Add to Favorites'}
+            aria-label={
+              isFavorite
+                ? `Remove ${item.title} from Favorites`
+                : `Add ${item.title} to Favorites`
+            }
+          >
+            {isUpdatingFavorite ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Heart className={`h-3.5 w-3.5 ${isFavorite ? 'fill-white text-white' : ''}`} />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleWatchlistClick()}
+            disabled={isUpdatingWatchlist}
+            aria-pressed={isInWatchlist}
+            className={`p-2 rounded-lg backdrop-blur-sm border transition-all cursor-pointer shadow-subtle disabled:opacity-60 ${
+              isInWatchlist
+                ? 'bg-[#304957] border-[#304957] text-white'
+                : 'bg-white/90 border-[#DEDFDC] text-[#686868] hover:text-[#202020] hover:border-[#6D8795]'
+            }`}
+            title={isInWatchlist ? 'In Watchlist — Click to remove' : 'Add to Watchlist'}
+            aria-label={
+              isInWatchlist
+                ? `Remove ${item.title} from Watchlist`
+                : `Save ${item.title} to Watchlist`
+            }
+          >
+            {isUpdatingWatchlist ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Bookmark className={`h-3.5 w-3.5 ${isInWatchlist ? 'fill-white text-white' : ''}`} />
+            )}
+          </button>
+        </div>
 
         {/* Countdown Pill for Upcoming Movies */}
         {countdownDays !== undefined && (

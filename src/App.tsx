@@ -23,6 +23,7 @@ import ForgotPasswordPage from '@/components/auth/ForgotPasswordPage';
 import ResetPasswordPage from '@/components/auth/ResetPasswordPage';
 import ProfilePage from '@/components/auth/ProfilePage';
 import WatchlistPage from '@/components/vault/WatchlistPage';
+import FavoritesPage from '@/components/vault/FavoritesPage';
 import { useAuthStore } from '@/stores/auth-store';
 import { MediaType } from '@/types/media';
 
@@ -101,6 +102,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <WatchlistPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/favorites"
+                element={
+                  <ProtectedRoute>
+                    <FavoritesPage />
                   </ProtectedRoute>
                 }
               />

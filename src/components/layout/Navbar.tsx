@@ -6,6 +6,7 @@ import {
   Menu,
   X,
   Bookmark,
+  Heart,
   Clapperboard,
   Calendar,
   Sparkles,
@@ -158,17 +159,28 @@ export default function Navbar() {
             <span>{preferredRegion}</span>
           </button>
 
-          {/* Watchlist / Vault Trigger */}
+          {/* Watchlist / Favorites / Vault Triggers */}
           {user ? (
-            <Link
-              to="/watchlist"
-              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#527789] hover:bg-[#385665] border border-[#6D8795] text-white text-xs font-medium transition-colors shadow-subtle shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              title="My Watchlist"
-              aria-label="Open Watchlist"
-            >
-              <Bookmark className="h-3.5 w-3.5 text-[#C4D2D9] shrink-0" />
-              <span className="hidden 2xl:inline">Watchlist</span>
-            </Link>
+            <>
+              <Link
+                to="/watchlist"
+                className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#527789] hover:bg-[#385665] border border-[#6D8795] text-white text-xs font-medium transition-colors shadow-subtle shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                title="My Watchlist"
+                aria-label="Open Watchlist"
+              >
+                <Bookmark className="h-3.5 w-3.5 text-[#C4D2D9] shrink-0" />
+                <span className="hidden 2xl:inline">Watchlist</span>
+              </Link>
+              <Link
+                to="/favorites"
+                className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#527789] hover:bg-[#385665] border border-[#6D8795] text-white text-xs font-medium transition-colors shadow-subtle shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                title="My Favorites"
+                aria-label="Open Favorites"
+              >
+                <Heart className="h-3.5 w-3.5 text-[#C4D2D9] shrink-0" />
+                <span className="hidden 2xl:inline">Favorites</span>
+              </Link>
+            </>
           ) : (
             <Link
               to="/#watchlist-teaser"
@@ -210,7 +222,7 @@ export default function Navbar() {
                 title="Sign out"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                <span className="hidden xl:inline">Sign Out</span>
+                <span className="hidden 2xl:inline">Sign Out</span>
               </button>
             </div>
           ) : (
@@ -341,6 +353,16 @@ export default function Navbar() {
               <Bookmark className="h-4 w-4 text-[#C4D2D9]" />
               <span>{user ? 'My Watchlist' : 'My Vault'}</span>
             </Link>
+            {user && (
+              <Link
+                to="/favorites"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="py-1 text-[#E1E9ED] hover:text-white flex items-center space-x-2"
+              >
+                <Heart className="h-4 w-4 text-[#C4D2D9]" />
+                <span>My Favorites</span>
+              </Link>
+            )}
 
             {/* Mobile Drawer Auth Actions (Milestone 5) */}
             <div className="pt-4 mt-1 border-t border-[#6D8795] space-y-2.5 font-sans">
