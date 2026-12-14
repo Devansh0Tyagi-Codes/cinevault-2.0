@@ -1,6 +1,7 @@
 # CineVault 2.0 — Product Roadmap & Milestone Matrix
 
-**Updated:** November 2026  
+**Updated:** December 2026
+
 **Product Strategy:** Premium Editorial Movie Discovery, Community Consensus & Release-Tracking Platform  
 **Visual Direction:** Premium Blue-Grey Editorial (`#446879` canvas, `#385665` alternate, `#527789` surface, white cards `#FFFFFF`)
 
@@ -19,7 +20,7 @@
 │ Milestone 3 │ Media Details, Cast, Trailers & Providers │ COMPLETED     │ `feat/m2-discovery`           │
 │ Milestone 4 │ Global Omni-Search & Command Palette      │ COMPLETED     │ `feat/m2-discovery`           │
 │ Milestone 5 │ Supabase Authentication & Profiles Schema │ COMPLETED     │ `feat/m2-discovery`           │
-│ Milestone 6 │ Watchlist, Favorites & User Profiles      │ UPCOMING      │ `feat/m6-user-vault`          │
+│ Milestone 6 │ Watchlist, Favorites & User Profiles      │ COMPLETED     │ `feat/m2-discovery`           │
 │ Milestone 7 │ Reviews, Ratings & Comprehensive QA       │ UPCOMING      │ `feat/m7-qa-reviews`          │
 │ Milestone 8 │ Release Radar Engine (Theatrical vs OTT)  │ UPCOMING      │ `feat/m8-release-radar`       │
 │ Milestone 9 │ AI Recommendations & Cinematic Curation   │ UPCOMING      │ `feat/m9-ai-recommendations`  │
@@ -73,9 +74,12 @@
 - Version-controlled SQL migration (`supabase/migrations/20261207000001_create_profiles.sql`) provisioning `public.profiles` linked to `auth.users`, `SECURITY DEFINER` signup trigger (`SET search_path = ''`), and strict Row Level Security (`SELECT`/`UPDATE` scoped to `auth.uid() = id`).
 - Note: Watchlist, favorites, reviews, ratings, collections, and PostgreSQL verdict persistence remain deferred to Milestone 6+.
 
-### Milestone 6: Personal Watchlist, Favorites & User Profiles (Upcoming)
-- User vault to save, rate, and organize watched films and series.
-- Cloud-persisted watchlist with optimistic UI updates.
+### Milestone 6: Personal Watchlist, Favorites & User Profiles (Completed)
+- Version-controlled SQL migration (`supabase/migrations/20261214000001_create_watchlist_and_favorites.sql`) provisioning `public.watchlist` and `public.favorites` (`uuid` PKs, composite uniqueness on `(user_id, tmdb_id, media_type)`, reverse-chronological indexes, and strict per-user `SELECT`/`INSERT`/`DELETE` RLS policies; zero redundant TMDB metadata).
+- Reusable Supabase collection services (`src/services/supabase/saved-media.ts`, `watchlist.ts`, `favorites.ts`) and React Query cache synchronization hooks (`src/hooks/useVault.ts`, shared `fetchDetailedMediaItem` hydration).
+- Protected `/watchlist` and `/favorites` pages with media-type filters, loading/empty/error states, cross-collection quick toggles, synchronized controls on `MovieCard`, `CinematicHero`, `MediaDetailHero`, and authenticated `Navbar` links.
+- Enhanced `ProfilePage` with unsaved-changes tracking, explicit **Cancel** revert action, validation feedback, and live Watchlist/Favorites quick links.
+- Note: Community Verdicts persistence and rich written reviews/star ratings remain scoped to Milestone 7+.
 
 ### Milestone 7: Reviews, Social Ratings & Comprehensive Test Suite (Upcoming)
 - Extended written reviews and star ratings.

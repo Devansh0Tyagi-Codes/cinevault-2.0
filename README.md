@@ -64,6 +64,12 @@ The entire interface is styled in a cohesive editorial palette:
 - Added version-controlled SQL migration [`supabase/migrations/20261207000001_create_profiles.sql`](supabase/migrations/20261207000001_create_profiles.sql) creating `public.profiles`, `SECURITY DEFINER` signup trigger (`SET search_path = ''`), `updated_at` protection trigger, and strict least-privilege Row Level Security (`SELECT` and `UPDATE` scoped to `auth.uid() = id`).
 - Integrated responsive member profile and sign-in/sign-out controls across [`Navbar.tsx`](src/components/layout/Navbar.tsx) while preserving all M2–M4 public routes and Omni-Search.
 
+### Milestone 6: Personal Watchlist, Favorites & Enhanced Profile Management
+- Added version-controlled SQL migration [`supabase/migrations/20261214000001_create_watchlist_and_favorites.sql`](supabase/migrations/20261214000001_create_watchlist_and_favorites.sql) defining minimal `public.watchlist` and `public.favorites` tables (`user_id`, `tmdb_id`, `media_type`, unique composite constraint, reverse-chronological indexes, and strict per-user `SELECT`/`INSERT`/`DELETE` RLS policies without duplicating TMDB metadata).
+- Implemented Supabase collection services ([`saved-media.ts`](src/services/supabase/saved-media.ts), [`watchlist.ts`](src/services/supabase/watchlist.ts), [`favorites.ts`](src/services/supabase/favorites.ts)) with duplicate-insert protection and TanStack Query synchronization hooks ([`useVault.ts`](src/hooks/useVault.ts)) hydrating details cleanly from the shared TMDB detail cache.
+- Built protected [`/watchlist`](src/components/vault/WatchlistPage.tsx) and [`/favorites`](src/components/vault/FavoritesPage.tsx) routes, wired persistent Bookmark (`Watchlist`) & Heart (`Favorites`) controls across `MovieCard`, `CinematicHero`, `MediaDetailHero`, `WatchlistTeaser`, and authenticated `Navbar` links, and enhanced [`ProfilePage.tsx`](src/components/auth/ProfilePage.tsx) with unsaved-changes detection, **Cancel** revert, and Vault shortcuts.
+- Architecture specification documented in [`docs/m6-architecture-spec.md`](docs/m6-architecture-spec.md).
+
 ---
 
 ## 📡 TMDB API Integration & React Query Architecture
@@ -101,6 +107,8 @@ All remote data is fetched and cached via TanStack Query (`@tanstack/react-query
 | `useMediaVideos(id, type)` | `['tmdb', type, id, 'videos', isMock]` | 24 hours | Selects single best YouTube trailer (official first, trailer fallback; excludes teasers/clips). |
 | `useWatchProviders(id, type, region)` | `['tmdb', type, id, 'watch_providers', region, isMock]` | 1 hour | Dynamically queries country availability (default `IN`); normalizes provider lists. |
 | `useMultiSearch(rawQuery)` | `['tmdb', 'search', 'multi', debouncedQuery]` | 5 minutes | Debounces input (`350ms`), skips `< 2` chars, maps Movie & TV results cleanly with `AbortSignal`. |
+| `useWatchlist()` / `useFavorites()` | `['supabase', 'vault', type, userId]` | 2 minutes | Queries user-owned saved `(tmdb_id, media_type)` rows under RLS; invalidates synchronously across cards, heroes, and vault pages. |
+| `useSavedMediaDetails(records)` | `['tmdb', mediaType, id, 'details', isMock]` | 15 minutes | Reuses shared TMDB detail queries via `useQueries` to hydrate posters, years, genres, and scores. |
 
 ### Anti-Deception & Live Error Handling
 - **No Silent Mock Substitution:** When a valid API key is present, remote API errors (HTTP 404, 500, network loss) are never silently replaced with mock data. Errors are surfaced directly via `ErrorCard` with explicit retry triggers (`refetch()`).
@@ -111,7 +119,7 @@ All remote data is fetched and cached via TanStack Query (`@tanstack/react-query
 ## 🔒 Security & Privacy Standards
 
 - **Secret Protection:** `.env` and `.env.local` are strictly protected in `.gitignore`. Frontend code only reads public `VITE_TMDB_API_KEY`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY`; never add `SUPABASE_SERVICE_ROLE_KEY` or other privileged secrets to client code.
-- **Database Row Level Security (RLS):** `public.profiles` enables PostgreSQL RLS with `SELECT` and `UPDATE` policies scoped strictly to `(SELECT auth.uid()) = id`, column-level update grants (`display_name`, `avatar_url`), and a `SECURITY DEFINER` signup trigger locked with `SET search_path = ''`.
+- **Database Row Level Security (RLS):** `public.profiles` enables PostgreSQL RLS with `SELECT` and `UPDATE` policies scoped strictly to `(SELECT auth.uid()) = id`, column-level update grants (`display_name`, `avatar_url`), and a `SECURITY DEFINER` signup trigger locked with `SET search_path = ''`. `public.watchlist` and `public.favorites` enforce strict `(SELECT auth.uid()) = user_id` policies for `SELECT`, `INSERT`, and `DELETE`.
 - **Open-Redirect Protection:** Post-login route restoration validates router `state.from` targets via `getSafeRedirectPath`, rejecting external URLs.
 - **Embedded Media:** YouTube iframes use privacy-enhanced `youtube-nocookie.com` with no autoplay parameters.
 - **Safe External Links:** All external anchors (`JustWatch`, `YouTube`, `TMDB`) use `target="_blank" rel="noopener noreferrer"`.
@@ -148,8 +156,12 @@ VITE_SUPABASE_ANON_KEY="your_supabase_anon_key_here"
 ```
 Never place a Supabase `service_role` key in `.env.local` under a `VITE_*` prefix. If Supabase credentials are omitted, public discovery pages continue working and auth routes display a clear setup notice.
 
-### 4. Apply Database Migration & Configure Supabase Auth
-Run the SQL migration in [`supabase/migrations/20261207000001_create_profiles.sql`](supabase/migrations/20261207000001_create_profiles.sql) against your Supabase project (via `supabase db push` or the Supabase Dashboard SQL Editor), then configure in **Authentication -> URL Configuration**:
+### 4. Apply Database Migrations & Configure Supabase Auth
+Apply the SQL migrations in order against your Supabase project (via `supabase db push` or after manual review in the Supabase Dashboard SQL Editor):
+1. [`supabase/migrations/20261207000001_create_profiles.sql`](supabase/migrations/20261207000001_create_profiles.sql) (M5 user profiles & signup trigger)
+2. [`supabase/migrations/20261214000001_create_watchlist_and_favorites.sql`](supabase/migrations/20261214000001_create_watchlist_and_favorites.sql) (M6 watchlist & favorites tables + RLS)
+
+Then configure in **Authentication -> URL Configuration**:
 - **Site URL:** `http://localhost:5173`
 - **Additional Redirect URLs:** `http://localhost:5173/reset-password`
 
@@ -161,7 +173,7 @@ Open [http://localhost:5173](http://localhost:5173).
 
 ### 6. Automated Testing & Verification
 ```bash
-# Run Vitest test suite (88 tests across 8 files)
+# Run Vitest test suite (98 tests across 10 files)
 npm test
 
 # Run TypeScript compiler check
@@ -180,9 +192,9 @@ npm run build
 | **Media Discovery & Details** | **Live TMDB Data** | Milestone 3 (Complete) |
 | **Cast, Crew, Trailers, Streaming** | **Live TMDB Data** | Milestone 3 (Complete) |
 | **Global Omni-Search (`Ctrl+K`)** | **Live TMDB Multi-Search** | Milestone 4 (Complete — Movies & TV Shows) |
-| **Supabase Auth & User Profiles** | **Implemented (RLS & Email Auth)** | Milestone 5 (Complete — Profile schema & Auth UI) |
+| **Supabase Auth & User Profiles** | **Implemented (RLS, Save & Cancel)** | Milestone 5–6 (Complete — Profile management & Vault links) |
+| **Personal Watchlist & Favorites** | **Live Supabase Persistence** | Milestone 6 (Complete — Protected routes, RLS schema, TMDB hydration) |
 | **Community Verdicts DB Sync** | Local Zustand Prototype | Future Milestone (Supabase PostgreSQL persistence & live sync) |
-| **Watchlist / My Vault** | Local Toast Prototype | Milestone 6 (Supabase Auth & cloud watchlist sync) |
 | **Actor Profiles (`/person/:id`)** | Scaffolding | Future Milestone (Filmmaker biography & filmography) |
 
 ---
