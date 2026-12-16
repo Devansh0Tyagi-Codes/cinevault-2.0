@@ -10,6 +10,7 @@ interface VerdictBadgeProps {
   showCount?: boolean;
   interactive?: boolean;
   hideWhenEmpty?: boolean;
+  surface?: 'light' | 'dark';
   className?: string;
 }
 
@@ -21,6 +22,7 @@ export default function VerdictBadge({
   showCount = true,
   interactive = true,
   hideWhenEmpty = false,
+  surface = 'light',
   className = '',
 }: VerdictBadgeProps) {
   const { getSummary, openVerdictModal } = useVerdictStore();
@@ -31,11 +33,17 @@ export default function VerdictBadge({
     return (
       <button
         onClick={() => openVerdictModal({ tmdbId, mediaType, mediaTitle })}
-        className={`inline-flex items-center space-x-1.5 px-2 py-0.5 rounded text-[11px] font-mono border border-[#DEDFDC] hover:border-[#304957] bg-white text-[#686868] hover:text-[#304957] transition-colors cursor-pointer shadow-subtle ${className}`}
+        className={`inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-sm text-[11px] font-sans font-medium border transition-colors cursor-pointer ${
+          surface === 'dark'
+            ? 'border-[#333B32] hover:border-[#A5AE83] bg-[#242C25] text-[#E3E1D7] hover:text-[#FAF9F5]'
+            : 'border-[#E3E1D7] hover:border-[#78835C] bg-[#FAF9F5] text-[#555F43] hover:text-[#171B18]'
+        } ${className}`}
         title="Be the first to cast a community verdict"
         aria-label={`Cast first verdict for ${mediaTitle}`}
       >
-        <Sparkles className="h-3 w-3 text-[#304957]" />
+        <Sparkles
+          className={`h-3 w-3 ${surface === 'dark' ? 'text-[#A5AE83]' : 'text-[#78835C]'}`}
+        />
         <span>CAST VERDICT</span>
       </button>
     );
