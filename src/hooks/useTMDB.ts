@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   getTrendingMovies,
@@ -364,6 +365,26 @@ export function useGenres() {
   });
 }
 
+function useEnrichedFeedResult(
+  data: { items: NormalizedMediaItem[]; isMockMode: boolean } | undefined,
+  genreMap: Map<number, string> | undefined
+) {
+  return useMemo(() => {
+    if (!data || !genreMap || genreMap.size === 0) return data;
+    let changed = false;
+    const enrichedItems = data.items.map((item) => {
+      if (item.genreNames.length > 0 || item.genreIds.length === 0) return item;
+      const resolved = item.genreIds
+        .map((id) => genreMap.get(id))
+        .filter((name): name is string => Boolean(name));
+      if (resolved.length === 0) return item;
+      changed = true;
+      return { ...item, genreNames: resolved };
+    });
+    return changed ? { ...data, items: enrichedItems } : data;
+  }, [data, genreMap]);
+}
+
 /**
  * Hook to fetch live trending movies with fallback to labeled mock mode.
  */
@@ -371,7 +392,7 @@ export function useTrendingMovies(timeWindow: 'day' | 'week' = 'week') {
   const isMock = !hasTMDBKey();
   const { data: genreMap } = useGenres();
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ['tmdb', 'trending', 'movies', timeWindow, isMock],
     queryFn: async () => {
       if (isMock) {
@@ -393,6 +414,9 @@ export function useTrendingMovies(timeWindow: 'day' | 'week' = 'week') {
     },
     staleTime: 1000 * 60 * 10,
   });
+
+  const data = useEnrichedFeedResult(query.data, genreMap);
+  return { ...query, data };
 }
 
 /**
@@ -402,7 +426,7 @@ export function useNowPlayingMovies(region?: string) {
   const isMock = !hasTMDBKey();
   const { data: genreMap } = useGenres();
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ['tmdb', 'now_playing', region, isMock],
     queryFn: async () => {
       if (isMock) {
@@ -424,6 +448,9 @@ export function useNowPlayingMovies(region?: string) {
     },
     staleTime: 1000 * 60 * 10,
   });
+
+  const data = useEnrichedFeedResult(query.data, genreMap);
+  return { ...query, data };
 }
 
 /**
@@ -433,7 +460,7 @@ export function useUpcomingMovies(region?: string) {
   const isMock = !hasTMDBKey();
   const { data: genreMap } = useGenres();
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ['tmdb', 'upcoming', region, isMock],
     queryFn: async () => {
       if (isMock) {
@@ -455,6 +482,9 @@ export function useUpcomingMovies(region?: string) {
     },
     staleTime: 1000 * 60 * 10,
   });
+
+  const data = useEnrichedFeedResult(query.data, genreMap);
+  return { ...query, data };
 }
 
 /**
@@ -464,7 +494,7 @@ export function usePopularSeries() {
   const isMock = !hasTMDBKey();
   const { data: genreMap } = useGenres();
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ['tmdb', 'popular_tv', isMock],
     queryFn: async () => {
       if (isMock) {
@@ -486,6 +516,9 @@ export function usePopularSeries() {
     },
     staleTime: 1000 * 60 * 10,
   });
+
+  const data = useEnrichedFeedResult(query.data, genreMap);
+  return { ...query, data };
 }
 
 /**
@@ -495,7 +528,7 @@ export function useTopRated() {
   const isMock = !hasTMDBKey();
   const { data: genreMap } = useGenres();
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ['tmdb', 'top_rated', isMock],
     queryFn: async () => {
       if (isMock) {
@@ -517,6 +550,9 @@ export function useTopRated() {
     },
     staleTime: 1000 * 60 * 10,
   });
+
+  const data = useEnrichedFeedResult(query.data, genreMap);
+  return { ...query, data };
 }
 
 /**
@@ -524,19 +560,28 @@ export function useTopRated() {
  */
 export function useDiscoveryFeed(
   activeTab: DiscoveryTab,
-  genreId?: number
+  genreId?: number,
+  options?: { enabled?: boolean }
 ) {
   const isMock = !hasTMDBKey();
   const { data: genreMap } = useGenres();
+  const isEnabled = options?.enabled ?? true;
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ['tmdb', 'discovery', activeTab, genreId, isMock],
+    enabled: isEnabled,
     queryFn: async () => {
       if (isMock) {
-        let items = getStaticMockItems();
-        if (activeTab === 'popular_tv') {
-          items = items.map((it) => ({ ...it, mediaType: 'tv' as const }));
-        }
+        const mergedPool = [
+          ...getStaticMockItems(),
+          ...getNowPlayingMockItems(),
+          ...getTopRatedMockItems(),
+        ];
+        const uniqueMovies = Array.from(
+          new Map(mergedPool.map((item) => [item.id, item])).values()
+        );
+        let items =
+          activeTab === 'popular_tv' ? getPopularTVMockItems() : uniqueMovies;
         if (genreId) {
           items = items.filter((it) => it.genreIds.includes(genreId));
         }
@@ -585,4 +630,7 @@ export function useDiscoveryFeed(
     },
     staleTime: 1000 * 60 * 10,
   });
+
+  const data = useEnrichedFeedResult(query.data, genreMap);
+  return { ...query, data };
 }
