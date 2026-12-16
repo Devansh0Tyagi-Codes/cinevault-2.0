@@ -4,45 +4,47 @@
 
 @layer base {
   :root {
-    --canvas: #446879;
-    --canvas-alt: #385665;
-    --surface-lighter: #527789;
-    --surface-darker: #385665;
-    --surface: #FFFFFF;
-    --rule: #6D8795;
-    --ink: #FFFFFF;
-    --accent: #FFFFFF;
-    --accent-text: #304957;
+    --night-ink: #171B18;
+    --deep-moss: #242C25;
+    --forest-slate: #333B32;
+    --warm-paper: #F3F1E9;
+    --soft-white: #FAF9F5;
+    --stone: #E3E1D7;
+    --muted-olive: #78835C;
+    --soft-sage: #A5AE83;
+    --deep-olive: #555F43;
   }
 
   * {
-    border-color: #6D8795;
+    border-color: #333B32;
   }
 
   html {
-    background-color: #446879;
-    color: #FFFFFF;
+    background-color: #171B18;
+    color: #FAF9F5;
+    scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
-    background-color: #446879;
-    color: #FFFFFF;
+    background-color: #171B18;
+    color: #FAF9F5;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
   }
 
-  /* Accessible focus styling with white accent on blue-grey */
+  /* Accessible focus styling with soft sage accent */
   :focus-visible {
-    outline: 2px solid #FFFFFF;
+    outline: 2px solid #A5AE83;
     outline-offset: 2px;
   }
 }
 
 @layer utilities {
   .editorial-rule {
-    border-color: #6D8795;
+    border-color: #E3E1D7;
   }
 
   .text-balance {
@@ -59,20 +61,20 @@
   }
 }
 
-/* Custom Premium Blue-Grey Scrollbar */
+/* Custom Refined Dark Scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #385665;
+  background: #171B18;
 }
 ::-webkit-scrollbar-thumb {
-  background: #6D8795;
-  border-radius: 4px;
+  background: #333B32;
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #8CA4B1;
+  background: #78835C;
 }
 
 /* Reduced Motion Compliance */
