@@ -1,132 +1,245 @@
-import { useState } from 'react';
-import { Calendar, Film, Tv, Info } from 'lucide-react';
-import { RELEASE_RADAR_MOCK } from '@/data/mock-media';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Calendar, Film, Info, Sparkles, Star } from 'lucide-react';
+import { useNowPlayingMovies, useUpcomingMovies } from '@/hooks/useTMDB';
+import { useUIStore } from '@/stores/ui-store';
+import { NormalizedMediaItem } from '@/types/media';
+import { getPlaceholderImageUri } from '@/services/tmdb/images';
+import MediaSkeleton from '@/components/common/MediaSkeleton';
+import ErrorCard from '@/components/common/ErrorCard';
+import SectionHeader from './SectionHeader';
 
-type FilterType = 'all' | 'theatrical' | 'digital';
+type CalendarFilter = 'all' | 'in_theatres' | 'upcoming';
+
+interface CalendarEntry {
+  item: NormalizedMediaItem;
+  status: 'In Theatres' | 'Upcoming';
+}
+
+function formatCalendarDate(dateStr: string): {
+  monthDay: string;
+  year: string;
+  sortKey: number;
+} {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return { monthDay: 'TBA', year: '', sortKey: Number.MAX_SAFE_INTEGER };
+  }
+  const parsed = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) {
+    return { monthDay: dateStr, year: '', sortKey: Number.MAX_SAFE_INTEGER };
+  }
+  return {
+    monthDay: parsed.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+    }),
+    year: String(parsed.getFullYear()),
+    sortKey: parsed.getTime(),
+  };
+}
 
 export default function ReleaseCalendar() {
-  const [filter, setFilter] = useState<FilterType>('all');
+  const preferredRegion = useUIStore((state) => state.preferredRegion);
+  const [filter, setFilter] = useState<CalendarFilter>('all');
+  const [brokenPosters, setBrokenPosters] = useState<Record<string, boolean>>({});
 
-  const allReleases = [
-    ...RELEASE_RADAR_MOCK.releasingThisWeek.map((r) => ({ ...r, timelineStatus: 'This Week' })),
-    ...RELEASE_RADAR_MOCK.inTheatersNow.map((r) => ({ ...r, timelineStatus: 'In Theatres' })),
-    ...RELEASE_RADAR_MOCK.comingSoon.map((r) => ({ ...r, timelineStatus: 'Coming Soon' })),
-  ];
+  // Reuses the exact React Query caches populated by LatestReleases & ComingSoon
+  const nowPlaying = useNowPlayingMovies(preferredRegion);
+  const upcoming = useUpcomingMovies(preferredRegion);
 
-  const filteredReleases = allReleases.filter((item) => {
-    if (filter === 'theatrical') return item.releaseType === 'Theatrical';
-    if (filter === 'digital') return item.releaseType !== 'Theatrical';
-    return true;
-  });
+  const entries = useMemo<CalendarEntry[]>(() => {
+    const map = new Map<number, CalendarEntry>();
+
+    for (const item of upcoming.data?.items || []) {
+      map.set(item.rawId, { item, status: 'Upcoming' });
+    }
+    for (const item of nowPlaying.data?.items || []) {
+      if (!map.has(item.rawId)) {
+        map.set(item.rawId, { item, status: 'In Theatres' });
+      }
+    }
+
+    return Array.from(map.values()).sort((a, b) => {
+      if (filter === 'all' && a.status !== b.status) {
+        return a.status === 'Upcoming' ? -1 : 1;
+      }
+      const dateA = formatCalendarDate(a.item.releaseDate).sortKey;
+      const dateB = formatCalendarDate(b.item.releaseDate).sortKey;
+      return b.status === 'Upcoming' ? dateA - dateB : dateB - dateA;
+    });
+  }, [filter, nowPlaying.data?.items, upcoming.data?.items]);
+
+  const filteredEntries = useMemo(() => {
+    if (filter === 'in_theatres') {
+      return entries.filter((e) => e.status === 'In Theatres');
+    }
+    if (filter === 'upcoming') {
+      return entries.filter((e) => e.status === 'Upcoming');
+    }
+    return entries;
+  }, [entries, filter]);
+
+  const visibleEntries = filteredEntries.slice(0, 9);
+  const isLoading = nowPlaying.isLoading || upcoming.isLoading;
+  const isError = nowPlaying.isError && upcoming.isError;
 
   return (
-    <section id="calendar" className="scroll-mt-16 sm:scroll-mt-20 py-12 border-b border-[#6D8795] bg-[#385665]" aria-labelledby="release-calendar-title">
+    <section
+      id="calendar"
+      className="scroll-mt-16 py-12 sm:py-16 border-b border-[#333B32] bg-[#242C25]"
+      aria-labelledby="release-calendar-title"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        {/* Header & Filter Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#6D8795]">
-          <div>
-            <div className="flex items-center space-x-2 text-xs font-mono text-[#C4D2D9] uppercase tracking-wider">
-              <Calendar className="h-3.5 w-3.5" />
-              <span>RELEASE RADAR // CALENDAR SCHEDULE</span>
-            </div>
-            <h2 id="release-calendar-title" className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
-              Release Calendar
-            </h2>
-          </div>
-
-          {/* Format Filter Pills */}
-          <div className="flex items-center space-x-1.5 bg-[#527789] p-1 rounded-lg border border-[#6D8795] text-xs font-mono shadow-subtle">
-            <button
-              onClick={() => setFilter('all')}
-              className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
-                filter === 'all'
-                  ? 'bg-white text-[#304957] font-bold shadow-subtle'
-                  : 'text-[#E1E9ED] hover:text-white hover:bg-[#446879]'
-              }`}
+        <SectionHeader
+          kicker={`Release Ledger · ${preferredRegion} Schedule`}
+          title="Release Calendar"
+          titleId="release-calendar-title"
+          subtitle="Chronological schedule of regional theatrical runs and upcoming premieres."
+          surface="dark"
+          action={
+            <div
+              className="inline-flex items-center rounded bg-[#171B18] border border-[#333B32] p-0.5 text-xs font-sans"
+              role="group"
+              aria-label="Filter release calendar"
             >
-              All Releases
-            </button>
-            <button
-              onClick={() => setFilter('theatrical')}
-              className={`px-3 py-1.5 rounded-md transition-colors flex items-center space-x-1 cursor-pointer ${
-                filter === 'theatrical'
-                  ? 'bg-white text-[#304957] font-bold shadow-subtle'
-                  : 'text-[#E1E9ED] hover:text-white hover:bg-[#446879]'
-              }`}
-            >
-              <Film className="h-3 w-3" />
-              <span>Theatres</span>
-            </button>
-            <button
-              onClick={() => setFilter('digital')}
-              className={`px-3 py-1.5 rounded-md transition-colors flex items-center space-x-1 cursor-pointer ${
-                filter === 'digital'
-                  ? 'bg-white text-[#304957] font-bold shadow-subtle'
-                  : 'text-[#E1E9ED] hover:text-white hover:bg-[#446879]'
-              }`}
-            >
-              <Tv className="h-3 w-3" />
-              <span>Digital/OTT</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Calendar Timeline Table / Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredReleases.map((release) => {
-            const isTheatrical = release.releaseType === 'Theatrical';
-            return (
-              <div
-                key={release.id}
-                className="p-4 rounded-xl bg-white border border-[#DEDFDC] hover:border-[#6D8795] flex items-start space-x-4 transition-all shadow-subtle hover:shadow-card text-[#202020]"
+              <button
+                type="button"
+                onClick={() => setFilter('all')}
+                aria-pressed={filter === 'all'}
+                className={`px-3 py-1.5 rounded-sm font-medium transition-colors cursor-pointer ${
+                  filter === 'all'
+                    ? 'bg-[#555F43] text-[#FAF9F5]'
+                    : 'text-[#E3E1D7] hover:text-[#FAF9F5]'
+                }`}
               >
-                <div className="relative aspect-[2/3] w-16 rounded-lg overflow-hidden bg-[#F4F4F1] shrink-0 border border-[#DEDFDC]">
-                  <img
-                    src={release.imageUrl}
-                    alt={release.title}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                </div>
+                All
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilter('upcoming')}
+                aria-pressed={filter === 'upcoming'}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-medium transition-colors cursor-pointer ${
+                  filter === 'upcoming'
+                    ? 'bg-[#555F43] text-[#FAF9F5]'
+                    : 'text-[#E3E1D7] hover:text-[#FAF9F5]'
+                }`}
+              >
+                <Sparkles className="h-3 w-3" />
+                <span>Upcoming</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilter('in_theatres')}
+                aria-pressed={filter === 'in_theatres'}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-medium transition-colors cursor-pointer ${
+                  filter === 'in_theatres'
+                    ? 'bg-[#555F43] text-[#FAF9F5]'
+                    : 'text-[#E3E1D7] hover:text-[#FAF9F5]'
+                }`}
+              >
+                <Film className="h-3 w-3" />
+                <span>In Theatres</span>
+              </button>
+            </div>
+          }
+        />
 
-                <div className="flex-1 space-y-1.5 min-w-0">
-                  <div className="flex items-center space-x-2">
-                    <span
-                      className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider border ${
-                        isTheatrical
-                          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                          : 'bg-sky-50 border-sky-200 text-sky-800'
-                      }`}
-                    >
-                      {release.releaseType}
-                    </span>
-                    <span className="text-[10px] font-mono text-[#929292]">
-                      {release.timelineStatus}
-                    </span>
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <MediaSkeleton key={i} aspectRatio="16/10" surface="dark" className="h-28" />
+            ))}
+          </div>
+        ) : isError ? (
+          <ErrorCard
+            surface="dark"
+            title="Release Calendar Unavailable"
+            message="Failed to retrieve scheduled release dates from TMDB."
+            onRetry={() => {
+              void nowPlaying.refetch();
+              void upcoming.refetch();
+            }}
+          />
+        ) : visibleEntries.length === 0 ? (
+          <div className="p-8 text-center rounded-md bg-[#171B18] border border-[#333B32] text-sm font-sans text-[#E3E1D7]">
+            No scheduled titles available in this filter right now.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {visibleEntries.map(({ item, status }) => {
+              const formatted = formatCalendarDate(item.releaseDate);
+              const posterSrc =
+                brokenPosters[item.id] || !item.posterUrl
+                  ? getPlaceholderImageUri(item.title, 'poster')
+                  : item.posterUrl;
+              const isUpcoming = status === 'Upcoming';
+
+              return (
+                <Link
+                  key={`${status}-${item.id}`}
+                  to={`/${item.mediaType}/${item.rawId}`}
+                  className="group p-3.5 rounded-md bg-[#171B18] border border-[#333B32] hover:border-[#78835C] flex items-center gap-4 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A5AE83]"
+                >
+                  {/* Poster Thumbnail */}
+                  <div className="w-14 aspect-[2/3] rounded-sm overflow-hidden bg-[#242C25] border border-[#333B32] shrink-0">
+                    <img
+                      src={posterSrc}
+                      alt={`${item.title} poster`}
+                      loading="lazy"
+                      onError={() =>
+                        setBrokenPosters((prev) => ({ ...prev, [item.id]: true }))
+                      }
+                      className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300"
+                    />
                   </div>
 
-                  <h4 className="font-display text-sm font-bold text-[#202020] truncate">
-                    {release.title}
-                  </h4>
+                  {/* Schedule & Title Metadata */}
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[10px] font-sans font-medium uppercase tracking-[0.1em] border ${
+                          isUpcoming
+                            ? 'bg-[#242C25] border-[#78835C] text-[#A5AE83]'
+                            : 'bg-[#242C25] border-[#333B32] text-[#E3E1D7]'
+                        }`}
+                      >
+                        <Calendar className="h-2.5 w-2.5" />
+                        <span>{status}</span>
+                      </span>
 
-                  <p className="text-[11px] font-mono text-[#686868]">
-                    Release: <strong className="text-[#202020]">{release.releaseDate}</strong>
-                  </p>
+                      {item.tmdbRating > 0 && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-[#E3E1D7] tabular-nums">
+                          <Star className="h-3 w-3 text-[#A5AE83] fill-[#A5AE83]" />
+                          <span>{item.tmdbRating}</span>
+                        </span>
+                      )}
+                    </div>
 
-                  <p className="text-[10px] text-[#929292] font-mono truncate">
-                    Director: {release.director} • {release.region}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                    <h3 className="font-editorial text-base font-medium text-[#FAF9F5] group-hover:text-[#A5AE83] transition-colors truncate">
+                      {item.title}
+                    </h3>
 
-        {/* Strict Real-Time Showtimes Notice */}
-        <div className="p-3.5 rounded-lg bg-white border border-[#DEDFDC] flex items-center space-x-2.5 text-xs text-[#686868] font-mono shadow-subtle">
-          <Info className="h-4 w-4 text-[#304957] shrink-0" />
+                    <div className="flex items-center justify-between gap-2 text-xs font-sans text-[#E3E1D7]/75 tabular-nums">
+                      <span className="text-[#FAF9F5]/90 font-medium">
+                        {formatted.monthDay}
+                        {formatted.year ? `, ${formatted.year}` : ''}
+                      </span>
+                      <span className="truncate text-[11px] text-[#A5AE83]">
+                        {item.genreNames[0] || preferredRegion}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Informational Schedule Notice */}
+        <div className="px-4 py-3 rounded-md bg-[#171B18] border border-[#333B32] flex items-start sm:items-center gap-2.5 text-xs text-[#E3E1D7]/80 font-sans">
+          <Info className="h-4 w-4 text-[#A5AE83] shrink-0 mt-0.5 sm:mt-0" />
           <span>
-            INFORMATIONAL CALENDAR // Release schedules denote verified national release dates. CineVault does not sell cinema tickets or display real-time theatre seating availability.
+            Release dates reflect verified national theatrical schedules and regional debuts ({preferredRegion}). CineVault does not sell cinema tickets or display live seat availability.
           </span>
         </div>
       </div>
