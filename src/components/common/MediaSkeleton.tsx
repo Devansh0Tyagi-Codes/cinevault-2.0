@@ -7,7 +7,6 @@ interface MediaSkeletonProps {
 export default function MediaSkeleton({
   aspectRatio = '2/3',
   className = '',
-  surface = 'dark',
 }: MediaSkeletonProps) {
   const aspectClass =
     aspectRatio === '2.39/1'
@@ -20,18 +19,16 @@ export default function MediaSkeleton({
       ? 'aspect-[2/3]'
       : 'aspect-[16/10]';
 
-  const isDark = surface === 'dark';
-
   return (
     <div
-      className={`animate-pulse rounded-md border ${aspectClass} ${className} ${
-        isDark
-          ? 'bg-[#242C25] border-[#333B32] text-[#A5AE83]'
-          : 'bg-[#E3E1D7]/60 border-[#E3E1D7] text-[#555F43]'
-      } flex items-center justify-center overflow-hidden relative`}
+      className={`animate-pulse rounded-lg border border-cv-border bg-cv-card text-cv-accent ${aspectClass} ${className} flex items-center justify-center overflow-hidden relative`}
       aria-label="Loading cinematic media..."
     >
-      <span className="text-[10px] font-sans font-medium tracking-[0.16em] uppercase opacity-70">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-cv-surface/40 to-transparent"
+      />
+      <span className="relative z-10 text-[10px] font-sans font-medium tracking-[0.16em] uppercase opacity-75">
         Loading
       </span>
     </div>

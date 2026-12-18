@@ -104,7 +104,7 @@ export default function BrowseByGenre() {
   return (
     <section
       id="genres"
-      className="scroll-mt-16 py-12 sm:py-16 border-b border-[#E3E1D7] bg-[#FAF9F5]"
+      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas transition-colors duration-300"
       aria-labelledby="browse-by-genre-title"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -123,7 +123,7 @@ export default function BrowseByGenre() {
           }
           action={
             <div
-              className="inline-flex items-center rounded border border-[#E3E1D7] bg-[#F3F1E9] p-0.5 text-xs font-sans"
+              className="inline-flex items-center rounded-xl border border-cv-border bg-cv-surface p-1 text-xs font-sans"
               role="group"
               aria-label="Filter genre catalog by format"
             >
@@ -133,8 +133,8 @@ export default function BrowseByGenre() {
                 aria-pressed={mediaFilter === 'movie'}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-medium transition-colors cursor-pointer ${
                   mediaFilter === 'movie'
-                    ? 'bg-[#171B18] text-[#FAF9F5]'
-                    : 'text-[#333B32] hover:text-[#171B18]'
+                    ? 'bg-cv-btn-primary text-cv-btn-primary-text shadow-sm'
+                    : 'text-cv-text-secondary hover:text-cv-text'
                 }`}
               >
                 <Film className="h-3.5 w-3.5" />
@@ -146,8 +146,8 @@ export default function BrowseByGenre() {
                 aria-pressed={mediaFilter === 'tv'}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-medium transition-colors cursor-pointer ${
                   mediaFilter === 'tv'
-                    ? 'bg-[#171B18] text-[#FAF9F5]'
-                    : 'text-[#333B32] hover:text-[#171B18]'
+                    ? 'bg-cv-btn-primary text-cv-btn-primary-text shadow-sm'
+                    : 'text-cv-text-secondary hover:text-cv-text'
                 }`}
               >
                 <Tv className="h-3.5 w-3.5" />
@@ -172,8 +172,8 @@ export default function BrowseByGenre() {
             aria-pressed={selectedGenreId === undefined}
             className={`px-3.5 py-1.5 rounded-sm border text-xs font-sans font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
               selectedGenreId === undefined
-                ? 'bg-[#555F43] border-[#555F43] text-[#FAF9F5]'
-                : 'bg-[#F3F1E9] border-[#E3E1D7] text-[#333B32] hover:border-[#78835C] hover:text-[#171B18]'
+                ? 'bg-cv-btn-primary border-cv-btn-primary text-cv-btn-primary-text'
+                : 'bg-cv-surface border-cv-border text-cv-text-secondary hover:border-cv-accent/70 hover:text-cv-text'
             }`}
           >
             All Genres
@@ -192,8 +192,8 @@ export default function BrowseByGenre() {
                 aria-pressed={isActive}
                 className={`px-3.5 py-1.5 rounded-sm border text-xs font-sans font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                   isActive
-                    ? 'bg-[#555F43] border-[#555F43] text-[#FAF9F5]'
-                    : 'bg-[#F3F1E9] border-[#E3E1D7] text-[#333B32] hover:border-[#78835C] hover:text-[#171B18]'
+                    ? 'bg-cv-btn-primary border-cv-btn-primary text-cv-btn-primary-text'
+                    : 'bg-cv-surface border-cv-border text-cv-text-secondary hover:border-cv-accent/70 hover:text-cv-text'
                 }`}
               >
                 {genre.label}
@@ -221,11 +221,11 @@ export default function BrowseByGenre() {
             onRetry={() => activeFeed.refetch()}
           />
         ) : visibleItems.length === 0 ? (
-          <div className="p-8 text-center rounded-md bg-[#F3F1E9] border border-[#E3E1D7] space-y-2">
-            <h3 className="font-editorial text-lg font-medium text-[#171B18]">
+          <div className="p-8 text-center rounded-xl bg-cv-card border border-cv-border space-y-2">
+            <h3 className="font-editorial text-lg font-medium text-cv-text">
               No Titles Found in {activeGenreLabel}
             </h3>
-            <p className="font-sans text-xs text-[#333B32]/85">
+            <p className="font-sans text-xs text-cv-text-secondary">
               Try another genre or switch between Films and Series above.
             </p>
           </div>

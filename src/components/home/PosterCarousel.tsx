@@ -30,8 +30,6 @@ export default function PosterCarousel({
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
-  const isDark = surface === 'dark';
-
   const updateScrollState = useCallback(() => {
     const el = trackRef.current;
     if (!el) return;
@@ -87,11 +85,7 @@ export default function PosterCarousel({
             onClick={() => scrollTrack('left')}
             disabled={!canScrollLeft}
             aria-label={`Scroll ${ariaLabel} left`}
-            className={`p-1.5 rounded border transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default ${
-              isDark
-                ? 'bg-[#171B18] border-[#333B32] text-[#FAF9F5] hover:border-[#A5AE83] hover:text-[#A5AE83]'
-                : 'bg-[#FAF9F5] border-[#E3E1D7] text-[#171B18] hover:border-[#78835C] hover:text-[#555F43]'
-            }`}
+            className="p-1.5 rounded-lg border bg-cv-card border-cv-border text-cv-text hover:border-cv-accent hover:text-cv-accent transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -100,11 +94,7 @@ export default function PosterCarousel({
             onClick={() => scrollTrack('right')}
             disabled={!canScrollRight}
             aria-label={`Scroll ${ariaLabel} right`}
-            className={`p-1.5 rounded border transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default ${
-              isDark
-                ? 'bg-[#171B18] border-[#333B32] text-[#FAF9F5] hover:border-[#A5AE83] hover:text-[#A5AE83]'
-                : 'bg-[#FAF9F5] border-[#E3E1D7] text-[#171B18] hover:border-[#78835C] hover:text-[#555F43]'
-            }`}
+            className="p-1.5 rounded-lg border bg-cv-card border-cv-border text-cv-text hover:border-cv-accent hover:text-cv-accent transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

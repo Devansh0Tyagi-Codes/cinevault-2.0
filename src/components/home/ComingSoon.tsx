@@ -4,6 +4,7 @@ import { useUIStore } from '@/stores/ui-store';
 import { NormalizedMediaItem } from '@/types/media';
 import MediaSkeleton from '@/components/common/MediaSkeleton';
 import ErrorCard from '@/components/common/ErrorCard';
+import { SkeletonHandoff } from '@/components/motion';
 import SectionHeader from './SectionHeader';
 import PosterCarousel from './PosterCarousel';
 
@@ -30,7 +31,7 @@ export default function ComingSoon() {
   return (
     <section
       id="coming-soon"
-      className="scroll-mt-16 py-12 sm:py-16 border-b border-[#E3E1D7] bg-[#F3F1E9]"
+      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas transition-colors duration-300"
       aria-labelledby="coming-soon-title"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -43,7 +44,6 @@ export default function ComingSoon() {
           title="Coming Soon"
           titleId="coming-soon-title"
           subtitle="Confirmed upcoming theatrical and digital debuts with scheduled release dates."
-          surface="light"
           viewAllLabel={`View All (${allItems.length})`}
           isExpanded={isExpanded}
           onToggleExpand={
@@ -51,15 +51,8 @@ export default function ComingSoon() {
           }
         />
 
-        {isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <MediaSkeleton key={i} aspectRatio="2/3" surface="light" />
-            ))}
-          </div>
-        ) : isError ? (
+        {isError ? (
           <ErrorCard
-            surface="light"
             title="Failed to Load Upcoming Releases"
             message={
               error instanceof Error
@@ -69,15 +62,26 @@ export default function ComingSoon() {
             onRetry={() => refetch()}
           />
         ) : (
-          <PosterCarousel
-            items={visibleItems}
-            surface="light"
-            badgeLabel="Upcoming"
-            showReleaseDate={true}
-            computeCountdownDays={getFutureCountdownDays}
-            ariaLabel="Coming Soon Movies"
-            isExpanded={isExpanded}
-          />
+          <SkeletonHandoff
+            isLoading={isLoading}
+            contentKey="coming-soon-content"
+            skeleton={
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <MediaSkeleton key={i} aspectRatio="2/3" />
+                ))}
+              </div>
+            }
+          >
+            <PosterCarousel
+              items={visibleItems}
+              badgeLabel="Upcoming"
+              showReleaseDate={true}
+              computeCountdownDays={getFutureCountdownDays}
+              ariaLabel="Coming Soon Movies"
+              isExpanded={isExpanded}
+            />
+          </SkeletonHandoff>
         )}
       </div>
     </section>

@@ -3,6 +3,7 @@ import { useNowPlayingMovies } from '@/hooks/useTMDB';
 import { useUIStore } from '@/stores/ui-store';
 import MediaSkeleton from '@/components/common/MediaSkeleton';
 import ErrorCard from '@/components/common/ErrorCard';
+import { SkeletonHandoff } from '@/components/motion';
 import SectionHeader from './SectionHeader';
 import PosterCarousel from './PosterCarousel';
 
@@ -17,7 +18,7 @@ export default function LatestReleases() {
   return (
     <section
       id="latest-releases"
-      className="scroll-mt-16 py-12 sm:py-16 border-b border-[#E3E1D7] bg-[#F3F1E9]"
+      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas-alt transition-colors duration-300"
       aria-labelledby="latest-releases-title"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -30,7 +31,6 @@ export default function LatestReleases() {
           title="Latest Releases"
           titleId="latest-releases-title"
           subtitle="Current cinema programming and regional theatrical debuts."
-          surface="light"
           viewAllLabel={`View All (${allItems.length})`}
           isExpanded={isExpanded}
           onToggleExpand={
@@ -38,15 +38,8 @@ export default function LatestReleases() {
           }
         />
 
-        {isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <MediaSkeleton key={i} aspectRatio="2/3" surface="light" />
-            ))}
-          </div>
-        ) : isError ? (
+        {isError ? (
           <ErrorCard
-            surface="light"
             title="Failed to Load Latest Releases"
             message={
               error instanceof Error
@@ -56,14 +49,25 @@ export default function LatestReleases() {
             onRetry={() => refetch()}
           />
         ) : (
-          <PosterCarousel
-            items={visibleItems}
-            surface="light"
-            badgeLabel="In Theatres"
-            showReleaseDate={true}
-            ariaLabel="Latest Releases"
-            isExpanded={isExpanded}
-          />
+          <SkeletonHandoff
+            isLoading={isLoading}
+            contentKey="latest-releases-content"
+            skeleton={
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <MediaSkeleton key={i} aspectRatio="2/3" />
+                ))}
+              </div>
+            }
+          >
+            <PosterCarousel
+              items={visibleItems}
+              badgeLabel="In Theatres"
+              showReleaseDate={true}
+              ariaLabel="Latest Releases"
+              isExpanded={isExpanded}
+            />
+          </SkeletonHandoff>
         )}
       </div>
     </section>

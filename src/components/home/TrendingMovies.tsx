@@ -15,7 +15,7 @@ export default function TrendingMovies() {
   return (
     <section
       id="trending"
-      className="scroll-mt-16 py-12 sm:py-16 border-b border-[#E3E1D7] bg-[#F3F1E9]"
+      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas-alt transition-colors duration-300"
       aria-labelledby="trending-movies-title"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
