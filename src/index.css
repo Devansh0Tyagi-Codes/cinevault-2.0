@@ -4,85 +4,99 @@
 
 @layer base {
   :root {
-    --night-ink: #171B18;
-    --deep-moss: #242C25;
-    --forest-slate: #333B32;
-    --warm-paper: #F3F1E9;
-    --soft-white: #FAF9F5;
-    --stone: #E3E1D7;
-    --muted-olive: #78835C;
-    --soft-sage: #A5AE83;
-    --deep-olive: #555F43;
+    color-scheme: dark;
+    --cv-canvas: 13 15 20;            /* #0D0F14 - Deep Slate Obsidian */
+    --cv-canvas-alt: 18 21 28;        /* #12151C - Atmospheric Alternate Band */
+    --cv-surface: 24 28 38;           /* #181C26 - Interactive Pill & Control Track */
+    --cv-surface-hover: 32 38 52;     /* #202634 - Elevated Surface Hover */
+    --cv-card: 22 26 35;              /* #161A23 - Cinema Editorial Card */
+    --cv-card-elevated: 28 33 45;     /* #1C212D - Command Palette & Popover */
+    --cv-border: 38 44 59;            /* #262C3B - Refined Charcoal Border */
+    --cv-border-strong: 54 63 84;     /* #363F54 - Focused Interactive Border */
+    --cv-text: 244 244 245;           /* #F4F4F5 - Luminous Chalk Ink */
+    --cv-text-secondary: 184 190 203; /* #B8BECB - Silver Slate Copy */
+    --cv-text-muted: 126 134 154;     /* #7E869A - Subtle Meta & Timestamps */
+    --cv-accent: 245 196 81;          /* #F5C451 - Moctale-Inspired Cinema Gold */
+    --cv-accent-hover: 255 209 102;   /* #FFD166 - Bright Gold Hover */
+    --cv-accent-ink: 13 15 20;        /* #0D0F14 - Ink on Gold */
+    --cv-btn-primary: 245 196 81;     /* #F5C451 - Vibrant Cinema Gold CTA */
+    --cv-btn-primary-hover: 255 209 102;
+    --cv-btn-primary-text: 13 15 20;  /* #0D0F14 */
+    --cv-heart: 244 63 94;            /* #F43F5E - Vivid Liquid Heart */
+    --cv-success: 16 185 129;         /* #10B981 */
+    --cv-success-text: 110 231 183;   /* #6EE7B7 */
+    --cv-warning: 245 158 11;         /* #F59E0B */
+    --cv-danger: 239 68 68;           /* #EF4444 */
+    --cv-danger-text: 252 165 165;    /* #FCA5A5 */
+    --cv-overlay: 8 10 14;            /* Deep Modal Backdrop Scrim */
+    --cv-hero-bg: 10 12 16;           /* #0A0C10 - Projection Room Backdrop */
+    --cv-hero-text: 244 244 245;
+    --cv-hero-muted: 184 190 203;
   }
 
   * {
-    border-color: #333B32;
+    border-color: rgb(var(--cv-border));
   }
 
   html {
-    background-color: #171B18;
-    color: #FAF9F5;
+    background-color: rgb(var(--cv-canvas));
+    color: rgb(var(--cv-text));
     scroll-behavior: smooth;
-    overflow-x: clip;
   }
 
   body {
-    background-color: #171B18;
-    color: #FAF9F5;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    background-color: rgb(var(--cv-canvas));
+    background-image: radial-gradient(
+      ellipse 80% 45% at 50% -10%,
+      rgba(245, 196, 81, 0.06),
+      transparent 70%
+    );
+    background-attachment: fixed;
+    color: rgb(var(--cv-text));
+    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: clip;
-  }
-
-  /* Accessible focus styling with soft sage accent */
-  :focus-visible {
-    outline: 2px solid #A5AE83;
-    outline-offset: 2px;
   }
 }
 
-@layer utilities {
-  .editorial-rule {
-    border-color: #E3E1D7;
-  }
-
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  /* Clean horizontal scroll helper */
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-}
-
-/* Custom Refined Dark Scrollbar */
+/* Custom sleek scrollbar matching Moctale-inspired Obsidian Dark theme */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-::-webkit-scrollbar-track {
-  background: #171B18;
-}
-::-webkit-scrollbar-thumb {
-  background: #333B32;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #78835C;
+  width: 8px;
+  height: 8px;
 }
 
-/* Reduced Motion Compliance */
+::-webkit-scrollbar-track {
+  background: rgb(var(--cv-canvas));
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--cv-border-strong));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--cv-accent));
+}
+
+/* Utility classes for horizontal poster carousels */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

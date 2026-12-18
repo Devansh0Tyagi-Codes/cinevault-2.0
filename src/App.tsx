@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MotionConfig } from 'framer-motion';
 import {
   BrowserRouter,
   Routes,
@@ -66,24 +67,29 @@ const queryClient = new QueryClient({
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AuthSessionObserver />
-        <ScrollManager />
-        <div className="min-h-screen bg-[#171B18] text-[#FAF9F5] font-sans flex flex-col selection:bg-[#78835C]/30 selection:text-[#FAF9F5]">
-          {/* Skip to Content for Accessibility */}
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#FAF9F5] focus:text-[#171B18] focus:text-xs focus:font-sans focus:font-medium focus:rounded focus:outline-none"
-          >
-            Skip to main content
-          </a>
+    <MotionConfig reducedMotion="user">
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <AuthSessionObserver />
+          <ScrollManager />
+          <div className="min-h-screen bg-cv-canvas text-cv-text font-sans flex flex-col selection:bg-cv-accent/30 selection:text-cv-text transition-colors duration-300">
+            {/* Skip to Content for Accessibility */}
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-cv-btn-primary focus:text-cv-btn-primary-text focus:text-xs focus:font-sans focus:font-medium focus:rounded focus:outline-none"
+            >
+              Skip to main content
+            </a>
 
-          {/* Global Navigation Header */}
-          <Navbar />
+            {/* Global Navigation Header */}
+            <Navbar />
 
-          {/* Main Content Landmark with Dynamic Routes */}
-          <main id="main-content" className="flex-1 bg-[#171B18] relative z-0 isolate" role="main">
+            {/* Main Content Landmark with Dynamic Routes */}
+            <main
+              id="main-content"
+              className="flex-1 bg-cv-canvas relative z-0 isolate transition-colors duration-300"
+              role="main"
+            >
             <Routes>
               {/* Public Discovery & Detail Routes */}
               <Route path="/" element={<DiscoveryHome />} />
@@ -138,5 +144,6 @@ export default function App() {
         </div>
       </BrowserRouter>
     </QueryClientProvider>
+  </MotionConfig>
   );
 }
