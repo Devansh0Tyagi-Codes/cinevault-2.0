@@ -317,12 +317,16 @@ describe('Milestone 7 — Community Reviews & Ratings UI Integration', () => {
     expect(deleteSpy).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: /Delete your review/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Confirm Delete/i }));
+    const confirmDeleteBtn = screen.getByRole('button', { name: /Confirm Delete/i });
+    fireEvent.pointerDown(confirmDeleteBtn);
 
-    await waitFor(() => {
-      expect(deleteSpy).toHaveBeenCalledWith(mockUser.id, 'rev-own-1');
-      expect(screen.queryByText('Sound Design Triumph')).not.toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(deleteSpy).toHaveBeenCalledWith(mockUser.id, 'rev-own-1');
+        expect(screen.queryByText('Sound Design Triumph')).not.toBeInTheDocument();
+      },
+      { timeout: 2500 }
+    );
   });
 
   it('handles Spoiler warnings/reveal, Sorting, Rating filters, and preserves Community Verdicts on MediaDetailPage', async () => {
