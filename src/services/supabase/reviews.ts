@@ -250,6 +250,33 @@ export async function fetchTitleReviews(
 }
 
 /**
+ * Fetches recent public community reviews across movies and TV series for homepage preview.
+ */
+export async function fetchRecentCommunityReviews(
+  limit = 4
+): Promise<MediaReview[]> {
+  const safeLimit = Math.max(1, Math.min(limit, 12));
+  const client = getSupabaseClient();
+  if (!client) {
+    throw new SupabaseNotConfiguredError();
+  }
+
+  const { data, error } = await client
+    .from('reviews')
+    .select(REVIEW_SELECT_FIELDS)
+    .order('created_at', { ascending: false })
+    .limit(safeLimit);
+
+  if (error) {
+    throw formatReviewError(error, 'Unable to load recent community reviews.');
+  }
+
+  const rows = (data as RawReviewRow[] | null) ?? [];
+  const authorMap = await fetchReviewerProfileMap(rows.map((r) => r.user_id));
+  return rows.map((row) => mapRawReview(row, authorMap));
+}
+
+/**
  * Creates a single review & rating for the authenticated user on a TMDB title.
  */
 export async function createReview(

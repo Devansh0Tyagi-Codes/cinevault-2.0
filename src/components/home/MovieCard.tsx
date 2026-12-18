@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Star, Bookmark, Heart, Calendar, Loader2 } from 'lucide-react';
+import { Star, Bookmark, Calendar, Loader2 } from 'lucide-react';
+import { LiquidHeartButton, VelocityTiltCard } from '@/components/motion';
 import { NormalizedMediaItem } from '@/types/media';
 import VerdictBadge from '@/components/verdicts/VerdictBadge';
 import { useMediaVaultStatus } from '@/hooks/useVault';
@@ -12,14 +13,32 @@ interface MovieCardProps {
   badgeLabel?: string;
   badgeType?: 'theatrical' | 'ott' | 'upcoming';
   countdownDays?: number;
+  showReleaseDate?: boolean;
+  surface?: 'light' | 'dark';
+}
+
+function formatShortReleaseDate(dateStr: string): string {
+  if (!dateStr || dateStr === 'Date Unannounced' || dateStr === 'Air Date Unannounced') {
+    return 'TBA';
+  }
+  const parsed = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) {
+    return dateStr;
+  }
+  return parsed.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }
 
 export default function MovieCard({
   item,
   rank,
   badgeLabel,
-  badgeType = 'theatrical',
   countdownDays,
+  showReleaseDate = false,
+  surface = 'light',
 }: MovieCardProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -33,6 +52,8 @@ export default function MovieCard({
     toggleWatchlist,
     toggleFavorite,
   } = useMediaVaultStatus(item.rawId, item.mediaType);
+
+  const isDark = surface === 'dark';
 
   const handleWatchlistClick = async () => {
     if (!isAuthenticated) {
@@ -73,20 +94,24 @@ export default function MovieCard({
   const fallbackUri = getPlaceholderImageUri(item.title, 'poster');
   const imageSrc = hasImageError || !item.posterUrl ? fallbackUri : item.posterUrl;
 
-  const badgeStyles =
-    badgeType === 'theatrical'
-      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-      : badgeType === 'ott'
-      ? 'bg-sky-50 border-sky-200 text-sky-800'
-      : 'bg-amber-50 border-amber-200 text-amber-800';
-
   return (
-    <div className="group relative flex flex-col rounded-xl bg-white border border-[#DEDFDC] overflow-hidden hover:border-[#6D8795] shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 text-[#202020]">
+    <VelocityTiltCard className="h-full rounded-xl">
+      <article
+        className={`group relative flex flex-col h-full rounded-xl border overflow-hidden transition-all duration-300 ${
+          isDark
+            ? 'bg-cv-card border-cv-border hover:border-cv-accent/75 text-cv-text shadow-cv-subtle'
+            : 'bg-cv-card border-cv-border hover:border-cv-accent/75 text-cv-text shadow-cv-subtle'
+        }`}
+      >
       {/* Poster Media Frame (Strict 2:3 Aspect Ratio) */}
-      <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#F4F4F1]">
+      <div
+        className={`relative aspect-[2/3] w-full overflow-hidden ${
+          'bg-cv-surface'
+        }`}
+      >
         <Link
           to={`/${item.mediaType}/${item.rawId}`}
-          className="block w-full h-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#304957]"
+          className="block w-full h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cv-accent"
           aria-label={`View details for ${item.title}`}
         >
           <img
@@ -94,68 +119,76 @@ export default function MovieCard({
             alt={`${item.title} poster`}
             loading="lazy"
             onError={() => setHasImageError(true)}
-            className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+            className="w-full h-full object-cover object-center group-hover:scale-[1.025] transition-transform duration-500 ease-out"
           />
         </Link>
 
-        {/* Top Badges (Z-10 to prevent overlapping with any image artifacts) */}
+        {/* Subtle bottom scrim for button contrast */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 via-black/30 to-transparent"
+          aria-hidden="true"
+        />
+
+        {/* Top Markers */}
         <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 z-10 pointer-events-none">
           {rank !== undefined ? (
-            <span className="h-6 w-6 rounded-md bg-[#304957] text-white font-mono font-bold text-xs flex items-center justify-center shadow-subtle">
+            <span className="px-2 py-0.5 rounded-md bg-black/80 border border-white/15 text-cv-hero-text font-sans font-semibold text-[11px] tabular-nums">
               #{rank}
             </span>
           ) : badgeLabel ? (
-            <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider border shadow-subtle backdrop-blur-sm ${badgeStyles}`}>
+            <span className="px-2 py-0.5 rounded-md bg-black/80 border border-white/15 text-cv-hero-muted font-sans font-medium text-[10px] uppercase tracking-[0.1em]">
               {badgeLabel}
             </span>
           ) : (
             <span />
           )}
 
-          {/* TMDB Rating */}
           {item.tmdbRating > 0 && (
-            <div className="flex items-center space-x-1 px-1.5 py-0.5 rounded-md bg-white/95 backdrop-blur-sm border border-[#DEDFDC] text-[11px] font-mono font-bold text-[#202020] shadow-subtle">
-              <Star className="h-3 w-3 text-[#D4AF37] fill-[#D4AF37]" />
+            <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/80 border border-white/15 text-[11px] font-sans font-semibold text-cv-hero-text tabular-nums">
+              <Star className="h-3 w-3 text-cv-accent fill-cv-accent" />
               <span>{item.tmdbRating}</span>
             </div>
           )}
         </div>
 
+        {/* Countdown Marker (only when real future days are available) */}
+        {countdownDays !== undefined && (
+          <div className="absolute bottom-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-black/80 border border-cv-accent/60 text-[10px] font-sans text-cv-accent font-medium flex items-center gap-1 pointer-events-none">
+            <Calendar className="h-2.5 w-2.5" />
+            <span>In {countdownDays}d</span>
+          </div>
+        )}
+
         {/* Quick Vault Actions (Favorites + Watchlist) */}
         <div className="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => void handleFavoriteClick()}
+          <LiquidHeartButton
+            active={isFavorite}
             disabled={isUpdatingFavorite}
-            aria-pressed={isFavorite}
-            className={`p-2 rounded-lg backdrop-blur-sm border transition-all cursor-pointer shadow-subtle disabled:opacity-60 ${
-              isFavorite
-                ? 'bg-[#304957] border-[#304957] text-white'
-                : 'bg-white/90 border-[#DEDFDC] text-[#686868] hover:text-[#202020] hover:border-[#6D8795]'
-            }`}
+            onClick={() => void handleFavoriteClick()}
             title={isFavorite ? 'Favorited — Click to remove' : 'Add to Favorites'}
-            aria-label={
+            ariaLabel={
               isFavorite
                 ? `Remove ${item.title} from Favorites`
                 : `Add ${item.title} to Favorites`
             }
-          >
-            {isUpdatingFavorite ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Heart className={`h-3.5 w-3.5 ${isFavorite ? 'fill-white text-white' : ''}`} />
-            )}
-          </button>
+            size="sm"
+            variant="icon"
+            className={
+              isFavorite
+                ? 'rounded-md'
+                : 'rounded-md !bg-black/75 !border-white/20 !text-cv-hero-muted hover:!text-cv-heart hover:!border-cv-heart/70'
+            }
+          />
 
           <button
             type="button"
             onClick={() => void handleWatchlistClick()}
             disabled={isUpdatingWatchlist}
             aria-pressed={isInWatchlist}
-            className={`p-2 rounded-lg backdrop-blur-sm border transition-all cursor-pointer shadow-subtle disabled:opacity-60 ${
+            className={`p-1.5 rounded-sm border transition-colors cursor-pointer disabled:opacity-60 ${
               isInWatchlist
-                ? 'bg-[#304957] border-[#304957] text-white'
-                : 'bg-white/90 border-[#DEDFDC] text-[#686868] hover:text-[#202020] hover:border-[#6D8795]'
+                ? 'bg-cv-btn-primary border-cv-btn-primary text-cv-btn-primary-text'
+                : 'bg-black/70 border-white/20 text-cv-hero-muted hover:text-cv-hero-text hover:border-cv-accent'
             }`}
             title={isInWatchlist ? 'In Watchlist — Click to remove' : 'Add to Watchlist'}
             aria-label={
@@ -167,54 +200,66 @@ export default function MovieCard({
             {isUpdatingWatchlist ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Bookmark className={`h-3.5 w-3.5 ${isInWatchlist ? 'fill-white text-white' : ''}`} />
+              <Bookmark className={`h-3.5 w-3.5 ${isInWatchlist ? 'fill-current' : ''}`} />
             )}
           </button>
         </div>
-
-        {/* Countdown Pill for Upcoming Movies */}
-        {countdownDays !== undefined && (
-          <div className="absolute bottom-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-white/95 backdrop-blur-sm border border-[#304957]/40 text-[10px] font-mono text-[#304957] font-bold flex items-center space-x-1 shadow-subtle pointer-events-none">
-            <Calendar className="h-2.5 w-2.5" />
-            <span>IN {countdownDays} DAYS</span>
-          </div>
-        )}
       </div>
 
-      {/* Card Content (Strictly outside poster frame to prevent title overlap) */}
-      <div className="p-3.5 flex flex-col justify-between flex-1 space-y-2 bg-white">
-        <div>
+      {/* Card Metadata Outside Poster */}
+      <div className="p-3.5 flex flex-col justify-between flex-1 gap-2">
+        <div className="space-y-1">
           <Link
             to={`/${item.mediaType}/${item.rawId}`}
-            className="block focus:outline-none focus:underline after:content-[''] after:absolute after:inset-0 after:z-[5]"
+            className="block focus:outline-none focus-visible:underline after:content-[''] after:absolute after:inset-0 after:z-[5]"
           >
-            <h4 className="font-display text-sm font-bold text-[#202020] line-clamp-1 group-hover:text-[#304957] transition-colors">
+            <h4
+              className={`font-sans text-sm font-semibold line-clamp-1 transition-colors ${
+                'text-cv-text group-hover:text-cv-accent'
+              }`}
+            >
               {item.title}
             </h4>
           </Link>
-          <p className="text-[11px] font-mono text-[#686868] flex items-center space-x-1.5 mt-0.5">
+
+          <p
+            className={`text-xs font-sans flex items-center flex-wrap gap-x-1.5 tabular-nums ${
+              'text-cv-text-muted'
+            }`}
+          >
             <span>{item.year}</span>
-            <span>•</span>
-            <span className="uppercase">{item.mediaType}</span>
             {item.genreNames.length > 0 && (
               <>
-                <span>•</span>
-                <span className="line-clamp-1 text-[#686868]">{item.genreNames[0]}</span>
+                <span aria-hidden="true">·</span>
+                <span className="truncate max-w-[120px]">{item.genreNames[0]}</span>
               </>
             )}
           </p>
+
+          {showReleaseDate && (
+            <p
+              className={`text-[11px] font-sans font-medium flex items-center gap-1 pt-0.5 ${
+                'text-cv-accent'
+              }`}
+            >
+              <Calendar className="h-3 w-3 shrink-0" />
+              <span>{formatShortReleaseDate(item.releaseDate)}</span>
+            </p>
+          )}
         </div>
 
-        {/* Community Verdict Badge */}
+        {/* Community Verdict Action / Consensus */}
         <div className="pt-1 relative z-20">
           <VerdictBadge
             tmdbId={item.rawId}
             mediaType={item.mediaType}
             mediaTitle={item.title}
             size="sm"
+            surface={surface}
           />
         </div>
       </div>
-    </div>
+      </article>
+    </VelocityTiltCard>
   );
 }

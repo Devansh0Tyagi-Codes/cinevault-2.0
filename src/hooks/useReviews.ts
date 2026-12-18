@@ -6,6 +6,7 @@ import {
   computeReviewAggregate,
   createReview,
   deleteReview,
+  fetchRecentCommunityReviews,
   fetchTitleReviews,
   updateReview,
 } from '@/services/supabase/reviews';
@@ -21,9 +22,40 @@ const EMPTY_REVIEWS: MediaReview[] = [];
 
 export const reviewQueryKeys = {
   all: ['supabase', 'reviews'] as const,
+  recent: (limit: number) => ['supabase', 'reviews', 'recent', limit] as const,
   title: (mediaType: MediaType, tmdbId: number) =>
     ['supabase', 'reviews', mediaType, tmdbId] as const,
 };
+
+/**
+ * Reads recent public M7 community reviews across titles for the homepage showcase.
+ */
+export function useRecentCommunityReviews(limit = 4) {
+  const queryClient = useSafeQueryClient();
+  const isConfigured = hasSupabaseConfig();
+  const queryKey = reviewQueryKeys.recent(limit);
+
+  const query = useQuery<MediaReview[], Error>(
+    {
+      queryKey,
+      queryFn: () => fetchRecentCommunityReviews(limit),
+      enabled: isConfigured,
+      staleTime: 1000 * 60 * 2,
+      gcTime: 1000 * 60 * 30,
+      retry: 1,
+    },
+    queryClient
+  );
+
+  return {
+    reviews: isConfigured ? query.data ?? EMPTY_REVIEWS : EMPTY_REVIEWS,
+    isSupabaseConfigured: isConfigured,
+    isLoading: isConfigured && query.isLoading,
+    isError: isConfigured && query.isError,
+    error: isConfigured ? query.error : null,
+    refetch: () => query.refetch(),
+  };
+}
 
 /**
  * Reads community reviews and computed aggregate stats for a TMDB movie or TV series.

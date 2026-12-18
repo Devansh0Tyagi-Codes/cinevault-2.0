@@ -17,6 +17,7 @@ import {
 import { validateAvatarUrl, validateDisplayName } from '@/lib/auth-validation';
 import { useFavorites, useWatchlist } from '@/hooks/useVault';
 import { useAuthStore } from '@/stores/auth-store';
+import { ProgressActionButton, type ActionButtonStatus } from '@/components/motion';
 
 export default function ProfilePage() {
   const navigate = useNavigate();
@@ -43,6 +44,7 @@ export default function ProfilePage() {
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [buttonStatus, setButtonStatus] = useState<ActionButtonStatus>('idle');
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   useEffect(() => {
@@ -50,6 +52,12 @@ export default function ProfilePage() {
     setAvatarUrl(savedAvatarUrl);
     setBrokenAvatar(false);
   }, [savedAvatarUrl, savedDisplayName]);
+
+  useEffect(() => {
+    if (buttonStatus !== 'success') return;
+    const timer = window.setTimeout(() => setButtonStatus('idle'), 2000);
+    return () => window.clearTimeout(timer);
+  }, [buttonStatus]);
 
   const hasUnsavedChanges =
     displayName !== savedDisplayName || avatarUrl !== savedAvatarUrl;
@@ -61,6 +69,7 @@ export default function ProfilePage() {
     setFieldErrors({});
     setSaveError(null);
     setSaveMessage(null);
+    setButtonStatus('idle');
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -82,6 +91,7 @@ export default function ProfilePage() {
 
     setFieldErrors({});
     setIsSaving(true);
+    setButtonStatus('loading');
 
     try {
       await saveProfile({
@@ -89,8 +99,10 @@ export default function ProfilePage() {
         avatar_url: avatarUrl.trim() ? avatarUrl.trim() : null,
       });
       setSaveMessage('Profile updated cleanly via Supabase Row Level Security.');
+      setButtonStatus('success');
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Unable to save profile updates.');
+      setButtonStatus('error');
     } finally {
       setIsSaving(false);
     }
@@ -118,14 +130,14 @@ export default function ProfilePage() {
 
   return (
     <section
-      className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 bg-minimal-canvas"
+      className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 bg-cv-canvas text-cv-text min-h-[calc(100vh-4rem)] transition-colors duration-300"
       aria-labelledby="profile-page-title"
     >
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/"
-            className="inline-flex items-center space-x-2 text-xs font-mono font-bold text-[#E1E9ED] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded px-1 py-0.5"
+            className="inline-flex items-center space-x-2 text-xs font-mono font-bold text-cv-text-secondary hover:text-cv-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent rounded px-1 py-0.5"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>BACK TO DISCOVERY</span>
@@ -135,21 +147,21 @@ export default function ProfilePage() {
             type="button"
             onClick={handleSignOut}
             disabled={isSigningOut}
-            className="inline-flex items-center space-x-2 px-3.5 py-2 rounded-lg bg-[#527789] hover:bg-[#385665] border border-[#6D8795] text-xs font-mono font-bold text-white transition-colors cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border text-xs font-mono font-bold text-cv-text transition-colors cursor-pointer disabled:opacity-60"
           >
             {isSigningOut ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-3.5 w-3.5 text-cv-accent" />
             )}
             <span>{isSigningOut ? 'SIGNING OUT...' : 'SIGN OUT'}</span>
           </button>
         </div>
 
-        <div className="bg-white border border-[#DEDFDC] rounded-2xl shadow-card overflow-hidden text-[#202020]">
+        <div className="bg-cv-card border border-cv-border rounded-2xl shadow-cv-card overflow-hidden text-cv-text">
           {/* Profile Header */}
-          <div className="p-6 sm:p-8 border-b border-[#EBEBE8] flex flex-col sm:flex-row sm:items-center gap-5 bg-[#F8F8F6]">
-            <div className="h-16 w-16 rounded-2xl overflow-hidden bg-[#304957] border border-[#DEDFDC] flex items-center justify-center text-white font-display text-2xl font-bold shrink-0 shadow-subtle">
+          <div className="p-6 sm:p-8 border-b border-cv-border flex flex-col sm:flex-row sm:items-center gap-5 bg-cv-surface/65">
+            <div className="h-16 w-16 rounded-2xl overflow-hidden bg-cv-btn-primary border border-cv-border flex items-center justify-center text-cv-btn-primary-text font-editorial text-2xl font-medium shrink-0 shadow-cv-subtle">
               {activeAvatarSrc ? (
                 <img
                   src={activeAvatarSrc}
@@ -163,17 +175,17 @@ export default function ProfilePage() {
             </div>
 
             <div className="space-y-1 min-w-0 flex-1">
-              <div className="inline-flex items-center space-x-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+              <div className="inline-flex items-center space-x-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-cv-success-text bg-cv-success/15 border border-cv-success/35 px-2 py-0.5 rounded">
                 <ShieldCheck className="h-3 w-3" />
                 <span>AUTHENTICATED MEMBER</span>
               </div>
               <h1
                 id="profile-page-title"
-                className="font-display text-2xl font-extrabold text-[#202020] truncate"
+                className="font-editorial text-2xl font-medium text-cv-text truncate"
               >
                 {resolvedName}
               </h1>
-              <p className="text-xs font-mono text-[#686868] truncate">{user?.email}</p>
+              <p className="text-xs font-mono text-cv-text-muted truncate">{user?.email}</p>
             </div>
           </div>
 
@@ -182,16 +194,16 @@ export default function ProfilePage() {
             {profileError && (
               <div
                 role="alert"
-                className="rounded-xl bg-amber-50 border border-amber-200 p-3.5 flex items-center justify-between gap-3 text-xs text-amber-950"
+                className="rounded-xl bg-cv-accent/12 border border-cv-accent/40 p-3.5 flex items-center justify-between gap-3 text-xs text-cv-text"
               >
                 <div className="flex items-start space-x-2">
-                  <AlertCircle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+                  <AlertCircle className="h-4 w-4 text-cv-accent shrink-0 mt-0.5" />
                   <span>{profileError}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => void refreshProfile()}
-                  className="inline-flex items-center space-x-1 px-2.5 py-1 rounded bg-white border border-amber-300 font-mono font-bold text-[11px] text-[#304957] hover:bg-[#F4F4F1] shrink-0 cursor-pointer"
+                  className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-cv-surface border border-cv-border font-mono font-bold text-[11px] text-cv-accent hover:bg-cv-surface-hover shrink-0 cursor-pointer"
                 >
                   <RotateCcw className="h-3 w-3" />
                   <span>RETRY</span>
@@ -202,9 +214,9 @@ export default function ProfilePage() {
             {saveError && (
               <div
                 role="alert"
-                className="rounded-lg bg-red-50 border border-red-200 p-3 flex items-start space-x-2 text-xs text-red-800"
+                className="rounded-xl bg-cv-danger/12 border border-cv-danger/35 p-3 flex items-start space-x-2 text-xs text-cv-danger-text"
               >
-                <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                <AlertCircle className="h-4 w-4 text-cv-danger shrink-0 mt-0.5" />
                 <span>{saveError}</span>
               </div>
             )}
@@ -212,9 +224,9 @@ export default function ProfilePage() {
             {saveMessage && (
               <div
                 role="status"
-                className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 flex items-center space-x-2 text-xs text-emerald-900"
+                className="rounded-xl bg-cv-success/12 border border-cv-success/35 p-3 flex items-center space-x-2 text-xs text-cv-success-text"
               >
-                <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-cv-success shrink-0" />
                 <span>{saveMessage}</span>
               </div>
             )}
@@ -223,7 +235,7 @@ export default function ProfilePage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="profile-display-name"
-                  className="block text-xs font-mono font-bold uppercase tracking-wider text-[#304957]"
+                  className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
                 >
                   Display Name
                 </label>
@@ -235,6 +247,7 @@ export default function ProfilePage() {
                   onChange={(e) => {
                     setDisplayName(e.target.value);
                     if (saveMessage) setSaveMessage(null);
+                    if (buttonStatus !== 'idle') setButtonStatus('idle');
                     if (fieldErrors.displayName) {
                       setFieldErrors((prev) => ({ ...prev, displayName: undefined }));
                     }
@@ -244,10 +257,10 @@ export default function ProfilePage() {
                   aria-describedby={
                     fieldErrors.displayName ? 'profile-name-error' : undefined
                   }
-                  className="w-full px-3.5 py-2.5 text-sm font-sans bg-[#F8F8F6] focus:bg-white border border-[#DEDFDC] focus:border-[#304957] rounded-lg text-[#202020] placeholder:text-[#929292] focus:outline-none transition-colors"
+                  className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
                 />
                 {fieldErrors.displayName && (
-                  <p id="profile-name-error" className="text-xs font-sans text-red-600">
+                  <p id="profile-name-error" className="text-xs font-sans text-cv-danger-text">
                     {fieldErrors.displayName}
                   </p>
                 )}
@@ -256,7 +269,7 @@ export default function ProfilePage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="profile-avatar-url"
-                  className="block text-xs font-mono font-bold uppercase tracking-wider text-[#304957]"
+                  className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
                 >
                   Avatar Image URL (Optional)
                 </label>
@@ -269,6 +282,7 @@ export default function ProfilePage() {
                     setAvatarUrl(e.target.value);
                     setBrokenAvatar(false);
                     if (saveMessage) setSaveMessage(null);
+                    if (buttonStatus !== 'idle') setButtonStatus('idle');
                     if (fieldErrors.avatarUrl) {
                       setFieldErrors((prev) => ({ ...prev, avatarUrl: undefined }));
                     }
@@ -278,15 +292,15 @@ export default function ProfilePage() {
                   aria-describedby={
                     fieldErrors.avatarUrl ? 'profile-avatar-error' : undefined
                   }
-                  className="w-full px-3.5 py-2.5 text-sm font-sans bg-[#F8F8F6] focus:bg-white border border-[#DEDFDC] focus:border-[#304957] rounded-lg text-[#202020] placeholder:text-[#929292] focus:outline-none transition-colors"
+                  className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
                 />
                 {fieldErrors.avatarUrl && (
-                  <p id="profile-avatar-error" className="text-xs font-sans text-red-600">
+                  <p id="profile-avatar-error" className="text-xs font-sans text-cv-danger-text">
                     {fieldErrors.avatarUrl}
                   </p>
                 )}
                 {!fieldErrors.avatarUrl && brokenAvatar && avatarUrl.trim() && (
-                  <p className="text-xs font-mono text-[#686868]">
+                  <p className="text-xs font-mono text-cv-text-muted">
                     Avatar image preview could not be loaded; verify the public image URL before saving.
                   </p>
                 )}
@@ -294,36 +308,29 @@ export default function ProfilePage() {
 
               <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <button
+                  <ProgressActionButton
                     type="submit"
+                    status={buttonStatus}
+                    idleLabel="SAVE PROFILE"
+                    loadingLabel="SAVING PROFILE..."
+                    successLabel="PROFILE SAVED"
+                    idleIcon={<Save className="h-4 w-4" />}
                     disabled={isSaving}
-                    className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-[#304957] hover:bg-[#20343F] disabled:opacity-60 text-white font-display text-xs font-bold tracking-wider uppercase transition-colors shadow-subtle cursor-pointer"
-                  >
-                    {isSaving ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>SAVING PROFILE...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Save className="h-4 w-4" />
-                        <span>SAVE PROFILE</span>
-                      </>
-                    )}
-                  </button>
+                    className="font-sans text-xs font-bold tracking-wider uppercase px-5 py-2.5"
+                  />
 
                   <button
                     type="button"
                     onClick={handleCancelEdit}
                     disabled={!hasUnsavedChanges || isSaving}
-                    className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-lg bg-[#F4F5F3] hover:bg-[#E1E9ED] disabled:opacity-50 border border-[#DEDFDC] text-[#304957] font-display text-xs font-bold tracking-wider uppercase transition-colors cursor-pointer disabled:cursor-not-allowed"
+                    className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-cv-surface hover:bg-cv-surface-hover disabled:opacity-50 border border-cv-border text-cv-text-secondary font-sans text-xs font-bold tracking-wider uppercase transition-colors cursor-pointer disabled:cursor-not-allowed"
                   >
                     <X className="h-3.5 w-3.5" />
                     <span>CANCEL</span>
                   </button>
 
                   {hasUnsavedChanges && (
-                    <span className="text-[11px] font-mono font-semibold text-[#304957]">
+                    <span className="text-[11px] font-mono font-semibold text-cv-accent">
                       Unsaved changes
                     </span>
                   )}
@@ -331,7 +338,7 @@ export default function ProfilePage() {
 
                 <Link
                   to="/reset-password"
-                  className="text-xs font-mono font-bold text-[#304957] hover:text-[#20343F] underline underline-offset-2"
+                  className="text-xs font-mono font-bold text-cv-accent hover:text-cv-accent-hover underline underline-offset-2"
                 >
                   Update Password
                 </Link>
@@ -339,64 +346,64 @@ export default function ProfilePage() {
             </form>
 
             {/* Personal Vault Shortcuts */}
-            <div className="pt-5 border-t border-[#EBEBE8] grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="pt-5 border-t border-cv-border grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <Link
                 to="/watchlist"
-                className="flex items-center justify-between p-4 rounded-xl bg-[#F8F8F6] hover:bg-[#F0F5F7] border border-[#DEDFDC] hover:border-[#6D8795] transition-colors group"
+                className="flex items-center justify-between p-4 rounded-xl bg-cv-surface/70 hover:bg-cv-surface border border-cv-border hover:border-cv-accent/60 transition-colors group"
               >
                 <div className="flex items-center space-x-3">
-                  <div className="h-9 w-9 rounded-lg bg-[#304957] text-white flex items-center justify-center shrink-0">
+                  <div className="h-9 w-9 rounded-lg bg-cv-btn-primary text-cv-btn-primary-text flex items-center justify-center shrink-0">
                     <Bookmark className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="font-display text-sm font-bold text-[#202020] group-hover:text-[#304957]">
+                    <p className="font-sans text-sm font-bold text-cv-text group-hover:text-cv-accent">
                       My Watchlist
                     </p>
-                    <p className="text-[11px] font-mono text-[#686868]">
+                    <p className="text-[11px] font-mono text-cv-text-muted">
                       Queued movies & series
                     </p>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-md bg-white border border-[#DEDFDC] text-xs font-mono font-bold text-[#304957]">
+                <span className="px-2.5 py-1 rounded-md bg-cv-card border border-cv-border text-xs font-mono font-bold text-cv-accent">
                   {watchlistQuery.isLoading ? '...' : watchlistQuery.items.length}
                 </span>
               </Link>
 
               <Link
                 to="/favorites"
-                className="flex items-center justify-between p-4 rounded-xl bg-[#F8F8F6] hover:bg-[#F0F5F7] border border-[#DEDFDC] hover:border-[#6D8795] transition-colors group"
+                className="flex items-center justify-between p-4 rounded-xl bg-cv-surface/70 hover:bg-cv-surface border border-cv-border hover:border-cv-heart/60 transition-colors group"
               >
                 <div className="flex items-center space-x-3">
-                  <div className="h-9 w-9 rounded-lg bg-[#304957] text-white flex items-center justify-center shrink-0">
+                  <div className="h-9 w-9 rounded-lg bg-cv-heart/15 border border-cv-heart/35 text-cv-heart flex items-center justify-center shrink-0">
                     <Heart className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="font-display text-sm font-bold text-[#202020] group-hover:text-[#304957]">
+                    <p className="font-sans text-sm font-bold text-cv-text group-hover:text-cv-heart">
                       My Favorites
                     </p>
-                    <p className="text-[11px] font-mono text-[#686868]">
+                    <p className="text-[11px] font-mono text-cv-text-muted">
                       Curated standout titles
                     </p>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-md bg-white border border-[#DEDFDC] text-xs font-mono font-bold text-[#304957]">
+                <span className="px-2.5 py-1 rounded-md bg-cv-card border border-cv-border text-xs font-mono font-bold text-cv-accent">
                   {favoritesQuery.isLoading ? '...' : favoritesQuery.items.length}
                 </span>
               </Link>
             </div>
 
             {/* Account Metadata */}
-            <div className="pt-5 border-t border-[#EBEBE8] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono text-[#686868]">
-              <div className="rounded-lg bg-[#F8F8F6] border border-[#EBEBE8] p-3 space-y-1">
-                <span className="flex items-center space-x-1.5 font-bold text-[#304957]">
+            <div className="pt-5 border-t border-cv-border grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono text-cv-text-muted">
+              <div className="rounded-xl bg-cv-surface/65 border border-cv-border p-3 space-y-1">
+                <span className="flex items-center space-x-1.5 font-bold text-cv-accent">
                   <UserIcon className="h-3.5 w-3.5" />
                   <span>ACCOUNT ID</span>
                 </span>
-                <p className="truncate text-[11px]">{user?.id}</p>
+                <p className="truncate text-[11px] text-cv-text-secondary">{user?.id}</p>
               </div>
-              <div className="rounded-lg bg-[#F8F8F6] border border-[#EBEBE8] p-3 space-y-1">
-                <span className="font-bold text-[#304957] block">PROFILE RECORD</span>
-                <p className="text-[11px]">
+              <div className="rounded-xl bg-cv-surface/65 border border-cv-border p-3 space-y-1">
+                <span className="font-bold text-cv-accent block">PROFILE RECORD</span>
+                <p className="text-[11px] text-cv-text-secondary">
                   {profile?.updated_at
                     ? `Updated ${new Date(profile.updated_at).toLocaleDateString()}`
                     : 'Backed by Supabase RLS (public.profiles)'}

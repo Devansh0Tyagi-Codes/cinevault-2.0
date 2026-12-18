@@ -1,57 +1,73 @@
-import { Film } from 'lucide-react';
+import { useState } from 'react';
 import { useNowPlayingMovies } from '@/hooks/useTMDB';
+import { useUIStore } from '@/stores/ui-store';
 import MediaSkeleton from '@/components/common/MediaSkeleton';
 import ErrorCard from '@/components/common/ErrorCard';
-import MovieCard from './MovieCard';
+import { SkeletonHandoff } from '@/components/motion';
+import SectionHeader from './SectionHeader';
+import PosterCarousel from './PosterCarousel';
 
 export default function LatestReleases() {
-  const { data, isLoading, isError, error, refetch } = useNowPlayingMovies();
+  const preferredRegion = useUIStore((state) => state.preferredRegion);
+  const { data, isLoading, isError, error, refetch } = useNowPlayingMovies(preferredRegion);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const allItems = data?.items || [];
+  const visibleItems = isExpanded ? allItems : allItems.slice(0, 12);
 
   return (
-    <section id="latest-releases" className="scroll-mt-16 sm:scroll-mt-20 py-14 border-b border-[#6D8795] bg-[#446879]" aria-labelledby="latest-releases-title">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Section Header with Polished Alignment & Hierarchy */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-[#6D8795]">
-          <div className="space-y-1.5">
-            <div className="flex items-center space-x-2 text-xs font-mono text-[#C4D2D9] uppercase tracking-wider">
-              <Film className="h-3.5 w-3.5" />
-              <span>THEATRICAL SCHEDULE // NOW PLAYING</span>
-            </div>
-            <h2 id="latest-releases-title" className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              Latest Movie Releases
-            </h2>
-          </div>
-          <p className="text-xs text-[#C4D2D9] font-mono sm:text-right">
-            {data?.isMockMode
-              ? 'DEMONSTRATION SCHEDULE // RECENT THEATRICAL TITLES'
-              : 'OFFICIAL THEATRICAL SCHEDULE // REGIONAL RELEASES'}
-          </p>
-        </div>
+    <section
+      id="latest-releases"
+      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas-alt transition-colors duration-300"
+      aria-labelledby="latest-releases-title"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <SectionHeader
+          kicker={
+            data?.isMockMode
+              ? 'Demonstration Schedule · Now Playing'
+              : `In Theatres · ${preferredRegion} Schedule`
+          }
+          title="Latest Releases"
+          titleId="latest-releases-title"
+          subtitle="Current cinema programming and regional theatrical debuts."
+          viewAllLabel={`View All (${allItems.length})`}
+          isExpanded={isExpanded}
+          onToggleExpand={
+            allItems.length > 0 ? () => setIsExpanded((prev) => !prev) : undefined
+          }
+        />
 
-        {/* Responsive Grid Structure */}
-        {isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-5">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <MediaSkeleton key={i} aspectRatio="2/3" />
-            ))}
-          </div>
-        ) : isError ? (
+        {isError ? (
           <ErrorCard
             title="Failed to Load Latest Releases"
-            message={error instanceof Error ? error.message : 'Unable to query now playing feed.'}
+            message={
+              error instanceof Error
+                ? error.message
+                : 'Unable to query now playing feed.'
+            }
             onRetry={() => refetch()}
           />
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-5">
-            {(data?.items || []).slice(0, 5).map((movie) => (
-              <MovieCard
-                key={movie.id}
-                item={movie}
-                badgeLabel="THEATRICAL"
-                badgeType="theatrical"
-              />
-            ))}
-          </div>
+          <SkeletonHandoff
+            isLoading={isLoading}
+            contentKey="latest-releases-content"
+            skeleton={
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <MediaSkeleton key={i} aspectRatio="2/3" />
+                ))}
+              </div>
+            }
+          >
+            <PosterCarousel
+              items={visibleItems}
+              badgeLabel="In Theatres"
+              showReleaseDate={true}
+              ariaLabel="Latest Releases"
+              isExpanded={isExpanded}
+            />
+          </SkeletonHandoff>
         )}
       </div>
     </section>

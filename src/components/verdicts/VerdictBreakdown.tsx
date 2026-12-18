@@ -13,7 +13,7 @@ export default function VerdictBreakdown({
 }: VerdictBreakdownProps) {
   if (totalVerdicts === 0 || breakdown.length === 0) {
     return (
-      <div className={`text-xs text-ink-muted font-mono py-2 ${className}`}>
+      <div className={`text-xs text-cv-text-muted font-sans py-2 ${className}`}>
         No community verdicts cast yet. Be the first to review.
       </div>
     );
@@ -22,10 +22,10 @@ export default function VerdictBreakdown({
   return (
     <div className={`space-y-3 ${className}`}>
       {/* Stacked Distribution Bar */}
-      <div className="h-2.5 w-full rounded-full bg-minimal-surface-secondary overflow-hidden flex border border-border-default">
+      <div className="h-2 w-full rounded-full bg-cv-surface overflow-hidden flex border border-cv-border">
         {breakdown.map((item) => {
           const preset = VERDICT_PRESETS.find((p) => p.tag === item.verdict);
-          const barBg = preset ? preset.color.replace('text-', 'bg-') : 'bg-accent-primary';
+          const barBg = preset?.barBg || 'bg-cv-accent';
           return (
             <div
               key={item.verdict}
@@ -38,22 +38,22 @@ export default function VerdictBreakdown({
       </div>
 
       {/* Individual Breakdown List */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-sans">
         {breakdown.map((item) => {
           const preset = VERDICT_PRESETS.find((p) => p.tag === item.verdict) || {
-            color: 'text-ink-primary',
-            bg: 'bg-minimal-surface-secondary',
-            border: 'border-border-default',
+            color: 'text-cv-text',
+            bg: 'bg-cv-surface',
+            border: 'border-cv-border',
           };
           return (
             <div
               key={item.verdict}
-              className={`p-2 rounded border ${preset.bg} ${preset.border} flex items-center justify-between`}
+              className={`px-2.5 py-2 rounded-lg border ${preset.bg} ${preset.border} flex items-center justify-between gap-2`}
             >
-              <span className={`font-semibold ${preset.color}`}>{item.verdict}</span>
-              <div className="flex items-center space-x-1 text-ink-muted">
-                <span className="font-bold text-ink-primary">{item.percentage}%</span>
-                <span className="text-[10px]">({item.count})</span>
+              <span className={`font-medium truncate ${preset.color}`}>{item.verdict}</span>
+              <div className="flex items-center space-x-1 text-cv-text-muted shrink-0 tabular-nums">
+                <span className="font-semibold text-cv-text">{item.percentage}%</span>
+                <span className="text-[11px]">({item.count})</span>
               </div>
             </div>
           );

@@ -1,54 +1,62 @@
-import { TrendingUp } from 'lucide-react';
+import { useState } from 'react';
 import { useTrendingMovies } from '@/hooks/useTMDB';
 import MediaSkeleton from '@/components/common/MediaSkeleton';
 import ErrorCard from '@/components/common/ErrorCard';
-import MovieCard from './MovieCard';
+import SectionHeader from './SectionHeader';
+import PosterCarousel from './PosterCarousel';
 
 export default function TrendingMovies() {
   const { data, isLoading, isError, error, refetch } = useTrendingMovies('week');
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const allItems = data?.items || [];
+  const visibleItems = isExpanded ? allItems : allItems.slice(0, 12);
 
   return (
-    <section id="trending" className="scroll-mt-16 sm:scroll-mt-20 py-12 border-b border-[#6D8795] bg-[#446879]" aria-labelledby="trending-movies-title">
+    <section
+      id="trending"
+      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas-alt transition-colors duration-300"
+      aria-labelledby="trending-movies-title"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-[#6D8795]">
-          <div>
-            <div className="flex items-center space-x-2 text-xs font-mono text-[#C4D2D9] uppercase tracking-wider">
-              <TrendingUp className="h-3.5 w-3.5" />
-              <span>GLOBAL AUDIENCES // WEEKLY PULSE</span>
-            </div>
-            <h2 id="trending-movies-title" className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
-              Trending Movies
-            </h2>
-          </div>
-          <p className="text-xs text-[#C4D2D9] font-mono">
-            TOP STREAMING &amp; BOX-OFFICE INTEREST
-          </p>
-        </div>
+        <SectionHeader
+          kicker="Global Pulse · Weekly Interest"
+          title="Trending Now"
+          titleId="trending-movies-title"
+          subtitle="The most-watched and discussed theatrical and streaming films of the week."
+          surface="light"
+          viewAllLabel={`View All (${allItems.length})`}
+          isExpanded={isExpanded}
+          onToggleExpand={
+            allItems.length > 0 ? () => setIsExpanded((prev) => !prev) : undefined
+          }
+        />
 
-        {/* Content */}
         {isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
-              <MediaSkeleton key={i} aspectRatio="2/3" />
+              <MediaSkeleton key={i} aspectRatio="2/3" surface="light" />
             ))}
           </div>
         ) : isError ? (
           <ErrorCard
-            title="Failed to Load Trending Movies"
-            message={error instanceof Error ? error.message : 'Unable to query trending feed.'}
+            surface="light"
+            title="Failed to Load Trending Now"
+            message={
+              error instanceof Error
+                ? error.message
+                : 'Unable to query trending feed.'
+            }
             onRetry={() => refetch()}
           />
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
-            {(data?.items || []).slice(0, 6).map((movie, idx) => (
-              <MovieCard
-                key={movie.id}
-                item={movie}
-                rank={idx + 1}
-              />
-            ))}
-          </div>
+          <PosterCarousel
+            items={visibleItems}
+            surface="light"
+            showRank={true}
+            ariaLabel="Trending Now Movies"
+            isExpanded={isExpanded}
+          />
         )}
       </div>
     </section>

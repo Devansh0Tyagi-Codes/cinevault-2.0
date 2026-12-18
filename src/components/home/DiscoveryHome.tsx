@@ -1,9 +1,10 @@
 import CinematicHero from './CinematicHero';
-import LatestReleases from './LatestReleases';
-import ComingSoon from './ComingSoon';
 import TrendingMovies from './TrendingMovies';
+import BrowseByGenre from './BrowseByGenre';
+import LatestReleases from './LatestReleases';
 import PopularSeries from './PopularSeries';
 import TopRatedSection from './TopRatedSection';
+import ComingSoon from './ComingSoon';
 import ReleaseCalendar from './ReleaseCalendar';
 import CommunityVerdictsShowcase from '@/components/verdicts/CommunityVerdictsShowcase';
 import WatchlistTeaser from './WatchlistTeaser';
@@ -11,31 +12,34 @@ import WatchlistTeaser from './WatchlistTeaser';
 export default function DiscoveryHome() {
   return (
     <>
-      {/* Section 1: Cinematic Hero Spotlight */}
+      {/* 2. Featured Movie Hero (with Trending Rail) */}
       <CinematicHero />
 
-      {/* Section 2: Latest Movie Releases (In Theatres Now) */}
-      <LatestReleases />
-
-      {/* Section 3: Coming Soon (Theatrical & Digital Drops) */}
-      <ComingSoon />
-
-      {/* Section 4: Trending Movies (Weekly Pulse) */}
+      {/* 3. Trending Now */}
       <TrendingMovies />
 
-      {/* Section 5: Popular TV Shows (Episodic Series) */}
+      {/* 4. Browse by Genre */}
+      <BrowseByGenre />
+
+      {/* 5. Latest Releases */}
+      <LatestReleases />
+
+      {/* 6. Popular TV Shows */}
       <PopularSeries />
 
-      {/* Section 6: Top Rated Movies (Hall of Fame) */}
+      {/* 7. Top Rated Movies */}
       <TopRatedSection />
 
-      {/* Section 7: Release Calendar Radar */}
+      {/* 8. Coming Soon */}
+      <ComingSoon />
+
+      {/* 9. Release Calendar */}
       <ReleaseCalendar />
 
-      {/* Section 8: Community Verdicts Showcase */}
+      {/* 10. Community Verdicts & M7 Reviews */}
       <CommunityVerdictsShowcase />
 
-      {/* Section 9: Personalized Watchlist Teaser */}
+      {/* 11. Watchlist Preview */}
       <WatchlistTeaser />
     </>
   );

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Edit3, Eye, EyeOff, Loader2, ShieldAlert, Star, Trash2 } from 'lucide-react';
+import { Edit3, Eye, EyeOff, ShieldAlert, Star, Trash2 } from 'lucide-react';
+import { HoldToConfirmButton } from '@/components/motion';
 import { MediaReview } from '@/types/review';
 
 interface ReviewCardProps {
@@ -42,13 +43,13 @@ export default function ReviewCard({
 
   return (
     <article
-      className="bg-white border border-[#DEDFDC] rounded-2xl p-5 sm:p-6 shadow-card space-y-3.5 text-[#202020]"
+      className="bg-cv-card border border-cv-border rounded-2xl p-5 sm:p-6 shadow-cv-card space-y-3.5 text-cv-text transition-colors"
       aria-label={`Review by ${review.authorName}`}
     >
       {/* Card Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center space-x-3 min-w-0">
-          <div className="h-10 w-10 rounded-xl overflow-hidden bg-[#304957] border border-[#DEDFDC] flex items-center justify-center text-white font-display text-sm font-bold shrink-0">
+          <div className="h-10 w-10 rounded-xl overflow-hidden bg-cv-btn-primary border border-cv-border flex items-center justify-center text-cv-btn-primary-text font-editorial text-sm font-medium shrink-0">
             {!brokenAvatar && review.authorAvatarUrl ? (
               <img
                 src={review.authorAvatarUrl}
@@ -63,22 +64,22 @@ export default function ReviewCard({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-display text-sm font-bold text-[#202020] truncate">
+              <span className="font-sans text-sm font-bold text-cv-text truncate">
                 {review.authorName}
               </span>
               {isOwner && (
-                <span className="px-2 py-0.5 rounded bg-[#E1E9ED] border border-[#C4D2D9] text-[10px] font-mono font-bold uppercase tracking-wider text-[#304957]">
+                <span className="px-2 py-0.5 rounded bg-cv-accent/15 border border-cv-accent/35 text-[10px] font-mono font-bold uppercase tracking-wider text-cv-accent">
                   Your Review
                 </span>
               )}
               {review.containsSpoilers && (
-                <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-[#F4F5F3] border border-[#DEDFDC] text-[10px] font-mono font-bold uppercase tracking-wider text-[#304957]">
+                <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-cv-danger/12 border border-cv-danger/35 text-[10px] font-mono font-bold uppercase tracking-wider text-cv-danger-text">
                   <ShieldAlert className="h-3 w-3" />
                   <span>Spoilers</span>
                 </span>
               )}
             </div>
-            <p className="text-[11px] font-mono text-[#686868]">
+            <p className="text-[11px] font-mono text-cv-text-muted">
               {formattedDate}
               {wasEdited ? ' • Edited' : ''}
             </p>
@@ -86,8 +87,8 @@ export default function ReviewCard({
         </div>
 
         {/* Rating Badge */}
-        <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-[#F8F8F6] border border-[#DEDFDC] text-xs font-mono font-bold text-[#202020] shrink-0">
-          <Star className="h-3.5 w-3.5 text-[#D4AF37] fill-[#D4AF37]" />
+        <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-cv-surface border border-cv-border text-xs font-mono font-bold text-cv-text shrink-0">
+          <Star className="h-3.5 w-3.5 text-cv-accent fill-cv-accent" />
           <span>{review.rating}/10</span>
         </div>
       </div>
@@ -95,17 +96,17 @@ export default function ReviewCard({
       {/* Review Content (with spoiler guard when flagged) */}
       {review.containsSpoilers && !isSpoilerRevealed ? (
         <div
-          className="rounded-xl bg-[#F4F5F3] border border-[#DEDFDC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="rounded-xl bg-cv-surface border border-cv-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           role="region"
           aria-label="Spoiler warning"
         >
           <div className="flex items-start space-x-2.5">
-            <ShieldAlert className="h-4 w-4 text-[#304957] shrink-0 mt-0.5" />
+            <ShieldAlert className="h-4 w-4 text-cv-accent shrink-0 mt-0.5" />
             <div className="space-y-0.5">
-              <p className="text-xs font-mono font-bold text-[#304957] uppercase">
+              <p className="text-xs font-mono font-bold text-cv-text uppercase">
                 Spoiler Warning
               </p>
-              <p className="text-xs font-sans text-[#686868]">
+              <p className="text-xs font-sans text-cv-text-secondary">
                 This review discusses key plot details{review.title ? ` (“${review.title}”)` : ''}.
               </p>
             </div>
@@ -115,7 +116,7 @@ export default function ReviewCard({
             type="button"
             onClick={() => setIsSpoilerRevealed(true)}
             aria-expanded={false}
-            className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#304957] hover:bg-[#20343F] text-white text-xs font-mono font-bold transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
+            className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-cv-btn-primary hover:bg-cv-btn-primary-hover text-cv-btn-primary-text text-xs font-mono font-bold transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
           >
             <Eye className="h-3.5 w-3.5" />
             <span>Reveal Spoiler</span>
@@ -124,11 +125,11 @@ export default function ReviewCard({
       ) : (
         <div className="space-y-1.5">
           {review.title && (
-            <h3 className="font-display text-base font-bold text-[#202020]">
+            <h3 className="font-editorial text-lg font-medium text-cv-text">
               {review.title}
             </h3>
           )}
-          <p className="font-sans text-sm text-[#4A4A4A] leading-relaxed whitespace-pre-line">
+          <p className="font-sans text-sm text-cv-text-secondary leading-relaxed whitespace-pre-line">
             {review.body}
           </p>
           {review.containsSpoilers && (
@@ -137,7 +138,7 @@ export default function ReviewCard({
                 type="button"
                 onClick={() => setIsSpoilerRevealed(false)}
                 aria-expanded={true}
-                className="inline-flex items-center space-x-1.5 text-[11px] font-mono font-bold text-[#304957] hover:text-[#20343F] underline underline-offset-2 cursor-pointer"
+                className="inline-flex items-center space-x-1.5 text-[11px] font-mono font-bold text-cv-accent hover:text-cv-accent-hover underline underline-offset-2 cursor-pointer"
               >
                 <EyeOff className="h-3 w-3" />
                 <span>Hide Spoiler</span>
@@ -149,10 +150,10 @@ export default function ReviewCard({
 
       {/* Owner Actions */}
       {isOwner && (
-        <div className="pt-3 border-t border-[#EBEBE8] flex flex-wrap items-center justify-between gap-3">
+        <div className="pt-3 border-t border-cv-border flex flex-wrap items-center justify-between gap-3">
           {confirmingDelete ? (
-            <div className="flex flex-wrap items-center gap-2 w-full justify-between bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-3.5 py-2.5">
-              <span className="text-xs font-mono font-bold text-[#991B1B]">
+            <div className="flex flex-wrap items-center gap-2 w-full justify-between bg-cv-danger/12 border border-cv-danger/35 rounded-xl px-3.5 py-2.5">
+              <span className="text-xs font-mono font-bold text-cv-danger-text">
                 Delete this review permanently?
               </span>
               <div className="flex items-center gap-2">
@@ -160,23 +161,20 @@ export default function ReviewCard({
                   type="button"
                   onClick={() => setConfirmingDelete(false)}
                   disabled={isDeleting}
-                  className="px-3 py-1.5 rounded-lg bg-white border border-[#DEDFDC] text-xs font-mono font-bold text-[#304957] hover:bg-[#F4F5F3] cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-cv-card border border-cv-border text-xs font-mono font-bold text-cv-text hover:bg-cv-surface cursor-pointer"
                 >
                   Cancel
                 </button>
-                <button
-                  type="button"
-                  onClick={() => void handleConfirmDelete()}
-                  disabled={isDeleting}
-                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#991B1B] hover:bg-[#7F1D1D] text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-60"
-                >
-                  {isDeleting ? (
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                  ) : (
-                    <Trash2 className="h-3 w-3" />
-                  )}
-                  <span>{isDeleting ? 'Deleting...' : 'Confirm Delete'}</span>
-                </button>
+                <HoldToConfirmButton
+                  onConfirm={handleConfirmDelete}
+                  label="Hold to Confirm Delete"
+                  holdingLabel="Keep holding..."
+                  completedLabel="Deleted"
+                  holdDurationMs={700}
+                  isProcessing={isDeleting}
+                  ariaLabel="Confirm Delete"
+                  icon={<Trash2 className="h-3 w-3" />}
+                />
               </div>
             </div>
           ) : (
@@ -184,16 +182,16 @@ export default function ReviewCard({
               <button
                 type="button"
                 onClick={() => onEdit(review)}
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F4F5F3] hover:bg-[#E1E9ED] border border-[#DEDFDC] text-xs font-mono font-bold text-[#304957] transition-colors cursor-pointer"
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-cv-surface hover:bg-cv-surface-hover border border-cv-border text-xs font-mono font-bold text-cv-text transition-colors cursor-pointer"
                 aria-label="Edit your review"
               >
-                <Edit3 className="h-3.5 w-3.5" />
+                <Edit3 className="h-3.5 w-3.5 text-cv-accent" />
                 <span>Edit</span>
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmingDelete(true)}
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#FEF2F2] border border-[#DEDFDC] hover:border-[#FECACA] text-xs font-mono font-bold text-[#686868] hover:text-[#991B1B] transition-colors cursor-pointer"
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-cv-surface hover:bg-cv-danger/12 border border-cv-border hover:border-cv-danger/40 text-xs font-mono font-bold text-cv-text-muted hover:text-cv-danger-text transition-colors cursor-pointer"
                 aria-label="Delete your review"
               >
                 <Trash2 className="h-3.5 w-3.5" />

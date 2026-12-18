@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
           Remembered your password?{' '}
           <Link
             to="/login"
-            className="font-semibold text-[#304957] hover:text-[#20343F] underline underline-offset-2"
+            className="font-semibold text-cv-accent hover:text-cv-accent-hover underline underline-offset-2"
           >
             Back to Sign In
           </Link>
@@ -61,22 +61,22 @@ export default function ForgotPasswordPage() {
     >
       {sentEmail ? (
         <div className="space-y-4 text-center py-2" role="status">
-          <div className="inline-flex items-center justify-center h-11 w-11 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">
+          <div className="inline-flex items-center justify-center h-11 w-11 rounded-full bg-cv-success/15 border border-cv-success/35 text-cv-success-text">
             <CheckCircle2 className="h-5 w-5" />
           </div>
           <div className="space-y-1.5">
-            <h2 className="font-display text-lg font-bold text-[#202020]">
+            <h2 className="font-editorial text-lg font-medium text-cv-text">
               Recovery Email Dispatched
             </h2>
-            <p className="text-xs font-sans text-[#686868] leading-relaxed">
+            <p className="text-xs font-sans text-cv-text-secondary leading-relaxed">
               If an account exists for{' '}
-              <strong className="text-[#202020]">{sentEmail}</strong>, check your inbox for
+              <strong className="text-cv-text">{sentEmail}</strong>, check your inbox for
               instructions to choose a new password.
             </p>
           </div>
           <Link
             to="/login"
-            className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#304957] hover:bg-[#20343F] text-white font-display text-xs font-bold tracking-wider uppercase transition-colors"
+            className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-cv-btn-primary hover:bg-cv-btn-primary-hover text-cv-btn-primary-text font-sans text-xs font-bold tracking-wider uppercase transition-colors"
           >
             RETURN TO SIGN IN
           </Link>
@@ -86,9 +86,9 @@ export default function ForgotPasswordPage() {
           {displayedError && (
             <div
               role="alert"
-              className="rounded-lg bg-red-50 border border-red-200 p-3 flex items-start space-x-2 text-xs text-red-800"
+              className="rounded-xl bg-cv-danger/12 border border-cv-danger/35 p-3 flex items-start space-x-2 text-xs text-cv-danger-text"
             >
-              <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+              <AlertCircle className="h-4 w-4 text-cv-danger shrink-0 mt-0.5" />
               <span>{displayedError}</span>
             </div>
           )}
@@ -96,7 +96,7 @@ export default function ForgotPasswordPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="forgot-email"
-              className="block text-xs font-mono font-bold uppercase tracking-wider text-[#304957]"
+              className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
             >
               Account Email
             </label>
@@ -113,10 +113,10 @@ export default function ForgotPasswordPage() {
               placeholder="you@example.com"
               aria-invalid={Boolean(emailError)}
               aria-describedby={emailError ? 'forgot-email-error' : undefined}
-              className="w-full px-3.5 py-2.5 text-sm font-sans bg-[#F8F8F6] focus:bg-white border border-[#DEDFDC] focus:border-[#304957] rounded-lg text-[#202020] placeholder:text-[#929292] focus:outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
             />
             {emailError && (
-              <p id="forgot-email-error" className="text-xs font-sans text-red-600">
+              <p id="forgot-email-error" className="text-xs font-sans text-cv-danger-text">
                 {emailError}
               </p>
             )}
@@ -125,7 +125,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#304957] hover:bg-[#20343F] disabled:opacity-60 text-white font-display text-xs font-bold tracking-wider uppercase transition-colors shadow-subtle cursor-pointer"
+            className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-cv-btn-primary hover:bg-cv-btn-primary-hover disabled:opacity-60 text-cv-btn-primary-text font-sans text-xs font-bold tracking-wider uppercase transition-colors shadow-cv-subtle cursor-pointer"
           >
             {isSubmitting ? (
               <>

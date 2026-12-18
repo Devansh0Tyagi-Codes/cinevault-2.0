@@ -1,58 +1,87 @@
-import { Clock } from 'lucide-react';
+import { useState } from 'react';
 import { useUpcomingMovies } from '@/hooks/useTMDB';
+import { useUIStore } from '@/stores/ui-store';
+import { NormalizedMediaItem } from '@/types/media';
 import MediaSkeleton from '@/components/common/MediaSkeleton';
 import ErrorCard from '@/components/common/ErrorCard';
-import MovieCard from './MovieCard';
+import { SkeletonHandoff } from '@/components/motion';
+import SectionHeader from './SectionHeader';
+import PosterCarousel from './PosterCarousel';
+
+function getFutureCountdownDays(item: NormalizedMediaItem): number | undefined {
+  if (!item.releaseDate || !/^\d{4}-\d{2}-\d{2}$/.test(item.releaseDate)) {
+    return undefined;
+  }
+  const release = new Date(`${item.releaseDate}T00:00:00`);
+  if (Number.isNaN(release.getTime())) return undefined;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.ceil((release.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  return diffDays > 0 && diffDays <= 365 ? diffDays : undefined;
+}
 
 export default function ComingSoon() {
-  const { data, isLoading, isError, error, refetch } = useUpcomingMovies();
+  const preferredRegion = useUIStore((state) => state.preferredRegion);
+  const { data, isLoading, isError, error, refetch } = useUpcomingMovies(preferredRegion);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const allItems = data?.items || [];
+  const visibleItems = isExpanded ? allItems : allItems.slice(0, 12);
 
   return (
-    <section id="coming-soon" className="scroll-mt-16 sm:scroll-mt-20 py-12 border-b border-[#6D8795] bg-[#385665]" aria-labelledby="coming-soon-title">
+    <section
+      id="coming-soon"
+      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas transition-colors duration-300"
+      aria-labelledby="coming-soon-title"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-[#6D8795]">
-          <div className="space-y-1.5">
-            <div className="flex items-center space-x-2 text-xs font-mono text-[#C4D2D9] uppercase tracking-wider">
-              <Clock className="h-3.5 w-3.5" />
-              <span>UPCOMING PREMIERES // RADAR PREVIEW</span>
-            </div>
-            <h2 id="coming-soon-title" className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              Coming Soon
-            </h2>
-          </div>
-          <p className="text-xs text-[#C4D2D9] font-mono sm:text-right">
-            {data?.isMockMode
-              ? 'DEMONSTRATION TIMELINE // CONFIRMED UPCOMING DATES'
-              : 'OFFICIAL SCHEDULE // THEATRICAL & DIGITAL DROPS'}
-          </p>
-        </div>
+        <SectionHeader
+          kicker={
+            data?.isMockMode
+              ? 'Demonstration Timeline · Upcoming'
+              : `Upcoming Premieres · ${preferredRegion}`
+          }
+          title="Coming Soon"
+          titleId="coming-soon-title"
+          subtitle="Confirmed upcoming theatrical and digital debuts with scheduled release dates."
+          viewAllLabel={`View All (${allItems.length})`}
+          isExpanded={isExpanded}
+          onToggleExpand={
+            allItems.length > 0 ? () => setIsExpanded((prev) => !prev) : undefined
+          }
+        />
 
-        {/* Content */}
-        {isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <MediaSkeleton key={i} aspectRatio="2/3" />
-            ))}
-          </div>
-        ) : isError ? (
+        {isError ? (
           <ErrorCard
             title="Failed to Load Upcoming Releases"
-            message={error instanceof Error ? error.message : 'Unable to query upcoming feed.'}
+            message={
+              error instanceof Error
+                ? error.message
+                : 'Unable to query upcoming feed.'
+            }
             onRetry={() => refetch()}
           />
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-6">
-            {(data?.items || []).slice(0, 4).map((movie, idx) => (
-              <MovieCard
-                key={movie.id}
-                item={movie}
-                badgeLabel="PREMIERE"
-                badgeType="upcoming"
-                countdownDays={(idx + 1) * 12}
-              />
-            ))}
-          </div>
+          <SkeletonHandoff
+            isLoading={isLoading}
+            contentKey="coming-soon-content"
+            skeleton={
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <MediaSkeleton key={i} aspectRatio="2/3" />
+                ))}
+              </div>
+            }
+          >
+            <PosterCarousel
+              items={visibleItems}
+              badgeLabel="Upcoming"
+              showReleaseDate={true}
+              computeCountdownDays={getFutureCountdownDays}
+              ariaLabel="Coming Soon Movies"
+              isExpanded={isExpanded}
+            />
+          </SkeletonHandoff>
         )}
       </div>
     </section>

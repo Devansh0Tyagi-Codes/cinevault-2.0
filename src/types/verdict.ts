@@ -15,15 +15,16 @@ export const VERDICT_PRESETS: {
   color: string;
   bg: string;
   border: string;
+  barBg?: string;
 }[] = [
-  { tag: 'Masterpiece', color: 'text-[#303030]', bg: 'bg-[#EAEAE7]', border: 'border-[#D0D0CD]' },
-  { tag: 'Must Watch', color: 'text-[#425A4C]', bg: 'bg-[#F0F4F1]', border: 'border-[#D4E0D7]' },
-  { tag: 'Mind Blowing', color: 'text-[#3B4856]', bg: 'bg-[#F0F3F6]', border: 'border-[#D5DCE4]' },
-  { tag: 'Banger', color: 'text-[#5A4832]', bg: 'bg-[#F7F4EE]', border: 'border-[#E4DDD0]' },
-  { tag: 'Worth It', color: 'text-[#3A5255]', bg: 'bg-[#F0F4F5]', border: 'border-[#D4E0E2]' },
-  { tag: 'One Time Watch', color: 'text-[#555552]', bg: 'bg-[#F3F3F0]', border: 'border-[#DCDCD6]' },
-  { tag: 'Overrated', color: 'text-[#6A4045]', bg: 'bg-[#F6F1F2]', border: 'border-[#E2D5D7]' },
-  { tag: 'Disappointing', color: 'text-[#6A3838]', bg: 'bg-[#F6F0F0]', border: 'border-[#E2D4D4]' },
+  { tag: 'Masterpiece', color: 'text-[#F5C451]', bg: 'bg-[#F5C451]/15', border: 'border-[#F5C451]/45', barBg: 'bg-[#F5C451]' },
+  { tag: 'Must Watch', color: 'text-emerald-400', bg: 'bg-emerald-500/15', border: 'border-emerald-500/40', barBg: 'bg-emerald-400' },
+  { tag: 'Mind Blowing', color: 'text-sky-400', bg: 'bg-sky-500/15', border: 'border-sky-500/40', barBg: 'bg-sky-400' },
+  { tag: 'Banger', color: 'text-amber-300', bg: 'bg-amber-400/15', border: 'border-amber-400/40', barBg: 'bg-amber-300' },
+  { tag: 'Worth It', color: 'text-teal-400', bg: 'bg-teal-500/15', border: 'border-teal-500/40', barBg: 'bg-teal-400' },
+  { tag: 'One Time Watch', color: 'text-cv-text-secondary', bg: 'bg-cv-surface', border: 'border-cv-border-strong', barBg: 'bg-cv-text-muted' },
+  { tag: 'Overrated', color: 'text-rose-400', bg: 'bg-rose-500/15', border: 'border-rose-500/40', barBg: 'bg-rose-400' },
+  { tag: 'Disappointing', color: 'text-red-400', bg: 'bg-red-500/15', border: 'border-red-500/40', barBg: 'bg-red-400' },
 ];
 
 export interface PublicVerdict {
