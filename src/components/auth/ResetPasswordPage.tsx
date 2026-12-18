@@ -75,7 +75,7 @@ export default function ResetPasswordPage() {
         <span>
           <Link
             to="/login"
-            className="font-semibold text-[#304957] hover:text-[#20343F] underline underline-offset-2"
+            className="font-semibold text-cv-accent hover:text-cv-accent-hover underline underline-offset-2"
           >
             Back to Sign In
           </Link>
@@ -84,29 +84,29 @@ export default function ResetPasswordPage() {
     >
       {!isInitialized || isLoading ? (
         <div
-          className="py-8 flex items-center justify-center space-x-2 text-xs font-mono text-[#686868]"
+          className="py-8 flex items-center justify-center space-x-2 text-xs font-mono text-cv-text-muted"
           role="status"
         >
-          <Loader2 className="h-4 w-4 animate-spin text-[#304957]" />
+          <Loader2 className="h-4 w-4 animate-spin text-cv-accent" />
           <span>VERIFYING RECOVERY SESSION...</span>
         </div>
       ) : isUpdated ? (
         <div className="space-y-4 text-center py-2" role="status">
-          <div className="inline-flex items-center justify-center h-11 w-11 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">
+          <div className="inline-flex items-center justify-center h-11 w-11 rounded-full bg-cv-success/15 border border-cv-success/35 text-cv-success-text">
             <CheckCircle2 className="h-5 w-5" />
           </div>
           <div className="space-y-1.5">
-            <h2 className="font-display text-lg font-bold text-[#202020]">
+            <h2 className="font-editorial text-lg font-medium text-cv-text">
               Password Updated
             </h2>
-            <p className="text-xs font-sans text-[#686868] leading-relaxed">
+            <p className="text-xs font-sans text-cv-text-secondary leading-relaxed">
               Your account password has been updated securely.
             </p>
           </div>
           <button
             type="button"
             onClick={() => navigate('/profile', { replace: true })}
-            className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#304957] hover:bg-[#20343F] text-white font-display text-xs font-bold tracking-wider uppercase transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-cv-btn-primary hover:bg-cv-btn-primary-hover text-cv-btn-primary-text font-sans text-xs font-bold tracking-wider uppercase transition-colors cursor-pointer"
           >
             CONTINUE TO PROFILE
           </button>
@@ -115,14 +115,14 @@ export default function ResetPasswordPage() {
         <div className="space-y-4 text-center py-2">
           <div
             role="alert"
-            className="rounded-lg bg-red-50 border border-red-200 p-3 text-xs font-sans text-red-800 text-left"
+            className="rounded-xl bg-cv-danger/12 border border-cv-danger/35 p-3 text-xs font-sans text-cv-danger-text text-left"
           >
             No active password recovery session was detected. Recovery links expire after a
             short window or single use.
           </div>
           <Link
             to="/forgot-password"
-            className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#304957] hover:bg-[#20343F] text-white font-display text-xs font-bold tracking-wider uppercase transition-colors"
+            className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-cv-btn-primary hover:bg-cv-btn-primary-hover text-cv-btn-primary-text font-sans text-xs font-bold tracking-wider uppercase transition-colors"
           >
             REQUEST A NEW RESET LINK
           </Link>
@@ -132,9 +132,9 @@ export default function ResetPasswordPage() {
           {displayedError && (
             <div
               role="alert"
-              className="rounded-lg bg-red-50 border border-red-200 p-3 flex items-start space-x-2 text-xs text-red-800"
+              className="rounded-xl bg-cv-danger/12 border border-cv-danger/35 p-3 flex items-start space-x-2 text-xs text-cv-danger-text"
             >
-              <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+              <AlertCircle className="h-4 w-4 text-cv-danger shrink-0 mt-0.5" />
               <span>{displayedError}</span>
             </div>
           )}
@@ -142,7 +142,7 @@ export default function ResetPasswordPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="reset-password"
-              className="block text-xs font-mono font-bold uppercase tracking-wider text-[#304957]"
+              className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
             >
               New Password
             </label>
@@ -162,19 +162,19 @@ export default function ResetPasswordPage() {
                 placeholder={`Minimum ${MIN_PASSWORD_LENGTH} characters`}
                 aria-invalid={Boolean(fieldErrors.password)}
                 aria-describedby={fieldErrors.password ? 'reset-password-error' : undefined}
-                className="w-full pl-3.5 pr-10 py-2.5 text-sm font-sans bg-[#F8F8F6] focus:bg-white border border-[#DEDFDC] focus:border-[#304957] rounded-lg text-[#202020] placeholder:text-[#929292] focus:outline-none transition-colors"
+                className="w-full pl-3.5 pr-10 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#686868] hover:text-[#202020] rounded"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-cv-text-muted hover:text-cv-text rounded"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
             {fieldErrors.password && (
-              <p id="reset-password-error" className="text-xs font-sans text-red-600">
+              <p id="reset-password-error" className="text-xs font-sans text-cv-danger-text">
                 {fieldErrors.password}
               </p>
             )}
@@ -183,7 +183,7 @@ export default function ResetPasswordPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="reset-confirm-password"
-              className="block text-xs font-mono font-bold uppercase tracking-wider text-[#304957]"
+              className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
             >
               Confirm New Password
             </label>
@@ -204,10 +204,10 @@ export default function ResetPasswordPage() {
               aria-describedby={
                 fieldErrors.confirmPassword ? 'reset-confirm-error' : undefined
               }
-              className="w-full px-3.5 py-2.5 text-sm font-sans bg-[#F8F8F6] focus:bg-white border border-[#DEDFDC] focus:border-[#304957] rounded-lg text-[#202020] placeholder:text-[#929292] focus:outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
             />
             {fieldErrors.confirmPassword && (
-              <p id="reset-confirm-error" className="text-xs font-sans text-red-600">
+              <p id="reset-confirm-error" className="text-xs font-sans text-cv-danger-text">
                 {fieldErrors.confirmPassword}
               </p>
             )}
@@ -216,7 +216,7 @@ export default function ResetPasswordPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#304957] hover:bg-[#20343F] disabled:opacity-60 text-white font-display text-xs font-bold tracking-wider uppercase transition-colors shadow-subtle cursor-pointer"
+            className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-cv-btn-primary hover:bg-cv-btn-primary-hover disabled:opacity-60 text-cv-btn-primary-text font-sans text-xs font-bold tracking-wider uppercase transition-colors shadow-cv-subtle cursor-pointer"
           >
             {isSubmitting ? (
               <>

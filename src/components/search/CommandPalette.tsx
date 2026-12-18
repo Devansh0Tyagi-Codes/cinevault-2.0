@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   Search,
   X,
@@ -19,6 +20,7 @@ import { NormalizedMediaItem } from '@/types/media';
 
 export default function CommandPalette() {
   const navigate = useNavigate();
+  const prefersReducedMotion = useReducedMotion();
   const { isCommandPaletteOpen, setCommandPaletteOpen, toggleCommandPalette } = useUIStore();
   const shortcut = getPlatformShortcut();
 
@@ -58,7 +60,6 @@ export default function CommandPalette() {
             target.isContentEditable)
       );
 
-      // Ignore global shortcuts when user is typing inside unrelated inputs/forms
       if (isOtherEditable) return;
 
       const isShortcutKey =
@@ -101,7 +102,6 @@ export default function CommandPalette() {
     }
   }, [isCommandPaletteOpen]);
 
-  // Reset highlighted result whenever new results arrive
   useEffect(() => {
     if (results.length > 0) {
       setSelectedIndex(0);
@@ -110,7 +110,6 @@ export default function CommandPalette() {
     }
   }, [results]);
 
-  // Keep active keyboard selection scrolled cleanly into view inside the listbox
   useEffect(() => {
     if (selectedIndex >= 0 && optionRefs.current[selectedIndex]) {
       optionRefs.current[selectedIndex]?.scrollIntoView?.({ block: 'nearest' });
@@ -162,33 +161,39 @@ export default function CommandPalette() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="command-palette-title"
-      className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-4 bg-black/60 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-4 bg-cv-overlay/75 backdrop-blur-sm overflow-y-auto"
       onClick={handleClose}
     >
-      <div
-        className="w-full max-w-2xl bg-white border border-[#DEDFDC] rounded-xl shadow-card-hover overflow-hidden text-[#202020]"
+      <motion.div
+        style={{ transformOrigin: 'top center' }}
+        initial={
+          prefersReducedMotion ? false : { opacity: 0, scale: 0.94, y: -14 }
+        }
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.7 }}
+        className="w-full max-w-2xl bg-cv-card-elevated border border-cv-border-strong rounded-2xl shadow-cv-elevated overflow-hidden text-cv-text"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Palette Header */}
-        <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-[#DEDFDC] bg-white">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-cv-border bg-cv-card">
           <div className="flex items-center space-x-2.5">
-            <Search className="h-4 w-4 text-[#304957]" />
+            <Search className="h-4 w-4 text-cv-accent" />
             <h2
               id="command-palette-title"
-              className="font-display text-sm sm:text-base font-bold text-[#202020]"
+              className="font-editorial text-base sm:text-lg font-medium text-cv-text"
             >
               Omni-Search Cinema
             </h2>
           </div>
 
           <div className="flex items-center space-x-2">
-            <kbd className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono bg-[#F4F4F1] border border-[#DEDFDC] rounded text-[#686868] font-semibold">
+            <kbd className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono bg-cv-surface border border-cv-border rounded text-cv-accent font-semibold">
               {shortcut}
             </kbd>
             <button
               type="button"
               onClick={handleClose}
-              className="p-1.5 text-[#686868] hover:text-[#202020] hover:bg-[#F4F4F1] rounded-lg transition-colors cursor-pointer"
+              className="p-1.5 text-cv-text-muted hover:text-cv-text hover:bg-cv-surface rounded-lg transition-colors cursor-pointer"
               aria-label="Close search"
             >
               <X className="h-4 w-4" />
@@ -197,9 +202,9 @@ export default function CommandPalette() {
         </div>
 
         {/* Search Input Field */}
-        <div className="p-3 sm:p-4 border-b border-[#EBEBE8] bg-[#F8F8F6]">
+        <div className="p-3 sm:p-4 border-b border-cv-border bg-cv-surface/65">
           <div className="relative flex items-center">
-            <Search className="h-4 w-4 text-[#686868] absolute left-3.5 pointer-events-none" />
+            <Search className="h-4 w-4 text-cv-accent absolute left-3.5 pointer-events-none" />
             <input
               ref={inputRef}
               type="text"
@@ -215,12 +220,12 @@ export default function CommandPalette() {
               aria-autocomplete="list"
               autoComplete="off"
               spellCheck={false}
-              className="w-full pl-10 pr-10 py-2.5 text-sm font-sans bg-white border border-[#DEDFDC] focus:border-[#304957] rounded-lg text-[#202020] placeholder:text-[#929292] focus:outline-none transition-colors"
+              className="w-full pl-10 pr-10 py-2.5 text-sm font-sans bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
             />
 
             {isSearching ? (
               <Loader2
-                className="h-4 w-4 text-[#304957] animate-spin absolute right-3.5"
+                className="h-4 w-4 text-cv-accent animate-spin absolute right-3.5"
                 aria-hidden="true"
               />
             ) : query.length > 0 ? (
@@ -230,7 +235,7 @@ export default function CommandPalette() {
                   setQuery('');
                   inputRef.current?.focus();
                 }}
-                className="absolute right-2.5 p-1 text-[#686868] hover:text-[#202020] hover:bg-[#F4F4F1] rounded transition-colors cursor-pointer"
+                className="absolute right-2.5 p-1 text-cv-text-muted hover:text-cv-text hover:bg-cv-surface rounded transition-colors cursor-pointer"
                 aria-label="Clear search query"
               >
                 <X className="h-3.5 w-3.5" />
@@ -240,53 +245,53 @@ export default function CommandPalette() {
         </div>
 
         {/* Dynamic Search Body: Idle / Loading / Error / Empty / Live Results */}
-        <div className="max-h-[60vh] overflow-y-auto divide-y divide-[#EBEBE8]">
+        <div className="max-h-[60vh] overflow-y-auto divide-y divide-cv-border">
           {!isQueryActive ? (
             <div className="px-5 py-8 text-center space-y-2">
-              <p className="font-display text-sm font-semibold text-[#202020]">
+              <p className="font-sans text-sm font-semibold text-cv-text">
                 Search TMDB Movies &amp; Television
               </p>
-              <p className="text-xs font-mono text-[#686868]">
+              <p className="text-xs font-mono text-cv-text-muted">
                 Enter at least {MIN_SEARCH_QUERY_LENGTH} characters to query live titles across film &amp; series.
               </p>
             </div>
           ) : isSearching && results.length === 0 ? (
             <div
-              className="px-5 py-8 flex items-center justify-center space-x-2.5 text-xs font-mono text-[#686868]"
+              className="px-5 py-8 flex items-center justify-center space-x-2.5 text-xs font-mono text-cv-text-muted"
               role="status"
               aria-live="polite"
             >
-              <Loader2 className="h-4 w-4 text-[#304957] animate-spin" />
+              <Loader2 className="h-4 w-4 text-cv-accent animate-spin" />
               <span>SEARCHING TMDB CATALOG...</span>
             </div>
           ) : isError ? (
             <div className="p-5 sm:p-6 text-center space-y-3" role="alert">
-              <div className="inline-flex items-center justify-center p-2 rounded-full bg-red-50 text-red-700 border border-red-200">
+              <div className="inline-flex items-center justify-center p-2 rounded-full bg-cv-danger/15 text-cv-danger-text border border-cv-danger/35">
                 <AlertCircle className="h-5 w-5" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-display text-sm font-bold text-[#202020]">
+                <h3 className="font-sans text-sm font-bold text-cv-text">
                   Search Request Failed
                 </h3>
-                <p className="text-xs font-sans text-[#686868] max-w-md mx-auto">
+                <p className="text-xs font-sans text-cv-text-secondary max-w-md mx-auto">
                   {error?.message || 'Unable to query TMDB search services right now.'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={refetch}
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F4F4F1] hover:bg-[#EAEAE7] border border-[#DEDFDC] text-xs font-mono font-bold text-[#304957] transition-colors cursor-pointer"
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-cv-surface hover:bg-cv-surface-hover border border-cv-border text-xs font-mono font-bold text-cv-text transition-colors cursor-pointer"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <RotateCcw className="h-3.5 w-3.5 text-cv-accent" />
                 <span>RETRY SEARCH</span>
               </button>
             </div>
           ) : results.length === 0 ? (
             <div className="px-5 py-8 text-center space-y-1.5" role="status" aria-live="polite">
-              <p className="font-display text-sm font-bold text-[#202020]">
+              <p className="font-sans text-sm font-bold text-cv-text">
                 No Matching Titles Found
               </p>
-              <p className="text-xs font-mono text-[#686868]">
+              <p className="text-xs font-mono text-cv-text-muted">
                 No movies or TV shows matched &ldquo;{debouncedQuery}&rdquo;.
               </p>
             </div>
@@ -317,14 +322,14 @@ export default function CommandPalette() {
                     aria-selected={isSelected}
                     onMouseEnter={() => setSelectedIndex(idx)}
                     onClick={() => handleSelectItem(item)}
-                    className={`w-full flex items-center gap-3.5 p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${
+                    className={`w-full flex items-center gap-3.5 p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#E1E9ED]/65 border-[#304957]'
-                        : 'bg-white border-transparent hover:bg-[#F4F4F1]'
+                        ? 'bg-cv-surface border-cv-accent/70'
+                        : 'bg-transparent border-transparent hover:bg-cv-surface/65'
                     }`}
                   >
                     {/* Strict 2:3 Poster Thumbnail */}
-                    <div className="w-11 aspect-[2/3] rounded-md overflow-hidden bg-[#F4F4F1] border border-[#DEDFDC] shrink-0">
+                    <div className="w-11 aspect-[2/3] rounded-md overflow-hidden bg-cv-surface border border-cv-border shrink-0">
                       <img
                         src={posterSrc}
                         alt={`${item.title} poster`}
@@ -338,7 +343,7 @@ export default function CommandPalette() {
                     {/* Title, Media Type Badge & Release Year */}
                     <div className="flex-1 min-w-0 space-y-1">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-display text-sm font-bold text-[#202020] truncate">
+                        <span className="font-sans text-sm font-bold text-cv-text truncate">
                           {item.title}
                         </span>
                       </div>
@@ -347,8 +352,8 @@ export default function CommandPalette() {
                         <span
                           className={`inline-flex items-center space-x-1 px-1.5 py-0.5 rounded border text-[10px] font-bold uppercase tracking-wider ${
                             isMovie
-                              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                              : 'bg-sky-50 border-sky-200 text-sky-800'
+                              ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-600 dark:text-emerald-300'
+                              : 'bg-sky-500/15 border-sky-500/35 text-sky-600 dark:text-sky-300'
                           }`}
                         >
                           {isMovie ? (
@@ -359,17 +364,17 @@ export default function CommandPalette() {
                           <span>{isMovie ? 'Movie' : 'TV Show'}</span>
                         </span>
 
-                        <span className="text-[#686868] font-medium">{item.year}</span>
+                        <span className="text-cv-text-muted font-medium">{item.year}</span>
 
                         {item.genreNames.length > 0 && (
-                          <span className="text-[#686868] truncate">
+                          <span className="text-cv-text-muted truncate">
                             • {item.genreNames[0]}
                           </span>
                         )}
 
                         {item.tmdbRating > 0 && (
-                          <span className="inline-flex items-center space-x-1 text-[#202020] font-bold">
-                            <Star className="h-3 w-3 text-[#D4AF37] fill-[#D4AF37]" />
+                          <span className="inline-flex items-center space-x-1 text-cv-text font-bold">
+                            <Star className="h-3 w-3 text-cv-accent fill-cv-accent" />
                             <span>{item.tmdbRating}</span>
                           </span>
                         )}
@@ -379,7 +384,7 @@ export default function CommandPalette() {
                     {/* Selection Affordance */}
                     <div className="hidden sm:flex items-center shrink-0">
                       {isSelected && (
-                        <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-white border border-[#DEDFDC] text-[10px] font-mono font-bold text-[#304957]">
+                        <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-cv-card border border-cv-border text-[10px] font-mono font-bold text-cv-accent">
                           <CornerDownLeft className="h-3 w-3" />
                           <span>OPEN</span>
                         </span>
@@ -393,7 +398,7 @@ export default function CommandPalette() {
         </div>
 
         {/* Footer Navigation Hints */}
-        <div className="px-4 py-2.5 bg-[#F8F8F6] border-t border-[#DEDFDC] flex items-center justify-between text-[10px] font-mono text-[#686868]">
+        <div className="px-4 py-2.5 bg-cv-surface/70 border-t border-cv-border flex items-center justify-between text-[10px] font-mono text-cv-text-muted">
           <span>
             {isQueryActive && !isSearching && !isError
               ? `${results.length} ${results.length === 1 ? 'RESULT' : 'RESULTS'} // TMDB MULTI-SEARCH`
@@ -405,7 +410,7 @@ export default function CommandPalette() {
             <span>Esc Close</span>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

@@ -47,11 +47,12 @@ export default function MediaDetailPage({ mediaType }: MediaDetailPageProps) {
 
   if (isLoading) {
     return (
-      <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8" role="status" aria-label="Loading media details">
-        <div className="flex items-center space-x-2 text-xs font-mono text-[#C4D2D9]">
+      <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 bg-cv-canvas min-h-screen transition-colors duration-300" role="status" aria-label="Loading media details">
+        <div className="flex items-center space-x-2 text-xs font-mono text-cv-text-muted">
           <button
+            type="button"
             onClick={handleBackToDiscovery}
-            className="flex items-center space-x-1.5 hover:text-white transition-colors cursor-pointer"
+            className="flex items-center space-x-1.5 hover:text-cv-text transition-colors cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>DISCOVERY FEED</span>
@@ -64,10 +65,11 @@ export default function MediaDetailPage({ mediaType }: MediaDetailPageProps) {
 
   if (isError || !data?.details) {
     return (
-      <div className="py-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div className="py-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 bg-cv-canvas min-h-screen transition-colors duration-300">
         <button
+          type="button"
           onClick={handleBackToDiscovery}
-          className="flex items-center space-x-2 text-xs font-mono text-[#C4D2D9] hover:text-white transition-colors cursor-pointer"
+          className="flex items-center space-x-2 text-xs font-mono text-cv-text-muted hover:text-cv-text transition-colors cursor-pointer"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>RETURN TO DISCOVERY</span>
@@ -85,7 +87,7 @@ export default function MediaDetailPage({ mediaType }: MediaDetailPageProps) {
   const hasTrailer = Boolean(videoData?.primaryTrailer);
 
   return (
-    <div className="bg-[#446879] min-h-screen text-white">
+    <div className="bg-cv-canvas min-h-screen text-cv-text transition-colors duration-300">
       {/* 1. Cinematic Media Detail Hero */}
       <MediaDetailHero
         details={details}
