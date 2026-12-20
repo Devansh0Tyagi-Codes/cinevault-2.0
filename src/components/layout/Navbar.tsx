@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   Search,
@@ -20,11 +20,10 @@ import { getPlatformShortcut } from '@/lib/platform';
 import { OriginAwareMenu } from '@/components/motion';
 
 const NAV_LINKS = [
-  { to: '/#featured', label: 'Featured' },
+  { to: '/#featured', label: 'Spotlight' },
   { to: '/#trending', label: 'Trending' },
   { to: '/#genres', label: 'Genres' },
-  { to: '/#latest-releases', label: 'Releases' },
-  { to: '/#series', label: 'TV Shows' },
+  { to: '/#series', label: 'Series' },
   { to: '/#calendar', label: 'Calendar' },
   { to: '/#verdicts', label: 'Verdicts' },
 ];
@@ -39,12 +38,22 @@ const SUPPORTED_REGIONS = [
 ];
 
 export default function Navbar() {
+  const location = useLocation();
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isRegionMenuOpen, setIsRegionMenuOpen] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [isSearchHovered, setIsSearchHovered] = useState(false);
   const regionRef = useRef<HTMLDivElement>(null);
+
+  const activeNav =
+    location.pathname !== '/'
+      ? null
+      : location.hash
+        ? `/${location.hash}`
+        : '/#featured';
+  const highlightedNav = hoveredNav ?? activeNav;
 
   const {
     preferredRegion,
@@ -115,53 +124,68 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 transform-gpu bg-cv-canvas/95 backdrop-blur-md border-b border-cv-border transition-colors duration-300">
-      {/* Primary Navigation Bar */}
+    <header className="sticky top-0 z-40 transform-gpu relative bg-[#09090B]/92 backdrop-blur-xl border-b border-white/[0.07]">
+      {/* Subtle Obsidian -> Cobalt -> Crimson Studio Atmospheric Sheen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(50%_180%_at_58%_0%,rgba(37,99,235,0.16),transparent_65%),radial-gradient(42%_180%_at_94%_0%,rgba(220,38,38,0.28),transparent_65%)]" />
+      </div>
+
+      {/* Minimal Editorial Header Bar */}
       <nav
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4"
+        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[68px] flex items-center justify-between gap-4"
         aria-label="Main Navigation"
       >
-        {/* Brand Wordmark + Desktop Editorial Links */}
-        <div className="flex items-center gap-7 min-w-0">
-          <Link
-            to="/"
-            className="flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent rounded shrink-0"
-          >
-            {/* Minimal Architectural Aperture Mark */}
-            <span
-              className="h-7 w-7 rounded-md border border-cv-border-strong bg-cv-surface flex items-center justify-center shrink-0 group-hover:border-cv-accent transition-colors"
-              aria-hidden="true"
-            >
-              <span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-cv-accent" />
-            </span>
+        {/* Left: Clean Typographic Wordmark */}
+        <Link
+          to="/"
+          className="inline-flex items-baseline gap-1.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-md shrink-0"
+        >
+          <span className="font-display text-[19px] sm:text-[20px] font-bold tracking-[-0.03em] text-white group-hover:text-white/90 transition-colors">
+            CINEVAULT
+          </span>
+          <span className="font-sans text-[11px] font-semibold text-white/45 tracking-tight tabular-nums">
+            2.0
+          </span>
+        </Link>
 
-            <div className="flex items-baseline gap-1.5">
-              <span className="font-editorial text-xl sm:text-[22px] font-semibold tracking-[0.08em] text-cv-text group-hover:text-cv-accent transition-colors">
-                CINEVAULT
-              </span>
-              <span className="text-[10px] font-sans font-medium tracking-[0.14em] text-cv-accent">
-                2.0
-              </span>
-            </div>
-          </Link>
-
-          {/* Desktop Primary Links */}
-          <div className="hidden xl:flex items-center gap-5 text-[13px] font-sans font-medium text-cv-text-secondary whitespace-nowrap">
-            {NAV_LINKS.map((item) => (
+        {/* Center: Airy Borderless Navigation Links with Gliding Active Underbar */}
+        <div
+          onMouseLeave={() => setHoveredNav(null)}
+          className="hidden lg:flex items-center gap-6 xl:gap-9 text-[13px] font-sans whitespace-nowrap"
+        >
+          {NAV_LINKS.map((item) => {
+            const isHighlighted = highlightedNav === item.to;
+            return (
               <Link
                 key={item.to}
                 to={item.to}
-                className="py-1 border-b border-transparent hover:text-cv-text hover:border-cv-accent transition-colors"
+                onMouseEnter={() => setHoveredNav(item.to)}
+                className={`relative py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-sm ${
+                  isHighlighted
+                    ? 'text-white font-medium'
+                    : 'text-zinc-400 hover:text-zinc-200 font-normal'
+                }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {isHighlighted && (
+                  <motion.span
+                    layoutId={prefersReducedMotion ? undefined : 'navbar-active-underline'}
+                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                    aria-hidden="true"
+                    className="absolute bottom-0.5 left-0 w-4 h-[1.5px] rounded-full bg-white"
+                  />
+                )}
               </Link>
-            ))}
-          </div>
+            );
+          })}
         </div>
 
-        {/* Desktop & Tablet Utility Actions */}
+        {/* Right: Minimal Utility Icons + Primary Rounded Pill CTA */}
         <div className="hidden md:flex items-center gap-2 shrink-0 whitespace-nowrap">
-          {/* Expandable Omni-Search Trigger (#8 Search expand) */}
+          {/* Expandable Subtle Search Trigger */}
           <motion.button
             type="button"
             onClick={() => {
@@ -175,26 +199,26 @@ export default function Navbar() {
               prefersReducedMotion
                 ? undefined
                 : {
-                    width: isSearchHovered || isCommandPaletteOpen ? 184 : 156,
+                    width: isSearchHovered || isCommandPaletteOpen ? 184 : 152,
                   }
             }
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-            className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border hover:border-cv-accent/70 text-cv-text-secondary hover:text-cv-text text-xs font-sans transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent whitespace-nowrap shrink-0 overflow-hidden"
+            className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.09] hover:border-white/[0.18] text-zinc-400 hover:text-white text-xs font-sans transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 whitespace-nowrap shrink-0 overflow-hidden"
             aria-label="Open Omni-Search Command Palette"
             aria-haspopup="dialog"
             aria-expanded={isCommandPaletteOpen}
           >
             <span className="flex items-center gap-2 min-w-0">
-              <Search className="h-3.5 w-3.5 text-cv-accent group-hover:text-cv-text transition-colors shrink-0" />
+              <Search className="h-3.5 w-3.5 text-zinc-500 group-hover:text-white transition-colors shrink-0" />
               <span className="truncate">Search...</span>
             </span>
-            <kbd className="px-1.5 py-0.5 text-[10px] font-sans font-medium bg-cv-card border border-cv-border rounded text-cv-accent shrink-0">
+            <kbd className="hidden xl:inline-flex px-1.5 py-0.5 text-[10px] font-mono font-medium bg-white/[0.06] rounded text-zinc-400 shrink-0">
               {shortcut}
             </kbd>
           </motion.button>
 
-          {/* Origin-Aware Region Menu (#7 Origin aware menu) */}
+          {/* Origin-Aware Region Menu */}
           <div ref={regionRef} className="relative">
             <button
               type="button"
@@ -209,12 +233,12 @@ export default function Navbar() {
               aria-expanded={isRegionMenuOpen}
               title="Select release region"
               aria-label={`Current Region: ${preferredRegion}. Click to switch.`}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border hover:border-cv-accent/70 text-xs font-sans font-medium text-cv-text-secondary hover:text-cv-text transition-colors cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:bg-white/[0.07] text-xs font-sans font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
-              <Globe2 className="h-3.5 w-3.5 text-cv-accent shrink-0" />
-              <span>{preferredRegion}</span>
+              <Globe2 className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+              <span className="font-sans font-semibold text-xs">{preferredRegion}</span>
               <ChevronDown
-                className={`h-3 w-3 text-cv-text-muted transition-transform duration-200 ${
+                className={`h-3 w-3 text-zinc-500 transition-transform duration-200 ${
                   isRegionMenuOpen ? 'rotate-180' : ''
                 }`}
               />
@@ -228,8 +252,8 @@ export default function Navbar() {
               instantUnmount={true}
               className="absolute right-0 mt-2 w-48 rounded-xl bg-cv-card-elevated border border-cv-border-strong p-1.5 shadow-cv-elevated z-50"
             >
-              <div className="px-2.5 py-1.5 text-[10px] font-sans font-semibold uppercase tracking-[0.14em] text-cv-text-muted">
-                Release Schedule
+              <div className="px-2.5 py-1.5 text-[10px] font-sans font-medium uppercase tracking-wider text-cv-text-muted">
+                Region Schedule
               </div>
               {SUPPORTED_REGIONS.map((region) => {
                 const isActive = preferredRegion === region.code;
@@ -245,98 +269,93 @@ export default function Navbar() {
                     }}
                     className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-sans transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-cv-accent/15 text-cv-accent font-semibold'
+                        ? 'bg-cv-surface-hover text-cv-text font-semibold'
                         : 'text-cv-text-secondary hover:bg-cv-surface hover:text-cv-text'
                     }`}
                   >
                     <span>
                       {region.label} ({region.code})
                     </span>
-                    {isActive && <Check className="h-3.5 w-3.5 text-cv-accent shrink-0" />}
+                    {isActive && <Check className="h-3.5 w-3.5 text-cv-cobalt shrink-0" />}
                   </button>
                 );
               })}
             </OriginAwareMenu>
           </div>
 
-          {/* Watchlist / Favorites / Vault Triggers */}
+          {/* Watchlist / Favorites Ghost Links */}
           {user ? (
             <>
               <Link
                 to="/watchlist"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border hover:border-cv-accent/70 text-cv-text text-xs font-sans font-medium transition-colors shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent"
+                className="flex items-center gap-1.5 p-2 rounded-full hover:bg-white/[0.07] text-zinc-400 hover:text-white text-xs font-sans font-medium transition-colors shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                 title="My Watchlist"
                 aria-label="Open Watchlist"
               >
-                <Bookmark className="h-3.5 w-3.5 text-cv-accent shrink-0" />
-                <span className="hidden 2xl:inline">Watchlist</span>
+                <Bookmark className="h-3.5 w-3.5 shrink-0" />
               </Link>
               <Link
                 to="/favorites"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border hover:border-cv-heart/70 text-cv-text text-xs font-sans font-medium transition-colors shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent"
+                className="flex items-center gap-1.5 p-2 rounded-full hover:bg-white/[0.07] text-zinc-400 hover:text-cv-heart text-xs font-sans font-medium transition-colors shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                 title="My Favorites"
                 aria-label="Open Favorites"
               >
-                <Heart className="h-3.5 w-3.5 text-cv-heart shrink-0" />
-                <span className="hidden 2xl:inline">Favorites</span>
+                <Heart className="h-3.5 w-3.5 shrink-0" />
               </Link>
             </>
           ) : (
             <Link
               to="/#watchlist-teaser"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border hover:border-cv-accent/70 text-cv-text text-xs font-sans font-medium transition-colors shrink-0 whitespace-nowrap"
+              className="flex items-center gap-1.5 p-2 rounded-full hover:bg-white/[0.07] text-zinc-400 hover:text-white text-xs font-sans font-medium transition-colors shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               title="Open Watchlist"
               aria-label="Open Watchlist"
             >
-              <Bookmark className="h-3.5 w-3.5 text-cv-accent shrink-0" />
-              <span className="hidden 2xl:inline">Watchlist</span>
+              <Bookmark className="h-3.5 w-3.5 shrink-0" />
             </Link>
           )}
 
-          {/* Authentication Controls */}
+          {/* Auth Controls */}
           {isAuthLoading && !isInitialized ? (
             <div
-              className="w-20 h-8 rounded-xl bg-cv-surface border border-cv-border animate-pulse"
+              className="w-20 h-8 rounded-full bg-white/[0.06] animate-pulse"
               aria-hidden="true"
             />
           ) : user ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 pl-1">
               <Link
                 to="/profile"
-                className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border hover:border-cv-accent/70 text-cv-text text-xs font-sans font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent whitespace-nowrap"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-white text-xs font-sans font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 whitespace-nowrap"
                 aria-label="Open member profile"
                 title={memberDisplayName}
               >
-                <span className="h-5 w-5 rounded-full bg-cv-btn-primary text-cv-btn-primary-text text-[10px] font-sans font-semibold flex items-center justify-center shrink-0">
+                <span className="h-5 w-5 rounded-full bg-cv-surface-hover border border-white/20 text-white text-[10px] font-sans font-semibold flex items-center justify-center shrink-0">
                   {memberInitial}
                 </span>
-                <span className="hidden 2xl:inline max-w-[110px] truncate">
+                <span className="hidden xl:inline max-w-[110px] truncate">
                   {memberDisplayName}
                 </span>
               </Link>
               <button
                 type="button"
                 onClick={() => void handleSignOut()}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-cv-card hover:bg-cv-surface-hover border border-cv-border hover:border-cv-accent/70 text-cv-text-secondary hover:text-cv-text text-xs font-sans font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent whitespace-nowrap"
+                className="flex items-center gap-1.5 p-2 rounded-full hover:bg-white/[0.07] text-zinc-400 hover:text-white text-xs font-sans font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 whitespace-nowrap"
                 aria-label="Sign out"
                 title="Sign out"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                <span className="hidden 2xl:inline">Sign Out</span>
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 pl-1">
               <Link
                 to="/login"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border text-cv-text-secondary hover:text-cv-text text-xs font-sans font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent whitespace-nowrap"
+                className="px-2.5 py-1.5 text-[13px] font-sans font-medium text-zinc-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full whitespace-nowrap"
               >
-                <LogIn className="h-3.5 w-3.5 text-cv-accent" />
-                <span>Sign In</span>
+                Sign In
               </Link>
               <Link
                 to="/signup"
-                className="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-cv-btn-primary hover:bg-cv-btn-primary-hover text-cv-btn-primary-text text-xs font-sans font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent whitespace-nowrap"
+                className="inline-flex items-center px-5 py-2 rounded-full bg-[#DC2626] hover:bg-[#EF4444] text-white text-[13px] font-sans font-medium shadow-[0_4px_20px_rgba(220,38,38,0.35)] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/75 whitespace-nowrap"
               >
                 Sign Up
               </Link>
@@ -344,15 +363,15 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Mobile / Tablet Menu & Search Controls */}
-        <div className="flex items-center gap-2 xl:hidden shrink-0">
+        {/* Mobile / Tablet Compact Controls */}
+        <div className="flex items-center gap-2 lg:hidden shrink-0">
           <button
             type="button"
             onClick={() => {
               setIsMobileMenuOpen(false);
               toggleCommandPalette();
             }}
-            className="md:hidden p-2 text-cv-text-secondary hover:text-cv-text border border-cv-border rounded-lg bg-cv-surface hover:bg-cv-surface-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent"
+            className="md:hidden p-2 text-zinc-400 hover:text-white rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             aria-label="Open Search"
             aria-haspopup="dialog"
             aria-expanded={isCommandPaletteOpen}
@@ -362,11 +381,11 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="p-2 text-cv-text border border-cv-border rounded-lg bg-cv-surface hover:bg-cv-surface-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent"
+            className="p-2 text-zinc-200 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             aria-label="Toggle Navigation Menu"
             aria-expanded={isMobileMenuOpen}
           >
-            {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {isMobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </nav>
@@ -376,7 +395,7 @@ export default function Navbar() {
         open={isMobileMenuOpen}
         origin="top"
         instantUnmount={true}
-        className="xl:hidden border-b border-cv-border bg-cv-card-elevated px-5 py-6 shadow-cv-elevated"
+        className="lg:hidden relative z-20 border-b border-white/[0.08] bg-[#0D0D10]/98 backdrop-blur-xl px-5 py-6 shadow-cv-elevated"
       >
         <div className="max-w-7xl mx-auto flex flex-col space-y-3 font-sans text-sm text-cv-text">
           <button
@@ -385,16 +404,16 @@ export default function Navbar() {
               setIsMobileMenuOpen(false);
               toggleCommandPalette();
             }}
-            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border text-sm font-sans text-cv-text-secondary hover:text-cv-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent"
+            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border text-sm font-sans text-cv-text-secondary hover:text-cv-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-ring"
             aria-label="Search Movies and TV Shows"
             aria-haspopup="dialog"
             aria-expanded={isCommandPaletteOpen}
           >
             <span className="flex items-center gap-2.5">
-              <Search className="h-4 w-4 text-cv-accent" />
+              <Search className="h-4 w-4 text-cv-text-muted" />
               <span>Search movies &amp; TV...</span>
             </span>
-            <kbd className="px-1.5 py-0.5 text-[10px] font-sans font-medium bg-cv-card border border-cv-border rounded text-cv-accent">
+            <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-medium bg-cv-card border border-cv-border rounded text-cv-text-secondary">
               {shortcut}
             </kbd>
           </button>
@@ -410,6 +429,13 @@ export default function Navbar() {
                 {item.label}
               </Link>
             ))}
+            <Link
+              to="/#latest-releases"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="px-2.5 py-2 rounded-lg text-cv-text-secondary hover:text-cv-text hover:bg-cv-surface transition-colors"
+            >
+              Latest Releases
+            </Link>
             <Link
               to="/#top-rated"
               onClick={() => setIsMobileMenuOpen(false)}
@@ -432,9 +458,9 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setPreferredRegion(preferredRegion === 'IN' ? 'US' : 'IN')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cv-surface border border-cv-border text-xs font-medium text-cv-text"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cv-surface border border-cv-border text-xs font-mono font-medium text-cv-text"
               >
-                <Globe2 className="h-3.5 w-3.5 text-cv-accent" />
+                <Globe2 className="h-3.5 w-3.5 text-cv-text-muted" />
                 <span>{preferredRegion}</span>
               </button>
             </div>
@@ -444,7 +470,7 @@ export default function Navbar() {
               onClick={() => setIsMobileMenuOpen(false)}
               className="px-2.5 py-2 rounded-lg text-cv-text-secondary hover:text-cv-text hover:bg-cv-surface flex items-center gap-2 transition-colors"
             >
-              <Bookmark className="h-4 w-4 text-cv-accent" />
+              <Bookmark className="h-4 w-4" />
               <span>{user ? 'My Watchlist' : 'My Vault'}</span>
             </Link>
 
@@ -470,10 +496,10 @@ export default function Navbar() {
                   className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border text-sm font-medium text-cv-text transition-colors"
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
-                    <UserIcon className="h-4 w-4 text-cv-accent shrink-0" />
+                    <UserIcon className="h-4 w-4 shrink-0" />
                     <span className="truncate">{memberDisplayName}</span>
                   </span>
-                  <span className="text-[11px] font-medium text-cv-accent uppercase tracking-wider">
+                  <span className="text-[11px] font-medium text-cv-text-secondary uppercase tracking-wider">
                     Profile
                   </span>
                 </Link>
@@ -493,7 +519,7 @@ export default function Navbar() {
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border text-sm font-medium text-cv-text transition-colors"
                 >
-                  <LogIn className="h-4 w-4 text-cv-accent" />
+                  <LogIn className="h-4 w-4" />
                   <span>Sign In</span>
                 </Link>
                 <Link

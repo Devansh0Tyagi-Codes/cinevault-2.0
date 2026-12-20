@@ -11,6 +11,7 @@ import {
   useParams,
 } from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar';
+import FloatingDock from '@/components/layout/FloatingDock';
 import DiscoveryHome from '@/components/home/DiscoveryHome';
 import MediaDetailPage from '@/components/details/MediaDetailPage';
 import Footer from '@/components/layout/Footer';
@@ -135,6 +136,9 @@ export default function App() {
 
           {/* Global Footer */}
           <Footer />
+
+          {/* 21st.dev Studio Floating Navigation Dock */}
+          <FloatingDock />
 
           {/* Community Verdict Submission & Detail Modal */}
           <VerdictModal />
