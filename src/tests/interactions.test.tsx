@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar';
+import FloatingDock from '@/components/layout/FloatingDock';
+import StudioMarquee from '@/components/home/StudioMarquee';
 import VerdictBadge from '@/components/verdicts/VerdictBadge';
 import VerdictModal from '@/components/verdicts/VerdictModal';
 import { useUIStore } from '@/stores/ui-store';
@@ -259,5 +261,38 @@ describe('Milestone 8 — Moctale Dark Theme, Interactive Cast Verdict & Micro-I
     expect(heartBtn).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(heartBtn);
     expect(onHeartClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders FloatingDock navigation links and toggles Command Palette via Search button', () => {
+    render(
+      <MemoryRouter>
+        <FloatingDock />
+      </MemoryRouter>
+    );
+
+    const dockNav = screen.getByRole('navigation', { name: 'Quick studio dock' });
+    expect(dockNav).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Discover' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Verdicts' })).toHaveAttribute('href', '/#verdicts');
+    expect(screen.getByRole('link', { name: 'Sign In' })).toHaveAttribute('href', '/login');
+
+    const searchBtn = screen.getByRole('button', { name: 'Search' });
+    expect(useUIStore.getState().isCommandPaletteOpen).toBe(false);
+    fireEvent.click(searchBtn);
+    expect(useUIStore.getState().isCommandPaletteOpen).toBe(true);
+  });
+
+  it('renders StudioMarquee index items reflecting preferredRegion without duplicating accessible links', () => {
+    useUIStore.setState({ preferredRegion: 'US' });
+
+    render(
+      <MemoryRouter>
+        <StudioMarquee />
+      </MemoryRouter>
+    );
+
+    const regionalLink = screen.getByRole('link', { name: /Regional Feed: US/i });
+    expect(regionalLink).toHaveAttribute('href', '/#calendar');
+    expect(screen.getByRole('link', { name: /Top Rated Canon/i })).toBeInTheDocument();
   });
 });
