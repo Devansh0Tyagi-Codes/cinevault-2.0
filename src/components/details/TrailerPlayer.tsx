@@ -23,7 +23,7 @@ export default function TrailerPlayer({
     return (
       <section
         id="trailer-section"
-        className="scroll-mt-16 sm:scroll-mt-20 py-14 border-b border-cv-border bg-cv-canvas-alt transition-colors duration-300"
+        className="scroll-mt-16 sm:scroll-mt-20 py-14 border-b border-cv-border bg-cv-canvas-alt"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ErrorCard
@@ -41,20 +41,19 @@ export default function TrailerPlayer({
   return (
     <section
       id="trailer-section"
-      className="scroll-mt-16 sm:scroll-mt-20 py-14 border-b border-cv-border bg-cv-canvas-alt transition-colors duration-300"
+      className="scroll-mt-16 sm:scroll-mt-20 py-14 border-b border-cv-border bg-cv-canvas-alt"
       aria-labelledby="trailer-heading"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-cv-border">
           <div>
-            <div className="flex items-center space-x-2 text-xs font-mono text-cv-accent uppercase tracking-wider">
-              <Film className="h-3.5 w-3.5" />
-              <span>OFFICIAL CINEMATIC TRAILER // HIGH DEFINITION</span>
+            <div className="flex items-center space-x-2 text-[11px] font-sans font-semibold text-zinc-400 uppercase tracking-[0.16em]">
+              <Film className="h-3.5 w-3.5 text-cv-cobalt" />
+              <span>Official Trailer · High Definition</span>
             </div>
             <h2
               id="trailer-heading"
-              className="font-editorial text-2xl sm:text-3xl font-medium text-cv-text tracking-tight mt-1"
+              className="font-display text-2xl sm:text-3xl font-semibold text-cv-text tracking-[-0.02em] mt-1"
             >
               Motion Picture Preview
             </h2>
@@ -65,7 +64,7 @@ export default function TrailerPlayer({
               href={`https://www.youtube.com/watch?v=${trailer.key}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-cv-btn-primary hover:bg-cv-btn-primary-hover text-cv-btn-primary-text font-mono text-xs font-bold transition-all shadow-cv-subtle cursor-pointer self-start sm:self-auto"
+              className="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-cv-btn-primary hover:bg-cv-btn-primary-hover text-cv-btn-primary-text font-sans text-xs font-semibold tracking-wide transition-colors cursor-pointer self-start sm:self-auto"
               aria-label={`Watch ${trailer.name} directly on YouTube`}
             >
               <span>WATCH ON YOUTUBE</span>
@@ -74,7 +73,6 @@ export default function TrailerPlayer({
           )}
         </div>
 
-        {/* Dynamic Trailer Player with Skeleton Handoff */}
         <SkeletonHandoff
           isLoading={isLoading}
           contentKey={trailer ? `trailer-${trailer.key}` : 'trailer-empty'}
@@ -89,8 +87,7 @@ export default function TrailerPlayer({
         >
           {trailer ? (
             <div className="space-y-4">
-              {/* 16:9 Aspect Ratio Frame Container (strictly youtube-nocookie, no autoplay, isolated stacking) */}
-              <div className="relative z-0 isolate aspect-video w-full max-w-5xl mx-auto rounded-2xl overflow-hidden border border-cv-border bg-black shadow-cv-card">
+              <div className="relative z-0 isolate aspect-video w-full max-w-5xl mx-auto rounded-2xl overflow-hidden border border-cv-border-strong bg-black shadow-cv-card">
                 <iframe
                   src={`https://www.youtube-nocookie.com/embed/${trailer.key}?rel=0&modestbranding=1`}
                   title={`${title} — ${trailer.name}`}
@@ -101,34 +98,32 @@ export default function TrailerPlayer({
                 />
               </div>
 
-              {/* Single Trailer Details Strip (No multiple-video clip selector) */}
               <div className="max-w-5xl mx-auto flex items-center justify-between p-4 rounded-xl bg-cv-card border border-cv-border shadow-cv-subtle">
                 <div className="space-y-0.5">
                   <div className="flex items-center space-x-2">
-                    <span className="px-2 py-0.5 rounded-md bg-cv-btn-primary text-cv-btn-primary-text font-mono font-bold text-[10px] uppercase tracking-wider">
+                    <span className="px-2 py-0.5 rounded bg-cv-surface border border-cv-border-strong text-cv-text font-mono font-semibold text-[10px] uppercase tracking-wider">
                       {trailer.isOfficial ? 'OFFICIAL TRAILER' : 'TRAILER'}
                     </span>
                     <span className="text-[11px] font-mono text-cv-text-muted">
-                      YouTube • High Definition
+                      YouTube · High Definition
                     </span>
                   </div>
-                  <h4 className="font-sans text-sm font-bold text-cv-text pt-1">
+                  <h4 className="font-sans text-sm font-semibold text-cv-text pt-1">
                     {trailer.name}
                   </h4>
                 </div>
               </div>
             </div>
           ) : (
-            /* Clean & Simple Trailer Unavailable State */
-            <div className="relative aspect-video w-full max-w-4xl mx-auto rounded-2xl border border-dashed border-cv-border-strong bg-cv-card/60 flex flex-col items-center justify-center p-8 text-center space-y-4 shadow-cv-subtle">
-              <div className="p-4 rounded-full bg-cv-surface border border-cv-border text-cv-accent">
-                <Film className="h-8 w-8" />
+            <div className="relative aspect-video w-full max-w-4xl mx-auto rounded-2xl border border-dashed border-cv-border-strong bg-cv-card flex flex-col items-center justify-center p-8 text-center space-y-4 shadow-cv-subtle">
+              <div className="p-4 rounded-full bg-cv-surface border border-cv-border text-cv-text-secondary">
+                <Film className="h-7 w-7" />
               </div>
               <div className="space-y-1.5 max-w-md">
-                <h3 className="font-editorial text-xl font-medium text-cv-text">
+                <h3 className="font-sans text-lg font-semibold text-cv-text">
                   Trailer Unavailable
                 </h3>
-                <p className="font-mono text-xs text-cv-text-secondary leading-relaxed">
+                <p className="font-sans text-xs text-cv-text-secondary leading-relaxed">
                   No official trailer is currently available for <strong className="text-cv-text">{title}</strong>.
                 </p>
               </div>

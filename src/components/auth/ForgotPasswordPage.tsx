@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
           Remembered your password?{' '}
           <Link
             to="/login"
-            className="font-semibold text-cv-accent hover:text-cv-accent-hover underline underline-offset-2"
+            className="font-semibold text-cv-text hover:text-white underline underline-offset-2"
           >
             Back to Sign In
           </Link>
@@ -96,7 +96,7 @@ export default function ForgotPasswordPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="forgot-email"
-              className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
+              className="block text-xs font-mono font-medium uppercase tracking-wider text-cv-text-secondary"
             >
               Account Email
             </label>
@@ -113,7 +113,7 @@ export default function ForgotPasswordPage() {
               placeholder="you@example.com"
               aria-invalid={Boolean(emailError)}
               aria-describedby={emailError ? 'forgot-email-error' : undefined}
-              className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-canvas border border-cv-border-strong focus:border-cv-ring rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
             />
             {emailError && (
               <p id="forgot-email-error" className="text-xs font-sans text-cv-danger-text">

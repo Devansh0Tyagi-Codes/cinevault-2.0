@@ -8,7 +8,7 @@ export type LogoSize = 'w45' | 'w92' | 'w154' | 'w185' | 'w300' | 'w500' | 'orig
 
 /**
  * Generates an inline SVG data URI placeholder for missing media artwork.
- * Matches the Neutral Light Minimal / Blue-Grey color scheme.
+ * Matches the Obsidian Studio Carbon & Cobalt palette.
  */
 export function getPlaceholderImageUri(
   title: string = 'Cinema Archive',
@@ -33,15 +33,15 @@ export function getPlaceholderImageUri(
 
     const profileSvg = `
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <rect width="100%" height="100%" fill="#F4F4F1"/>
-  <rect x="6" y="6" width="${width - 12}" height="${height - 12}" rx="8" fill="#FFFFFF" stroke="#DEDFDC" stroke-width="1.5"/>
-  <circle cx="50%" cy="40%" r="32" fill="#E9EAE8" stroke="#303030" stroke-width="2"/>
-  <circle cx="50%" cy="34%" r="14" fill="#303030"/>
-  <path d="M ${width / 2 - 20} ${height * 0.4 + 18} Q ${width / 2} ${height * 0.4 - 2} ${width / 2 + 20} ${height * 0.4 + 18} Z" fill="#303030"/>
-  <text x="50%" y="65%" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="13" font-weight="700" fill="#202020" text-anchor="middle" dominant-baseline="middle">
+  <rect width="100%" height="100%" fill="#09090B"/>
+  <rect x="6" y="6" width="${width - 12}" height="${height - 12}" rx="8" fill="#101013" stroke="#27272A" stroke-width="1.5"/>
+  <circle cx="50%" cy="40%" r="32" fill="#18181C" stroke="#38383E" stroke-width="2"/>
+  <circle cx="50%" cy="34%" r="14" fill="#A1A1AA"/>
+  <path d="M ${width / 2 - 20} ${height * 0.4 + 18} Q ${width / 2} ${height * 0.4 - 2} ${width / 2 + 20} ${height * 0.4 + 18} Z" fill="#A1A1AA"/>
+  <text x="50%" y="65%" font-family="Outfit, Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#FAFAFA" text-anchor="middle" dominant-baseline="middle">
     ${safeTitle.length > 18 ? safeTitle.slice(0, 16) + '...' : safeTitle}
   </text>
-  <text x="50%" y="75%" font-family="Space Mono, monospace" font-size="10" font-weight="600" fill="#929292" text-anchor="middle" dominant-baseline="middle">
+  <text x="50%" y="75%" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="600" fill="#71717A" text-anchor="middle" dominant-baseline="middle">
     [${initials}]
   </text>
 </svg>`.trim();
@@ -51,8 +51,8 @@ export function getPlaceholderImageUri(
   if (isLogo) {
     const logoSvg = `
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <rect width="100%" height="100%" rx="12" fill="#F4F4F1" stroke="#DEDFDC" stroke-width="1.5"/>
-  <text x="50%" y="50%" font-family="Space Mono, monospace" font-size="11" font-weight="700" fill="#686868" text-anchor="middle" dominant-baseline="middle">
+  <rect width="100%" height="100%" rx="12" fill="#101013" stroke="#27272A" stroke-width="1.5"/>
+  <text x="50%" y="50%" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#A1A1AA" text-anchor="middle" dominant-baseline="middle">
     OTT
   </text>
 </svg>`.trim();
@@ -61,14 +61,14 @@ export function getPlaceholderImageUri(
 
   const svg = `
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <rect width="100%" height="100%" fill="#F4F4F1"/>
-  <rect x="20" y="20" width="${width - 40}" height="${height - 40}" rx="10" fill="#FFFFFF" stroke="#DEDFDC" stroke-width="1.5"/>
-  <circle cx="50%" cy="38%" r="${isPoster ? '28' : '36'}" fill="#E9EAE8" stroke="#303030" stroke-width="2"/>
-  <polygon points="${isPoster ? '245,280 260,288 245,296' : '632,266 652,276 632,286'}" fill="#303030"/>
-  <text x="50%" y="48%" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="${isPoster ? '19' : '26'}" font-weight="700" fill="#202020" text-anchor="middle" dominant-baseline="middle">
+  <rect width="100%" height="100%" fill="#09090B"/>
+  <rect x="20" y="20" width="${width - 40}" height="${height - 40}" rx="10" fill="#101013" stroke="#27272A" stroke-width="1.5"/>
+  <circle cx="50%" cy="38%" r="${isPoster ? '28' : '36'}" fill="#18181C" stroke="#38383E" stroke-width="2"/>
+  <polygon points="${isPoster ? '245,280 260,288 245,296' : '632,266 652,276 632,286'}" fill="#FAFAFA"/>
+  <text x="50%" y="48%" font-family="Outfit, Plus Jakarta Sans, sans-serif" font-size="${isPoster ? '19' : '26'}" font-weight="700" fill="#FAFAFA" text-anchor="middle" dominant-baseline="middle">
     ${safeTitle.length > 28 ? safeTitle.slice(0, 26) + '...' : safeTitle}
   </text>
-  <text x="50%" y="54%" font-family="Space Mono, monospace" font-size="${isPoster ? '11' : '13'}" font-weight="500" fill="#929292" letter-spacing="0.1em" text-anchor="middle" dominant-baseline="middle">
+  <text x="50%" y="54%" font-family="Plus Jakarta Sans, sans-serif" font-size="${isPoster ? '11' : '13'}" font-weight="500" fill="#71717A" letter-spacing="0.1em" text-anchor="middle" dominant-baseline="middle">
     [ ARCHIVAL STILL UNAVAILABLE ]
   </text>
 </svg>`.trim();

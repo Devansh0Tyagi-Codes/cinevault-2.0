@@ -30,10 +30,10 @@ function TrendingRailItem({ item }: { item: NormalizedMediaItem }) {
   return (
     <Link
       to={`/${item.mediaType}/${item.rawId}`}
-      className="group snap-start shrink-0 w-[112px] sm:w-[120px] lg:w-[calc((100%-36px)/4)] flex flex-col gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent rounded-md"
+      className="group snap-start shrink-0 w-[108px] sm:w-[116px] lg:w-[calc((100%-36px)/4)] flex flex-col gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-cv-ring rounded-lg"
       aria-label={`View details for ${item.title}`}
     >
-      <div className="relative aspect-[2/3] w-full rounded-md overflow-hidden border border-white/15 group-hover:border-cv-accent bg-cv-hero-bg transition-colors">
+      <div className="relative aspect-[2/3] w-full rounded-lg overflow-hidden border border-cv-border group-hover:border-cv-border-strong bg-cv-surface transition-colors">
         <img
           src={src}
           alt={`${item.title} poster`}
@@ -42,17 +42,17 @@ function TrendingRailItem({ item }: { item: NormalizedMediaItem }) {
           className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500 ease-out"
         />
         {item.tmdbRating > 0 && (
-          <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-sm bg-black/80 border border-white/15 text-[10px] font-sans font-semibold text-cv-hero-text tabular-nums flex items-center gap-0.5">
-            <Star className="h-2.5 w-2.5 text-cv-accent fill-cv-accent" />
+          <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-md text-[10px] font-sans font-semibold text-white tabular-nums flex items-center gap-0.5">
+            <Star className="h-2.5 w-2.5 text-cv-amber fill-cv-amber" />
             <span>{item.tmdbRating}</span>
           </span>
         )}
       </div>
       <div className="space-y-0.5 min-w-0">
-        <p className="font-sans text-xs font-medium text-cv-hero-text group-hover:text-cv-accent transition-colors line-clamp-1">
+        <p className="font-sans text-xs font-medium text-cv-text group-hover:text-white transition-colors line-clamp-1">
           {item.title}
         </p>
-        <p className="font-sans text-[11px] text-cv-hero-muted/75 tabular-nums">
+        <p className="font-sans text-[11px] text-zinc-400 tabular-nums">
           {item.year}
         </p>
       </div>
@@ -70,7 +70,6 @@ export default function CinematicHero() {
 
   const { data, isLoading, isError, error, refetch } = useTrendingMovies('week');
   const items = data?.items || [];
-  // Keep featured selection deterministic & stable during a page visit
   const heroItem = items[0];
   const railItems = items.slice(1, 5);
 
@@ -177,13 +176,13 @@ export default function CinematicHero() {
     return (
       <section
         id="featured"
-        className="relative py-8 bg-cv-hero-bg border-b border-cv-border"
+        className="relative py-10 bg-cv-canvas border-b border-cv-border"
         aria-label="Loading featured spotlight"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <MediaSkeleton
             aspectRatio="2.39/1"
-            className="w-full h-80 sm:h-[460px]"
+            className="w-full h-72 sm:h-[420px]"
           />
         </div>
       </section>
@@ -194,7 +193,7 @@ export default function CinematicHero() {
     return (
       <section
         id="featured"
-        className="py-10 bg-cv-hero-bg border-b border-cv-border"
+        className="py-10 bg-cv-canvas border-b border-cv-border"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ErrorCard
@@ -223,184 +222,202 @@ export default function CinematicHero() {
   return (
     <section
       id="featured"
-      className="scroll-mt-16 relative bg-cv-hero-bg border-b border-cv-border overflow-hidden"
+      className="scroll-mt-16 relative bg-cv-canvas border-b border-cv-border overflow-hidden"
       aria-labelledby="hero-title"
     >
-      {/* Full-Bleed Atmospheric Backdrop */}
-      <div className="relative min-h-[430px] sm:min-h-[500px] lg:min-h-[580px] flex flex-col justify-end">
-        <img
-          src={backdropSrc}
-          alt={`${heroItem.title} — Cinematic Backdrop`}
-          onError={() => setBackdropError(true)}
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-55"
-          loading="eager"
-        />
-
-        {/* Editorial Cinema Projection Vignettes */}
+      {/* Subtle Ambient Monochrome Atmosphere */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden opacity-20"
+      >
         <div
-          className="absolute inset-0 bg-gradient-to-t from-cv-hero-bg via-cv-hero-bg/75 to-cv-hero-bg/30 pointer-events-none"
-          aria-hidden="true"
+          style={backdropSrc ? { backgroundImage: `url("${backdropSrc}")` } : undefined}
+          className="w-full h-full bg-cover bg-center blur-3xl scale-110 saturate-50"
         />
-        <div
-          className="hidden lg:block absolute inset-0 bg-gradient-to-r from-cv-hero-bg via-cv-hero-bg/70 via-45% to-transparent pointer-events-none"
-          aria-hidden="true"
-        />
+        <div className="absolute inset-0 bg-gradient-to-b from-cv-canvas/40 via-cv-canvas/85 to-cv-canvas" />
+      </div>
 
-        {/* Hero Foreground Container */}
-        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:pb-10 lg:pb-12 space-y-6">
-          {data?.isMockMode && <MockModeBadge />}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-14 space-y-6">
+        {data?.isMockMode && <MockModeBadge />}
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
-            {/* Left Column: Featured Movie Editorial Presentation */}
-            <div className="lg:col-span-7 space-y-4 min-w-0">
-              <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-sans font-medium uppercase tracking-[0.16em] text-cv-accent">
-                <span className="inline-block w-4 h-px bg-cv-accent" aria-hidden="true" />
-                <span>Featured Selection</span>
-                <span className="text-cv-hero-muted/50" aria-hidden="true">·</span>
-                <span className="text-cv-hero-muted">Trending #1</span>
-              </div>
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-start">
+          {/* Left Column (7 cols): High-Contrast Monochrome Studio Copy & Actions */}
+          <div className="md:col-span-7 space-y-5 min-w-0 order-2 md:order-1">
+            <div className="inline-flex items-center gap-2 text-[11px] font-sans font-semibold uppercase tracking-[0.14em] text-zinc-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-cv-cobalt" aria-hidden="true" />
+              <span>Spotlight</span>
+              <span className="text-zinc-600">·</span>
+              <span className="text-zinc-200">Trending #1</span>
+            </div>
 
-              <h1
-                id="hero-title"
-                className="font-editorial text-3xl sm:text-5xl lg:text-[3.5rem] font-medium tracking-[-0.02em] text-cv-hero-text leading-[1.05] text-balance"
+            <h1
+              id="hero-title"
+              className="font-display text-3xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.025em] text-white leading-[1.06] text-balance"
+            >
+              {heroItem.title}
+            </h1>
+
+            {/* Crisp Borderless Metadata Line */}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs sm:text-sm font-sans font-medium text-zinc-300 tabular-nums">
+              <span className="text-zinc-100">{heroItem.year}</span>
+
+              {heroItem.genreNames.length > 0 && (
+                <>
+                  <span className="text-zinc-600" aria-hidden="true">·</span>
+                  <span className="text-zinc-400">
+                    {heroItem.genreNames.slice(0, 3).join(' · ')}
+                  </span>
+                </>
+              )}
+
+              {heroItem.tmdbRating > 0 && (
+                <>
+                  <span className="text-zinc-600" aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-white">
+                    <Star className="h-3.5 w-3.5 text-cv-amber fill-cv-amber" />
+                    <span>{heroItem.tmdbRating}/10</span>
+                  </span>
+                </>
+              )}
+
+              <VerdictBadge
+                tmdbId={heroItem.rawId}
+                mediaType={heroItem.mediaType}
+                mediaTitle={heroItem.title}
+                size="sm"
+                surface="dark"
+              />
+            </div>
+
+            <p className="font-sans text-sm sm:text-[15px] text-cv-text-secondary leading-relaxed line-clamp-3 max-w-2xl">
+              {heroItem.synopsis}
+            </p>
+
+            {/* Clean Action Bar */}
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              {primaryTrailer && (
+                <MagneticButton strength={5}>
+                  <button
+                    type="button"
+                    onClick={() => setIsTrailerOpen(true)}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cv-btn-primary hover:bg-cv-btn-primary-hover text-cv-btn-primary-text font-sans text-xs font-semibold tracking-wide transition-colors cursor-pointer"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <span>Watch Trailer</span>
+                  </button>
+                </MagneticButton>
+              )}
+
+              <MagneticButton strength={5}>
+                <Link
+                  to={`/${heroItem.mediaType}/${heroItem.rawId}`}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cv-surface hover:bg-cv-surface-hover border border-cv-border-strong text-cv-text font-sans text-xs font-semibold tracking-wide transition-colors"
+                >
+                  <span>View Details</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </MagneticButton>
+
+              <button
+                type="button"
+                onClick={() => void handleSaveToggle()}
+                disabled={isUpdatingWatchlist}
+                aria-pressed={isInWatchlist}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border text-xs font-sans font-medium transition-colors cursor-pointer disabled:opacity-60 ${
+                  isInWatchlist
+                    ? 'bg-cv-cobalt/15 border-cv-cobalt/50 text-cv-text'
+                    : 'bg-cv-card hover:bg-cv-surface border-cv-border hover:border-cv-border-strong text-cv-text-secondary hover:text-cv-text'
+                }`}
               >
-                {heroItem.title}
-              </h1>
-
-              {/* Metadata Line: Release Year, Genre, Rating & Community Verdict */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs sm:text-sm font-sans text-cv-hero-muted">
-                <span className="font-medium text-cv-hero-text tabular-nums">
-                  {heroItem.year}
-                </span>
-
-                {heroItem.genreNames.length > 0 && (
-                  <>
-                    <span className="text-cv-accent/70" aria-hidden="true">·</span>
-                    <span>{heroItem.genreNames.slice(0, 3).join(' · ')}</span>
-                  </>
+                {isUpdatingWatchlist ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Bookmark
+                    className={`h-3.5 w-3.5 ${
+                      isInWatchlist ? 'text-cv-cobalt fill-current' : 'text-cv-text-secondary'
+                    }`}
+                  />
                 )}
+                <span>{isInWatchlist ? 'In Watchlist' : 'Watchlist'}</span>
+              </button>
 
-                {heroItem.tmdbRating > 0 && (
-                  <>
-                    <span className="text-cv-accent/70" aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-cv-hero-text tabular-nums">
-                      <Star className="h-3.5 w-3.5 text-cv-accent fill-cv-accent" />
-                      <span>{heroItem.tmdbRating}/10</span>
-                    </span>
-                  </>
-                )}
+              <LiquidHeartButton
+                active={isFavorite}
+                disabled={isUpdatingFavorite}
+                variant="pill"
+                size="sm"
+                showLabel={isFavorite ? 'Favorited' : 'Favorite'}
+                onClick={() => void handleFavoriteToggle()}
+                ariaLabel={
+                  isFavorite
+                    ? 'Remove featured movie from Favorites'
+                    : 'Add featured movie to Favorites'
+                }
+              />
+            </div>
 
-                <span className="text-cv-accent/70" aria-hidden="true">·</span>
-                <VerdictBadge
-                  tmdbId={heroItem.rawId}
-                  mediaType={heroItem.mediaType}
-                  mediaTitle={heroItem.title}
-                  size="sm"
-                  surface="dark"
-                />
+            {toastMessage && (
+              <div
+                role="status"
+                className="inline-block text-xs font-sans bg-cv-card-elevated border border-cv-border-strong px-3 py-2 rounded-lg text-cv-text shadow-cv-subtle"
+              >
+                {toastMessage}
               </div>
+            )}
+          </div>
 
-              {/* Short Overview */}
-              <p className="font-sans text-sm sm:text-[15px] text-cv-hero-muted/95 leading-relaxed line-clamp-3 max-w-2xl">
-                {heroItem.synopsis}
-              </p>
+          {/* Right Column (5 cols): 21st.dev Framed Cinema Canvas + Trending Queue Card */}
+          <div className="md:col-span-5 min-w-0 order-1 md:order-2">
+            <div className="rounded-2xl bg-cv-card border border-cv-border overflow-hidden shadow-cv-card">
+              {/* Crisp Framed Backdrop Image */}
+              <div className="relative aspect-[16/10] w-full bg-cv-hero-bg overflow-hidden border-b border-cv-border">
+                <img
+                  src={backdropSrc}
+                  alt={`${heroItem.title} — Cinematic Backdrop`}
+                  onError={() => setBackdropError(true)}
+                  className="w-full h-full object-cover object-center"
+                  loading="eager"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20"
+                />
 
-              {/* Primary & Vault Actions */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                {primaryTrailer && (
-                  <MagneticButton strength={6}>
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+                  <span className="px-2 py-0.5 rounded bg-black/65 backdrop-blur-md font-sans font-medium text-[11px] text-zinc-200">
+                    Featured Frame
+                  </span>
+                  {primaryTrailer && (
                     <button
                       type="button"
                       onClick={() => setIsTrailerOpen(true)}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cv-btn-primary hover:bg-cv-btn-primary-hover text-cv-btn-primary-text font-sans text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer"
+                      aria-label={`Play ${heroItem.title} trailer preview`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/80 hover:bg-cv-btn-primary border border-white/20 text-[11px] font-sans font-medium text-white transition-colors cursor-pointer"
                     >
-                      <Play className="h-3.5 w-3.5 fill-current" />
-                      <span>Watch Trailer</span>
+                      <Play className="h-3 w-3 fill-current" />
+                      <span>Preview</span>
                     </button>
-                  </MagneticButton>
-                )}
-
-                <MagneticButton strength={6}>
-                  <Link
-                    to={`/${heroItem.mediaType}/${heroItem.rawId}`}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-cv-hero-text font-sans text-xs font-semibold tracking-wider uppercase backdrop-blur-sm transition-colors"
-                  >
-                    <span>View Details</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </MagneticButton>
-
-                <button
-                  type="button"
-                  onClick={() => void handleSaveToggle()}
-                  disabled={isUpdatingWatchlist}
-                  aria-pressed={isInWatchlist}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border text-xs font-sans font-medium backdrop-blur-sm transition-colors cursor-pointer disabled:opacity-60 ${
-                    isInWatchlist
-                      ? 'bg-cv-accent/20 border-cv-accent text-cv-hero-text'
-                      : 'bg-black/45 hover:bg-black/65 border-white/20 hover:border-cv-accent/70 text-cv-hero-muted hover:text-cv-hero-text'
-                  }`}
-                >
-                  {isUpdatingWatchlist ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Bookmark
-                      className={`h-3.5 w-3.5 text-cv-accent ${
-                        isInWatchlist ? 'fill-current' : ''
-                      }`}
-                    />
                   )}
-                  <span>{isInWatchlist ? 'In Watchlist' : 'Watchlist'}</span>
-                </button>
-
-                <LiquidHeartButton
-                  active={isFavorite}
-                  disabled={isUpdatingFavorite}
-                  variant="pill"
-                  size="sm"
-                  showLabel={isFavorite ? 'Favorited' : 'Favorite'}
-                  onClick={() => void handleFavoriteToggle()}
-                  ariaLabel={
-                    isFavorite
-                      ? 'Remove featured movie from Favorites'
-                      : 'Add featured movie to Favorites'
-                  }
-                  className={
-                    isFavorite
-                      ? ''
-                      : '!bg-black/45 hover:!bg-black/65 !border-white/20 !text-cv-hero-muted hover:!text-cv-hero-text'
-                  }
-                />
+                </div>
               </div>
 
-              {toastMessage && (
-                <div
-                  role="status"
-                  className="inline-block text-xs font-sans bg-cv-card-elevated border border-cv-accent/60 px-3 py-2 rounded-lg text-cv-text shadow-cv-subtle"
-                >
-                  {toastMessage}
-                </div>
-              )}
-            </div>
-
-            {/* Desktop Horizontal Trending Poster Rail Alongside Featured Movie */}
-            {railItems.length > 0 && (
-              <div className="hidden lg:block lg:col-span-5 min-w-0">
-                <div className="p-4 rounded-xl bg-black/55 backdrop-blur-md border border-white/15 space-y-3">
-                  <div className="flex items-center justify-between border-b border-white/15 pb-2">
-                    <span className="text-[11px] font-sans font-medium uppercase tracking-[0.14em] text-cv-accent">
-                      Trending This Week
+              {/* Integrated Trending Queue Inside Same Bento Card (Desktop) */}
+              {railItems.length > 0 && (
+                <div className="hidden lg:block p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                      Up Next This Week
                     </span>
                     <a
                       href="#trending"
-                      className="text-[11px] font-sans text-cv-hero-muted hover:text-cv-hero-text transition-colors"
+                      className="text-xs font-sans text-cv-text-secondary hover:text-cv-text transition-colors"
                     >
-                      Explore all
+                      View all →
                     </a>
                   </div>
 
                   <div
-                    className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1"
+                    className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-0.5"
                     aria-label="Trending poster rail"
                   >
                     {railItems.map((item) => (
@@ -408,29 +425,27 @@ export default function CinematicHero() {
                     ))}
                   </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Mobile & Tablet Swipeable Trending Rail Immediately Below Compact Hero */}
-      {railItems.length > 0 && (
-        <div className="lg:hidden bg-cv-canvas-alt border-t border-cv-border px-4 sm:px-6 py-4 transition-colors duration-300">
-          <div className="max-w-7xl mx-auto space-y-3">
+        {/* Mobile & Tablet Swipeable Trending Strip */}
+        {railItems.length > 0 && (
+          <div className="lg:hidden rounded-xl bg-cv-card border border-cv-border p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-sans font-medium uppercase tracking-[0.14em] text-cv-accent">
+              <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.14em] text-zinc-400">
                 Also Trending This Week
               </span>
               <a
                 href="#trending"
-                className="text-[11px] font-sans text-cv-text-secondary hover:text-cv-text"
+                className="text-xs font-sans text-cv-text-secondary hover:text-cv-text"
               >
-                See all
+                See all →
               </a>
             </div>
             <div
-              className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory touch-pan-x pb-1"
+              className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory touch-pan-x pb-0.5"
               aria-label="Swipeable trending poster rail"
             >
               {railItems.map((item) => (
@@ -438,8 +453,8 @@ export default function CinematicHero() {
               ))}
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Trailer Lightbox Modal */}
       {isTrailerOpen && primaryTrailer && (
@@ -447,21 +462,21 @@ export default function CinematicHero() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="hero-trailer-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-cv-overlay/85 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-cv-overlay/90 backdrop-blur-md"
           onClick={() => setIsTrailerOpen(false)}
         >
           <div
             className="w-full max-w-4xl rounded-2xl bg-cv-card-elevated border border-cv-border-strong overflow-hidden shadow-cv-elevated"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-cv-border bg-cv-surface">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-cv-border bg-cv-card">
               <div className="min-w-0">
-                <p className="text-[10px] font-sans uppercase tracking-[0.14em] text-cv-accent">
+                <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-cv-text-muted">
                   Official Trailer
                 </p>
                 <h3
                   id="hero-trailer-modal-title"
-                  className="font-editorial text-lg font-medium text-cv-text truncate"
+                  className="font-sans text-base sm:text-lg font-semibold text-cv-text truncate"
                 >
                   {heroItem.title} — {primaryTrailer.name}
                 </h3>
@@ -472,7 +487,7 @@ export default function CinematicHero() {
                   href={`https://www.youtube.com/watch?v=${primaryTrailer.key}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cv-card border border-cv-border hover:border-cv-accent text-xs font-sans text-cv-text-secondary hover:text-cv-text transition-colors"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cv-surface border border-cv-border hover:border-cv-border-strong text-xs font-sans text-cv-text-secondary hover:text-cv-text transition-colors"
                 >
                   <span>YouTube</span>
                   <ExternalLink className="h-3 w-3" />
@@ -481,7 +496,7 @@ export default function CinematicHero() {
                   type="button"
                   onClick={() => setIsTrailerOpen(false)}
                   aria-label="Close trailer"
-                  className="p-1.5 rounded-lg bg-cv-card border border-cv-border hover:border-cv-accent text-cv-text-secondary hover:text-cv-text transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg bg-cv-surface border border-cv-border hover:border-cv-border-strong text-cv-text-secondary hover:text-cv-text transition-colors cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>

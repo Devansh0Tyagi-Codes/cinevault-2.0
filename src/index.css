@@ -5,33 +5,43 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --cv-canvas: 13 15 20;            /* #0D0F14 - Deep Slate Obsidian */
-    --cv-canvas-alt: 18 21 28;        /* #12151C - Atmospheric Alternate Band */
-    --cv-surface: 24 28 38;           /* #181C26 - Interactive Pill & Control Track */
-    --cv-surface-hover: 32 38 52;     /* #202634 - Elevated Surface Hover */
-    --cv-card: 22 26 35;              /* #161A23 - Cinema Editorial Card */
-    --cv-card-elevated: 28 33 45;     /* #1C212D - Command Palette & Popover */
-    --cv-border: 38 44 59;            /* #262C3B - Refined Charcoal Border */
-    --cv-border-strong: 54 63 84;     /* #363F54 - Focused Interactive Border */
-    --cv-text: 244 244 245;           /* #F4F4F5 - Luminous Chalk Ink */
-    --cv-text-secondary: 184 190 203; /* #B8BECB - Silver Slate Copy */
-    --cv-text-muted: 126 134 154;     /* #7E869A - Subtle Meta & Timestamps */
-    --cv-accent: 245 196 81;          /* #F5C451 - Moctale-Inspired Cinema Gold */
-    --cv-accent-hover: 255 209 102;   /* #FFD166 - Bright Gold Hover */
-    --cv-accent-ink: 13 15 20;        /* #0D0F14 - Ink on Gold */
-    --cv-btn-primary: 245 196 81;     /* #F5C451 - Vibrant Cinema Gold CTA */
-    --cv-btn-primary-hover: 255 209 102;
-    --cv-btn-primary-text: 13 15 20;  /* #0D0F14 */
-    --cv-heart: 244 63 94;            /* #F43F5E - Vivid Liquid Heart */
+    /* Reference Neutral Carbon / Obsidian Palette (OKLCH neutral family) */
+    --cv-canvas: 9 9 11;              /* #09090B — Pure Studio Black */
+    --cv-canvas-alt: 13 13 15;        /* #0D0D0F — Subtle Band Contrast */
+    --cv-surface: 24 24 27;           /* #18181B — Control Track & Pills */
+    --cv-surface-hover: 34 34 38;     /* #222226 — Interactive Surface Hover */
+    --cv-card: 16 16 19;              /* #101013 — Monochrome Studio Card */
+    --cv-card-elevated: 20 20 23;     /* #141417 — Popover, Dock & Palette */
+    --cv-border: 39 39 42;            /* #27272A — OKLCH(0.26 0 0) Border */
+    --cv-border-strong: 56 56 62;     /* #38383E — OKLCH(0.32 0 0) Input */
+    --cv-ring: 164 164 170;           /* #A4A4AA — OKLCH(0.72 0 0) Ring */
+
+    --cv-text: 250 250 250;           /* #FAFAFA — Crisp White Ink */
+    --cv-text-secondary: 161 161 170; /* #A1A1AA — Neutral Slate Copy */
+    --cv-text-muted: 113 113 122;     /* #71717A — Quiet Metadata */
+
+    /* Restrained Data & Action Accents */
+    --cv-accent: 244 244 245;         /* #F4F4F5 — Monochrome High-Contrast Accent */
+    --cv-accent-hover: 255 255 255;
+    --cv-accent-ink: 9 9 11;          /* #09090B */
+
+    --cv-amber: 245 166 35;           /* #F5A623 — OKLCH(0.81 0.17 75.35) Chart 1 */
+    --cv-cobalt: 59 130 246;          /* #3B82F6 — OKLCH(0.58 0.21 260.84) Chart 2 */
+
+    --cv-btn-primary: 37 99 235;      /* #2563EB — Crisp Cobalt Action Pill */
+    --cv-btn-primary-hover: 59 130 246;
+    --cv-btn-primary-text: 255 255 255;
+
+    --cv-heart: 244 63 94;            /* #F43F5E — Liquid Heart */
     --cv-success: 16 185 129;         /* #10B981 */
     --cv-success-text: 110 231 183;   /* #6EE7B7 */
     --cv-warning: 245 158 11;         /* #F59E0B */
     --cv-danger: 239 68 68;           /* #EF4444 */
     --cv-danger-text: 252 165 165;    /* #FCA5A5 */
-    --cv-overlay: 8 10 14;            /* Deep Modal Backdrop Scrim */
-    --cv-hero-bg: 10 12 16;           /* #0A0C10 - Projection Room Backdrop */
-    --cv-hero-text: 244 244 245;
-    --cv-hero-muted: 184 190 203;
+    --cv-overlay: 5 5 7;              /* Deep Studio Overlay Scrim */
+    --cv-hero-bg: 10 10 12;           /* #0A0A0C */
+    --cv-hero-text: 250 250 250;
+    --cv-hero-muted: 161 161 170;
   }
 
   * {
@@ -46,12 +56,6 @@
 
   body {
     background-color: rgb(var(--cv-canvas));
-    background-image: radial-gradient(
-      ellipse 80% 45% at 50% -10%,
-      rgba(245, 196, 81, 0.06),
-      transparent 70%
-    );
-    background-attachment: fixed;
     color: rgb(var(--cv-text));
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
@@ -59,10 +63,10 @@
   }
 }
 
-/* Custom sleek scrollbar matching Moctale-inspired Obsidian Dark theme */
+/* Custom sleek scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -75,21 +79,47 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--cv-accent));
+  background: rgb(var(--cv-ring));
 }
 
-/* Utility classes for horizontal poster carousels */
-.scrollbar-none {
+/* Horizontal strip scroll helper */
+.scrollbar-none,
+.no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-.scrollbar-none::-webkit-scrollbar {
+.scrollbar-none::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Pure CSS 21st.dev infinite marquee animation */
+@keyframes cv-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.cv-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: cv-marquee-scroll 42s linear infinite;
+}
+
+.cv-marquee-group:hover .cv-marquee-track {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .cv-marquee-track {
+    animation: none !important;
   }
 
   *,

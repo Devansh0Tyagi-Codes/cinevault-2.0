@@ -93,7 +93,7 @@ export default function SignUpPage() {
           <Link
             to="/login"
             state={location.state}
-            className="font-semibold text-cv-accent hover:text-cv-accent-hover underline underline-offset-2"
+            className="font-semibold text-cv-text hover:text-white underline underline-offset-2"
           >
             Sign in
           </Link>
@@ -137,7 +137,7 @@ export default function SignUpPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="signup-display-name"
-              className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
+              className="block text-xs font-mono font-medium uppercase tracking-wider text-cv-text-secondary"
             >
               Display Name
             </label>
@@ -156,7 +156,7 @@ export default function SignUpPage() {
               placeholder="e.g. Aarav Verma"
               aria-invalid={Boolean(fieldErrors.displayName)}
               aria-describedby={fieldErrors.displayName ? 'signup-name-error' : undefined}
-              className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-canvas border border-cv-border-strong focus:border-cv-ring rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
             />
             {fieldErrors.displayName && (
               <p id="signup-name-error" className="text-xs font-sans text-cv-danger-text">
@@ -168,7 +168,7 @@ export default function SignUpPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="signup-email"
-              className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
+              className="block text-xs font-mono font-medium uppercase tracking-wider text-cv-text-secondary"
             >
               Email Address
             </label>
@@ -187,7 +187,7 @@ export default function SignUpPage() {
               placeholder="you@example.com"
               aria-invalid={Boolean(fieldErrors.email)}
               aria-describedby={fieldErrors.email ? 'signup-email-error' : undefined}
-              className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-canvas border border-cv-border-strong focus:border-cv-ring rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
             />
             {fieldErrors.email && (
               <p id="signup-email-error" className="text-xs font-sans text-cv-danger-text">
@@ -199,7 +199,7 @@ export default function SignUpPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="signup-password"
-              className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
+              className="block text-xs font-mono font-medium uppercase tracking-wider text-cv-text-secondary"
             >
               Password
             </label>
@@ -219,7 +219,7 @@ export default function SignUpPage() {
                 placeholder={`Minimum ${MIN_PASSWORD_LENGTH} characters`}
                 aria-invalid={Boolean(fieldErrors.password)}
                 aria-describedby={fieldErrors.password ? 'signup-password-error' : undefined}
-                className="w-full pl-3.5 pr-10 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
+                className="w-full pl-3.5 pr-10 py-2.5 text-sm font-sans bg-cv-canvas border border-cv-border-strong focus:border-cv-ring rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
               />
               <button
                 type="button"
@@ -240,7 +240,7 @@ export default function SignUpPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="signup-confirm-password"
-              className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
+              className="block text-xs font-mono font-medium uppercase tracking-wider text-cv-text-secondary"
             >
               Confirm Password
             </label>
@@ -261,7 +261,7 @@ export default function SignUpPage() {
               aria-describedby={
                 fieldErrors.confirmPassword ? 'signup-confirm-error' : undefined
               }
-              className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-canvas border border-cv-border-strong focus:border-cv-ring rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
             />
             {fieldErrors.confirmPassword && (
               <p id="signup-confirm-error" className="text-xs font-sans text-cv-danger-text">

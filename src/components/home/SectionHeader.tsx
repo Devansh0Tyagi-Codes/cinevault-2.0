@@ -26,19 +26,14 @@ export default function SectionHeader({
   return (
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-cv-border">
       <div className="space-y-1.5 min-w-0">
-        <div className="flex items-center gap-2">
-          <span
-            className="inline-block w-4 h-px bg-cv-accent"
-            aria-hidden="true"
-          />
-          <span className="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-cv-accent">
-            {kicker}
-          </span>
-        </div>
+        <span className="inline-flex items-center gap-2 font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
+          <span className="h-1.5 w-1.5 rounded-full bg-cv-cobalt shrink-0" aria-hidden="true" />
+          <span>{kicker}</span>
+        </span>
 
         <h2
           id={titleId}
-          className="font-editorial text-2xl sm:text-3xl lg:text-[2rem] font-medium tracking-[-0.015em] leading-[1.15] text-cv-text"
+          className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] leading-[1.15] text-cv-text"
         >
           {title}
         </h2>
@@ -58,11 +53,11 @@ export default function SectionHeader({
               type="button"
               onClick={onToggleExpand}
               aria-expanded={isExpanded}
-              className="inline-flex items-center gap-1 text-xs font-sans font-medium tracking-wide transition-colors cursor-pointer py-1 border-b text-cv-text-secondary hover:text-cv-text border-transparent hover:border-cv-accent"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cv-card hover:bg-cv-surface border border-cv-border hover:border-cv-border-strong text-xs font-sans font-medium text-cv-text-secondary hover:text-cv-text transition-colors cursor-pointer"
             >
               <span>{isExpanded ? 'Show Carousel' : viewAllLabel}</span>
               <ChevronRight
-                className={`h-3.5 w-3.5 transition-transform duration-200 text-cv-accent ${
+                className={`h-3.5 w-3.5 transition-transform duration-200 text-cv-text-muted ${
                   isExpanded ? 'rotate-90' : ''
                 }`}
               />

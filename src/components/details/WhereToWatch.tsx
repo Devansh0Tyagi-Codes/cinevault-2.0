@@ -16,11 +16,11 @@ interface WhereToWatchProps {
 }
 
 const SUPPORTED_REGIONS = [
-  { code: 'IN', label: 'India', flag: '🇮🇳' },
-  { code: 'US', label: 'United States', flag: '🇺🇸' },
-  { code: 'GB', label: 'United Kingdom', flag: '🇬🇧' },
-  { code: 'CA', label: 'Canada', flag: '🇨🇦' },
-  { code: 'AU', label: 'Australia', flag: '🇦🇺' },
+  { code: 'IN', label: 'India' },
+  { code: 'US', label: 'United States' },
+  { code: 'GB', label: 'United Kingdom' },
+  { code: 'CA', label: 'Canada' },
+  { code: 'AU', label: 'Australia' },
 ];
 
 export default function WhereToWatch({ id, mediaType, title }: WhereToWatchProps) {
@@ -38,7 +38,6 @@ export default function WhereToWatch({ id, mediaType, title }: WhereToWatchProps
   const currentRegionMeta = SUPPORTED_REGIONS.find((r) => r.code === region) || {
     code: region,
     label: region,
-    flag: '🌐',
   };
 
   const hasFlatrate = (providers?.flatrate?.length ?? 0) > 0;
@@ -48,10 +47,10 @@ export default function WhereToWatch({ id, mediaType, title }: WhereToWatchProps
 
   const renderProviderGrid = (list: WatchProvider[], categoryLabel: string) => (
     <div className="space-y-3">
-      <div className="flex items-center space-x-2 text-xs font-mono font-bold text-cv-text uppercase tracking-wider">
-        <span className="h-2 w-2 rounded-full bg-cv-accent inline-block" />
+      <div className="flex items-center space-x-2 text-xs font-sans font-semibold text-cv-text uppercase tracking-[0.14em]">
+        <span className="h-2 w-2 rounded-full bg-cv-cobalt inline-block" />
         <span>{categoryLabel}</span>
-        <span className="text-cv-text-muted font-normal">({list.length})</span>
+        <span className="text-zinc-400 font-normal">({list.length})</span>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
@@ -65,7 +64,7 @@ export default function WhereToWatch({ id, mediaType, title }: WhereToWatchProps
           return (
             <div
               key={`${categoryLabel}-${provider.id}`}
-              className="flex items-center space-x-3 p-3 rounded-xl bg-cv-card border border-cv-border hover:border-cv-accent/70 shadow-cv-subtle transition-all text-cv-text"
+              className="flex items-center space-x-3 p-3 rounded-xl bg-cv-card border border-cv-border hover:border-cv-border-strong shadow-cv-subtle transition-colors text-cv-text"
             >
               <div className="h-10 w-10 rounded-lg overflow-hidden shrink-0 border border-cv-border bg-cv-surface flex items-center justify-center">
                 <img
@@ -77,10 +76,10 @@ export default function WhereToWatch({ id, mediaType, title }: WhereToWatchProps
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <h4 className="font-sans text-xs font-bold text-cv-text truncate">
+                <h4 className="font-sans text-xs font-semibold text-cv-text truncate">
                   {provider.name}
                 </h4>
-                <p className="text-[10px] font-mono text-cv-text-muted uppercase truncate">
+                <p className="text-[10px] font-sans font-medium text-zinc-400 uppercase tracking-wide truncate">
                   Verified
                 </p>
               </div>
@@ -94,29 +93,27 @@ export default function WhereToWatch({ id, mediaType, title }: WhereToWatchProps
   return (
     <section
       id="where-to-watch"
-      className="py-14 border-b border-cv-border bg-cv-canvas-alt transition-colors duration-300"
+      className="py-14 border-b border-cv-border bg-cv-canvas-alt"
       aria-labelledby="watch-providers-heading"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Section Header & Region Selector with Tap Pill Glide (#4) */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-cv-border">
           <div>
-            <div className="flex items-center space-x-2 text-xs font-mono text-cv-accent uppercase tracking-wider">
-              <Tv className="h-3.5 w-3.5" />
-              <span>STREAMING AVAILABILITY // WHERE TO WATCH</span>
+            <div className="flex items-center space-x-2 text-[11px] font-sans font-semibold text-zinc-400 uppercase tracking-[0.16em]">
+              <Tv className="h-3.5 w-3.5 text-cv-cobalt" />
+              <span>Streaming Availability · Regional Directory</span>
             </div>
             <h2
               id="watch-providers-heading"
-              className="font-editorial text-2xl sm:text-3xl font-medium text-cv-text tracking-tight mt-1"
+              className="font-display text-2xl sm:text-3xl font-semibold text-cv-text tracking-[-0.02em] mt-1"
             >
               Where to Watch
             </h2>
           </div>
 
-          {/* Region Switcher Pills (layoutId gliding capsule + accessible aria-pressed) */}
-          <div className="flex flex-wrap items-center gap-1 bg-cv-surface p-1 rounded-xl border border-cv-border text-xs font-mono self-start sm:self-auto">
+          <div className="flex flex-wrap items-center gap-1 bg-cv-card p-1 rounded-xl border border-cv-border text-xs font-sans font-medium self-start sm:self-auto">
             <div className="px-2 py-1 text-[11px] text-cv-text-muted flex items-center space-x-1">
-              <Globe className="h-3 w-3 text-cv-accent" />
+              <Globe className="h-3 w-3 text-cv-text-secondary" />
               <span>REGION:</span>
             </div>
             {SUPPORTED_REGIONS.map((r) => {
@@ -126,9 +123,9 @@ export default function WhereToWatch({ id, mediaType, title }: WhereToWatchProps
                   key={r.code}
                   type="button"
                   onClick={() => setRegion(r.code)}
-                  className={`relative px-2.5 py-1 rounded-lg transition-colors cursor-pointer flex items-center space-x-1 ${
+                  className={`relative px-2.5 py-1 rounded-lg transition-colors cursor-pointer flex items-center ${
                     isSelected
-                      ? 'text-cv-btn-primary-text font-bold'
+                      ? 'text-cv-accent-ink font-semibold'
                       : 'text-cv-text-secondary hover:text-cv-text'
                   }`}
                   aria-pressed={isSelected}
@@ -139,7 +136,7 @@ export default function WhereToWatch({ id, mediaType, title }: WhereToWatchProps
                       layoutId={prefersReducedMotion ? undefined : 'where-to-watch-region-pill'}
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-lg bg-cv-btn-primary shadow-sm"
+                      className="absolute inset-0 rounded-lg bg-cv-accent"
                     />
                   )}
                   <span className="relative z-10">{r.code}</span>
@@ -149,7 +146,6 @@ export default function WhereToWatch({ id, mediaType, title }: WhereToWatchProps
           </div>
         </div>
 
-        {/* Content Body: Loading, Error, Providers or Empty State */}
         {isError ? (
           <ErrorCard
             title="Streaming Availability Unavailable"
@@ -177,14 +173,13 @@ export default function WhereToWatch({ id, mediaType, title }: WhereToWatchProps
                 {hasRent && renderProviderGrid(providers.rent, 'Rent')}
                 {hasBuy && renderProviderGrid(providers.buy, 'Buy')}
 
-                {/* JustWatch External Deep Link */}
                 {providers.link && (
                   <div className="pt-2">
                     <a
                       href={providers.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-cv-btn-primary hover:bg-cv-btn-primary-hover text-cv-btn-primary-text font-mono text-xs font-bold transition-all shadow-cv-subtle cursor-pointer"
+                      className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-cv-btn-primary hover:bg-cv-btn-primary-hover text-cv-btn-primary-text font-sans text-xs font-semibold tracking-wide transition-colors cursor-pointer"
                       aria-label="View complete streaming options on JustWatch"
                     >
                       <span>VIEW FULL DETAILS ON JUSTWATCH</span>
@@ -194,16 +189,15 @@ export default function WhereToWatch({ id, mediaType, title }: WhereToWatchProps
                 )}
               </div>
             ) : (
-              /* Graceful Empty State (Never invent provider data) */
-              <div className="p-8 rounded-2xl border border-dashed border-cv-border-strong bg-cv-card/60 text-center space-y-3 max-w-2xl mx-auto shadow-cv-subtle">
-                <div className="inline-flex p-3 rounded-full bg-cv-surface text-cv-accent">
+              <div className="p-8 rounded-2xl border border-dashed border-cv-border-strong bg-cv-card text-center space-y-3 max-w-2xl mx-auto shadow-cv-subtle">
+                <div className="inline-flex p-3 rounded-full bg-cv-surface text-cv-text-secondary">
                   <AlertCircle className="h-6 w-6" />
                 </div>
-                <h3 className="font-editorial text-lg font-medium text-cv-text">
+                <h3 className="font-sans text-lg font-semibold text-cv-text">
                   No Providers Registered in {currentRegionMeta.label}
                 </h3>
-                <p className="font-mono text-xs text-cv-text-secondary leading-relaxed">
-                  No streaming, rental, or purchase options are currently registered in TMDB's registry for <strong className="text-cv-text">{title}</strong> in {currentRegionMeta.label} ({region}). Availability is refreshed dynamically.
+                <p className="font-sans text-xs text-cv-text-secondary leading-relaxed">
+                  No streaming, rental, or purchase options are currently registered in TMDB&apos;s registry for <strong className="text-cv-text">{title}</strong> in {currentRegionMeta.label} ({region}). Availability is refreshed dynamically.
                 </p>
                 {providers?.link && (
                   <div className="pt-2">
@@ -211,7 +205,7 @@ export default function WhereToWatch({ id, mediaType, title }: WhereToWatchProps
                       href={providers.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center space-x-1.5 text-xs font-mono text-cv-accent underline hover:text-cv-accent-hover"
+                      className="inline-flex items-center space-x-1.5 text-xs font-sans text-cv-text underline hover:text-white"
                     >
                       <span>Check JustWatch directory for future updates</span>
                       <ExternalLink className="h-3 w-3" />
@@ -223,11 +217,10 @@ export default function WhereToWatch({ id, mediaType, title }: WhereToWatchProps
           </SkeletonHandoff>
         )}
 
-        {/* Required TMDB & JustWatch Attribution Banner */}
-        <div className="p-4 rounded-xl bg-cv-card border border-cv-border flex items-start space-x-3 text-xs text-cv-text-secondary font-mono shadow-cv-subtle">
-          <Info className="h-4 w-4 text-cv-accent shrink-0 mt-0.5" />
+        <div className="p-4 rounded-xl bg-cv-card border border-cv-border flex items-start space-x-3 text-xs text-cv-text-secondary font-sans">
+          <Info className="h-4 w-4 text-cv-text-muted shrink-0 mt-0.5" />
           <div className="space-y-0.5 leading-relaxed">
-            <span className="font-bold text-cv-text">JUSTWATCH & TMDB DATA ATTRIBUTION</span>
+            <span className="font-mono font-semibold text-cv-text text-[11px]">JUSTWATCH &amp; TMDB DATA ATTRIBUTION</span>
             <p>
               Streaming availability data is provided courtesy of JustWatch via The Movie Database (TMDB) API. CineVault does not host, stream, or sell digital media content directly. Provider catalogs and regional rights are subject to change by respective licensing entities.
             </p>

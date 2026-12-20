@@ -17,7 +17,7 @@ interface PosterCarouselProps {
 
 export default function PosterCarousel({
   items,
-  surface = 'light',
+  surface = 'dark',
   showRank = false,
   badgeLabel,
   badgeType = 'theatrical',
@@ -77,7 +77,6 @@ export default function PosterCarousel({
 
   return (
     <div className="relative group/carousel min-w-0">
-      {/* Desktop/Tablet Scroll Controls */}
       {items.length > 2 && (
         <div className="hidden sm:flex items-center justify-end gap-1.5 mb-3">
           <button
@@ -85,7 +84,7 @@ export default function PosterCarousel({
             onClick={() => scrollTrack('left')}
             disabled={!canScrollLeft}
             aria-label={`Scroll ${ariaLabel} left`}
-            className="p-1.5 rounded-lg border bg-cv-card border-cv-border text-cv-text hover:border-cv-accent hover:text-cv-accent transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default"
+            className="p-1.5 rounded-lg border bg-cv-card border-cv-border text-cv-text-secondary hover:border-cv-border-strong hover:text-cv-text transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -94,17 +93,13 @@ export default function PosterCarousel({
             onClick={() => scrollTrack('right')}
             disabled={!canScrollRight}
             aria-label={`Scroll ${ariaLabel} right`}
-            className="p-1.5 rounded-lg border bg-cv-card border-cv-border text-cv-text hover:border-cv-accent hover:text-cv-accent transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default"
+            className="p-1.5 rounded-lg border bg-cv-card border-cv-border text-cv-text-secondary hover:border-cv-border-strong hover:text-cv-text transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       )}
 
-      {/* Horizontal Swipeable Poster Track:
-          Mobile (390px): ~2 posters visible
-          Tablet (900px): ~3.5 posters visible
-          Desktop (1440px): ~5.5-6 posters visible */}
       <div
         ref={trackRef}
         onScroll={updateScrollState}

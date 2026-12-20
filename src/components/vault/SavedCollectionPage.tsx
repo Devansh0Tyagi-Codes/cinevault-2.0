@@ -22,9 +22,9 @@ import {
 } from '@/hooks/useVault';
 import { MediaType } from '@/types/media';
 import { VaultCollectionType } from '@/types/vault';
+import { getPlaceholderImageUri } from '@/services/tmdb/images';
 
-const FALLBACK_POSTER =
-  'https://placehold.co/400x600/385665/ffffff?text=CineVault';
+const FALLBACK_POSTER = getPlaceholderImageUri('CineVault', 'poster');
 
 type FilterTab = 'all' | MediaType;
 
@@ -200,7 +200,7 @@ export default function SavedCollectionPage({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/"
-            className="inline-flex items-center space-x-2 text-xs font-mono font-bold text-cv-text-secondary hover:text-cv-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent rounded px-1 py-0.5"
+            className="inline-flex items-center space-x-2 text-xs font-mono font-bold text-cv-text-secondary hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-ring rounded px-1 py-0.5"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>BACK TO DISCOVERY</span>
@@ -210,14 +210,14 @@ export default function SavedCollectionPage({
             {secondaryLink && (
               <Link
                 to={secondaryLink.to}
-                className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border text-xs font-mono font-bold text-cv-text transition-colors"
+                className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border-strong text-xs font-mono font-bold text-cv-text transition-colors"
               >
                 <span>{secondaryLink.label}</span>
               </Link>
             )}
             <Link
               to="/profile"
-              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border text-xs font-mono font-bold text-cv-text-secondary hover:text-cv-text transition-colors"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border-strong text-xs font-mono font-bold text-cv-text-secondary hover:text-cv-text transition-colors"
             >
               <UserIcon className="h-3.5 w-3.5" />
               <span>MEMBER PROFILE</span>
@@ -229,13 +229,13 @@ export default function SavedCollectionPage({
         <div className="bg-cv-card border border-cv-border rounded-2xl shadow-cv-card p-6 sm:p-8 text-cv-text space-y-5">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center space-x-2 text-[11px] font-mono font-bold uppercase tracking-wider text-cv-accent">
+              <div className="inline-flex items-center space-x-2 text-[11px] font-mono font-bold uppercase tracking-wider text-cv-cobalt">
                 <HeaderIcon className="h-3.5 w-3.5" />
                 <span>{copy.kicker}</span>
               </div>
               <h1
                 id="vault-collection-heading"
-                className="font-editorial text-2xl sm:text-4xl font-medium text-cv-text tracking-tight"
+                className="font-sans text-2xl sm:text-4xl font-bold text-cv-text tracking-tight"
               >
                 {copy.title}
               </h1>
@@ -298,7 +298,7 @@ export default function SavedCollectionPage({
               className={`rounded-xl px-4 py-3 text-xs font-mono border ${
                 feedback.type === 'error'
                   ? 'bg-cv-danger/12 border-cv-danger/35 text-cv-danger-text'
-                  : 'bg-cv-accent/15 border-cv-accent/35 text-cv-accent'
+                  : 'bg-cv-cobalt/15 border-cv-cobalt/35 text-blue-300'
               }`}
             >
               {feedback.message}
@@ -355,11 +355,11 @@ export default function SavedCollectionPage({
           </div>
         ) : activeQuery.items.length === 0 ? (
           <div className="bg-cv-card border border-cv-border rounded-2xl shadow-cv-card p-8 sm:p-12 text-center max-w-xl mx-auto space-y-4 text-cv-text">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-cv-accent/15 text-cv-accent">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-cv-cobalt/15 border border-cv-cobalt/30 text-cv-cobalt">
               <HeaderIcon className="h-5 w-5" />
             </div>
             <div className="space-y-1.5">
-              <h2 className="font-editorial text-xl font-medium text-cv-text">
+              <h2 className="font-sans text-xl font-bold tracking-tight text-cv-text">
                 {copy.emptyTitle}
               </h2>
               <p className="font-sans text-sm text-cv-text-secondary leading-relaxed">
@@ -405,14 +405,14 @@ export default function SavedCollectionPage({
               return (
                 <article
                   key={key}
-                  className="group relative bg-cv-card rounded-xl overflow-hidden border border-cv-border hover:border-cv-accent/75 shadow-cv-subtle transition-all duration-300 flex flex-col"
+                  className="group relative bg-cv-card rounded-xl overflow-hidden border border-cv-border hover:border-cv-border-strong shadow-cv-subtle transition-all duration-300 flex flex-col"
                 >
                   {/* Poster Link (No nested buttons inside <a>) */}
                   <div className="relative aspect-[2/3] w-full overflow-hidden bg-cv-surface">
                     <Link
                       to={detailRoute}
                       aria-label={`View details for ${resolvedTitle}`}
-                      className="block w-full h-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-cv-accent"
+                      className="block w-full h-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-cv-ring"
                     >
                       <img
                         src={posterUrl}
@@ -427,13 +427,13 @@ export default function SavedCollectionPage({
 
                     {/* Top Metadata Pills */}
                     <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 z-10 pointer-events-none">
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-black/80 text-cv-hero-text border border-white/15">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-sans font-semibold uppercase tracking-wider bg-black/65 backdrop-blur-md text-white">
                         {record.media_type === 'movie' ? 'MOVIE' : 'TV'}
                       </span>
 
                       {details && details.tmdbRating > 0 && (
-                        <div className="flex items-center space-x-1 px-1.5 py-0.5 rounded-md bg-black/80 border border-white/15 text-[11px] font-mono font-bold text-cv-hero-text">
-                          <Star className="h-3 w-3 text-cv-accent fill-cv-accent" />
+                        <div className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-md text-[11px] font-sans font-semibold text-white tabular-nums">
+                          <Star className="h-3 w-3 text-cv-amber fill-cv-amber" />
                           <span>{details.tmdbRating}</span>
                         </div>
                       )}
@@ -454,17 +454,17 @@ export default function SavedCollectionPage({
                             to={detailRoute}
                             className="block focus:outline-none focus:underline"
                           >
-                            <h2 className="font-editorial text-sm font-medium text-cv-text line-clamp-1 group-hover:text-cv-accent transition-colors">
+                            <h2 className="font-display text-sm font-semibold text-cv-text line-clamp-1 group-hover:text-white transition-colors">
                               {resolvedTitle}
                             </h2>
                           </Link>
-                          <p className="text-[11px] font-mono text-cv-text-muted flex items-center space-x-1.5">
+                          <p className="text-xs font-sans font-medium text-zinc-400 flex items-center space-x-1.5 tabular-nums">
                             <span>{details?.year || '—'}</span>
-                            <span>•</span>
+                            <span aria-hidden="true">·</span>
                             <span className="uppercase">{record.media_type}</span>
                             {details && details.genres.length > 0 && (
                               <>
-                                <span>•</span>
+                                <span aria-hidden="true">·</span>
                                 <span className="line-clamp-1">
                                   {details.genres[0].name}
                                 </span>
@@ -478,7 +478,7 @@ export default function SavedCollectionPage({
                         <button
                           type="button"
                           onClick={refetch}
-                          className="inline-flex items-center space-x-1 text-[11px] font-mono text-cv-accent hover:text-cv-accent-hover underline cursor-pointer pt-0.5"
+                          className="inline-flex items-center space-x-1 text-[11px] font-mono text-cv-cobalt hover:text-blue-400 underline cursor-pointer pt-0.5"
                         >
                           <RefreshCw className="h-3 w-3" />
                           <span>Retry TMDB details</span>

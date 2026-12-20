@@ -177,17 +177,17 @@ export default function CommandPalette() {
         {/* Palette Header */}
         <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-cv-border bg-cv-card">
           <div className="flex items-center space-x-2.5">
-            <Search className="h-4 w-4 text-cv-accent" />
+            <Search className="h-4 w-4 text-cv-text-secondary" />
             <h2
               id="command-palette-title"
-              className="font-editorial text-base sm:text-lg font-medium text-cv-text"
+              className="font-sans text-sm sm:text-base font-semibold text-cv-text"
             >
               Omni-Search Cinema
             </h2>
           </div>
 
           <div className="flex items-center space-x-2">
-            <kbd className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono bg-cv-surface border border-cv-border rounded text-cv-accent font-semibold">
+            <kbd className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono bg-cv-surface border border-cv-border rounded text-cv-text-secondary font-medium">
               {shortcut}
             </kbd>
             <button
@@ -202,9 +202,9 @@ export default function CommandPalette() {
         </div>
 
         {/* Search Input Field */}
-        <div className="p-3 sm:p-4 border-b border-cv-border bg-cv-surface/65">
+        <div className="p-3 sm:p-4 border-b border-cv-border bg-cv-surface/50">
           <div className="relative flex items-center">
-            <Search className="h-4 w-4 text-cv-accent absolute left-3.5 pointer-events-none" />
+            <Search className="h-4 w-4 text-cv-text-muted absolute left-3.5 pointer-events-none" />
             <input
               ref={inputRef}
               type="text"
@@ -220,12 +220,12 @@ export default function CommandPalette() {
               aria-autocomplete="list"
               autoComplete="off"
               spellCheck={false}
-              className="w-full pl-10 pr-10 py-2.5 text-sm font-sans bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
+              className="w-full pl-10 pr-10 py-2.5 text-sm font-sans bg-cv-canvas border border-cv-border-strong focus:border-cv-ring rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
             />
 
             {isSearching ? (
               <Loader2
-                className="h-4 w-4 text-cv-accent animate-spin absolute right-3.5"
+                className="h-4 w-4 text-cv-cobalt animate-spin absolute right-3.5"
                 aria-hidden="true"
               />
             ) : query.length > 0 ? (
@@ -324,7 +324,7 @@ export default function CommandPalette() {
                     onClick={() => handleSelectItem(item)}
                     className={`w-full flex items-center gap-3.5 p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-cv-surface border-cv-accent/70'
+                        ? 'bg-cv-surface border-cv-border-strong'
                         : 'bg-transparent border-transparent hover:bg-cv-surface/65'
                     }`}
                   >
@@ -348,12 +348,12 @@ export default function CommandPalette() {
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-sans font-medium tabular-nums">
                         <span
-                          className={`inline-flex items-center space-x-1 px-1.5 py-0.5 rounded border text-[10px] font-bold uppercase tracking-wider ${
+                          className={`inline-flex items-center space-x-1 px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
                             isMovie
-                              ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-600 dark:text-emerald-300'
-                              : 'bg-sky-500/15 border-sky-500/35 text-sky-600 dark:text-sky-300'
+                              ? 'bg-emerald-500/15 text-emerald-300'
+                              : 'bg-cv-cobalt/15 text-blue-300'
                           }`}
                         >
                           {isMovie ? (
@@ -364,17 +364,17 @@ export default function CommandPalette() {
                           <span>{isMovie ? 'Movie' : 'TV Show'}</span>
                         </span>
 
-                        <span className="text-cv-text-muted font-medium">{item.year}</span>
+                        <span className="text-zinc-400">{item.year}</span>
 
                         {item.genreNames.length > 0 && (
-                          <span className="text-cv-text-muted truncate">
-                            • {item.genreNames[0]}
+                          <span className="text-zinc-400 truncate">
+                            · {item.genreNames[0]}
                           </span>
                         )}
 
                         {item.tmdbRating > 0 && (
-                          <span className="inline-flex items-center space-x-1 text-cv-text font-bold">
-                            <Star className="h-3 w-3 text-cv-accent fill-cv-accent" />
+                          <span className="inline-flex items-center space-x-1 text-white font-semibold">
+                            <Star className="h-3 w-3 text-cv-amber fill-cv-amber" />
                             <span>{item.tmdbRating}</span>
                           </span>
                         )}
@@ -384,7 +384,7 @@ export default function CommandPalette() {
                     {/* Selection Affordance */}
                     <div className="hidden sm:flex items-center shrink-0">
                       {isSelected && (
-                        <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-cv-card border border-cv-border text-[10px] font-mono font-bold text-cv-accent">
+                        <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-cv-card border border-cv-border text-[10px] font-mono font-semibold text-cv-text">
                           <CornerDownLeft className="h-3 w-3" />
                           <span>OPEN</span>
                         </span>

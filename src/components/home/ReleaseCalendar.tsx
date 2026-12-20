@@ -44,7 +44,6 @@ export default function ReleaseCalendar() {
   const [filter, setFilter] = useState<CalendarFilter>('all');
   const [brokenPosters, setBrokenPosters] = useState<Record<string, boolean>>({});
 
-  // Reuses the exact React Query caches populated by LatestReleases & ComingSoon
   const nowPlaying = useNowPlayingMovies(preferredRegion);
   const upcoming = useUpcomingMovies(preferredRegion);
 
@@ -87,7 +86,7 @@ export default function ReleaseCalendar() {
   return (
     <section
       id="calendar"
-      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas-alt transition-colors duration-300"
+      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas"
       aria-labelledby="release-calendar-title"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -95,7 +94,7 @@ export default function ReleaseCalendar() {
           kicker={`Release Ledger · ${preferredRegion} Schedule`}
           title="Release Calendar"
           titleId="release-calendar-title"
-          subtitle="Chronological schedule of regional theatrical runs and upcoming premieres."
+          subtitle="Chronological slate of regional theatrical runs and upcoming premieres."
           action={
             <GlidingTabGroup<CalendarFilter>
               layoutId="release-calendar-filter"
@@ -147,7 +146,7 @@ export default function ReleaseCalendar() {
                 No scheduled titles available in this filter right now.
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 {visibleEntries.map(({ item, status }) => {
                   const formatted = formatCalendarDate(item.releaseDate);
                   const posterSrc =
@@ -160,10 +159,9 @@ export default function ReleaseCalendar() {
                     <Link
                       key={`${status}-${item.id}`}
                       to={`/${item.mediaType}/${item.rawId}`}
-                      className="group p-3.5 rounded-xl bg-cv-card border border-cv-border hover:border-cv-accent/70 flex items-center gap-4 transition-all hover:-translate-y-0.5 shadow-cv-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent"
+                      className="group p-3.5 rounded-xl bg-cv-card border border-cv-border hover:border-cv-border-strong flex items-center gap-4 transition-all hover:-translate-y-0.5 shadow-cv-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-cv-ring"
                     >
-                      {/* Poster Thumbnail */}
-                      <div className="w-14 aspect-[2/3] rounded-md overflow-hidden bg-cv-surface border border-cv-border shrink-0">
+                      <div className="w-14 aspect-[2/3] rounded-lg overflow-hidden bg-cv-surface border border-cv-border shrink-0">
                         <img
                           src={posterSrc}
                           alt={`${item.title} poster`}
@@ -175,14 +173,13 @@ export default function ReleaseCalendar() {
                         />
                       </div>
 
-                      {/* Schedule & Title Metadata */}
                       <div className="flex-1 min-w-0 space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
                           <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-sans font-medium uppercase tracking-[0.1em] border ${
+                            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-sans font-medium ${
                               isUpcoming
-                                ? 'bg-cv-accent/15 border-cv-accent/40 text-cv-accent'
-                                : 'bg-cv-surface border-cv-border text-cv-text-secondary'
+                                ? 'bg-cv-cobalt/15 text-blue-300'
+                                : 'bg-white/[0.06] text-zinc-300'
                             }`}
                           >
                             <Calendar className="h-2.5 w-2.5" />
@@ -190,23 +187,23 @@ export default function ReleaseCalendar() {
                           </span>
 
                           {item.tmdbRating > 0 && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold text-cv-text tabular-nums">
-                              <Star className="h-3 w-3 text-cv-accent fill-cv-accent" />
+                            <span className="inline-flex items-center gap-1 text-xs font-sans font-semibold text-white tabular-nums">
+                              <Star className="h-3 w-3 text-cv-amber fill-cv-amber" />
                               <span>{item.tmdbRating}</span>
                             </span>
                           )}
                         </div>
 
-                        <h3 className="font-editorial text-base font-medium text-cv-text group-hover:text-cv-accent transition-colors truncate">
+                        <h3 className="font-display text-sm sm:text-base font-semibold text-cv-text group-hover:text-white transition-colors truncate">
                           {item.title}
                         </h3>
 
-                        <div className="flex items-center justify-between gap-2 text-xs font-sans text-cv-text-muted tabular-nums">
-                          <span className="text-cv-text-secondary font-medium">
+                        <div className="flex items-center justify-between gap-2 text-xs font-sans font-medium text-cv-text-muted tabular-nums">
+                          <span className="text-zinc-300">
                             {formatted.monthDay}
                             {formatted.year ? `, ${formatted.year}` : ''}
                           </span>
-                          <span className="truncate text-[11px] text-cv-accent">
+                          <span className="truncate text-[11px] text-cv-text-muted">
                             {item.genreNames[0] || preferredRegion}
                           </span>
                         </div>
@@ -219,9 +216,8 @@ export default function ReleaseCalendar() {
           </SkeletonHandoff>
         )}
 
-        {/* Informational Schedule Notice */}
         <div className="px-4 py-3 rounded-xl bg-cv-card border border-cv-border flex items-start sm:items-center gap-2.5 text-xs text-cv-text-secondary font-sans">
-          <Info className="h-4 w-4 text-cv-accent shrink-0 mt-0.5 sm:mt-0" />
+          <Info className="h-4 w-4 text-cv-text-muted shrink-0 mt-0.5 sm:mt-0" />
           <span>
             Release dates reflect verified national theatrical schedules and regional debuts ({preferredRegion}). CineVault does not sell cinema tickets or display live seat availability.
           </span>

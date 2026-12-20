@@ -18,14 +18,14 @@ export default function LatestReleases() {
   return (
     <section
       id="latest-releases"
-      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas-alt transition-colors duration-300"
+      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas"
       aria-labelledby="latest-releases-title"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <SectionHeader
           kicker={
             data?.isMockMode
-              ? 'Demonstration Schedule · Now Playing'
+              ? 'Demo Schedule · Now Playing'
               : `In Theatres · ${preferredRegion} Schedule`
           }
           title="Latest Releases"

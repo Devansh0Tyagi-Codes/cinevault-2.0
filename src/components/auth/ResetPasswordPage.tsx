@@ -75,7 +75,7 @@ export default function ResetPasswordPage() {
         <span>
           <Link
             to="/login"
-            className="font-semibold text-cv-accent hover:text-cv-accent-hover underline underline-offset-2"
+            className="font-semibold text-cv-text hover:text-white underline underline-offset-2"
           >
             Back to Sign In
           </Link>
@@ -87,7 +87,7 @@ export default function ResetPasswordPage() {
           className="py-8 flex items-center justify-center space-x-2 text-xs font-mono text-cv-text-muted"
           role="status"
         >
-          <Loader2 className="h-4 w-4 animate-spin text-cv-accent" />
+          <Loader2 className="h-4 w-4 animate-spin text-cv-cobalt" />
           <span>VERIFYING RECOVERY SESSION...</span>
         </div>
       ) : isUpdated ? (
@@ -142,7 +142,7 @@ export default function ResetPasswordPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="reset-password"
-              className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
+              className="block text-xs font-mono font-medium uppercase tracking-wider text-cv-text-secondary"
             >
               New Password
             </label>
@@ -162,7 +162,7 @@ export default function ResetPasswordPage() {
                 placeholder={`Minimum ${MIN_PASSWORD_LENGTH} characters`}
                 aria-invalid={Boolean(fieldErrors.password)}
                 aria-describedby={fieldErrors.password ? 'reset-password-error' : undefined}
-                className="w-full pl-3.5 pr-10 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
+                className="w-full pl-3.5 pr-10 py-2.5 text-sm font-sans bg-cv-canvas border border-cv-border-strong focus:border-cv-ring rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
               />
               <button
                 type="button"
@@ -183,7 +183,7 @@ export default function ResetPasswordPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="reset-confirm-password"
-              className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
+              className="block text-xs font-mono font-medium uppercase tracking-wider text-cv-text-secondary"
             >
               Confirm New Password
             </label>
@@ -204,7 +204,7 @@ export default function ResetPasswordPage() {
               aria-describedby={
                 fieldErrors.confirmPassword ? 'reset-confirm-error' : undefined
               }
-              className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-canvas border border-cv-border-strong focus:border-cv-ring rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
             />
             {fieldErrors.confirmPassword && (
               <p id="reset-confirm-error" className="text-xs font-sans text-cv-danger-text">

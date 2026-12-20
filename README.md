@@ -1,7 +1,9 @@
 # CineVault 2.0 🎬
 
 > **The Next-Generation Cinematic & Television Discovery Platform**  
-> *Engineered with modern full-stack architecture, the Premium Blue-Grey Editorial aesthetic, and real-time regional release intelligence.*
+> *Engineered with modern full-stack architecture, an Obsidian Studio editorial design system, and real-time regional release intelligence.*
+
+🌐 **Live Production Deployment:** **[https://cinevault-2-0.vercel.app](https://cinevault-2-0.vercel.app)**
 
 ---
 
@@ -9,14 +11,11 @@
 
 CineVault 2.0 is an editorial media discovery platform and personal library application designed for film enthusiasts, series bingers, and cinema purists.
 
-### Approved Visual Direction: Premium Blue-Grey Editorial
-The entire interface is styled in a cohesive editorial palette:
-- **Primary Canvas Background:** `#446879` (Deep, elegant slate blue-grey)
-- **Alternate Section Canvas:** `#385665` (Darker supporting blue-grey tone for alternating section contrast)
-- **Interactive Pill Surfaces:** `#527789` (Slightly lighter blue-grey for active states, badges, and filters)
-- **Content Surfaces & Cards:** `#FFFFFF` (High-contrast pure white cards for media posters and provider tiles)
-- **Dividers & Subtle Borders:** `#6D8795` (Refined framing lines)
-- **Typography:** Plus Jakarta Sans (Display), Inter (Body), and Space Mono (Metadata).
+### Visual Direction: Obsidian Studio Editorial
+The interface follows a cohesive dark-studio hierarchy built for high contrast and zero visual clutter:
+- **Primary Canvas & Surfaces:** `#09090B` pure matte obsidian canvas paired with `#101013` card containers, `#18181B` interactive controls, and neutral `#27272A` dividers.
+- **Controlled Cinema Accents:** Cobalt (`#2563EB` / `#3B82F6`) primary actions, Amber (`#F5A623`) rating highlights, and subtle obsidian-cobalt-crimson atmospheric header & footer accents.
+- **Classy Borderless Typography:** `Outfit` display headings, `Plus Jakarta Sans` UI copy & clean zero-slash proportional metadata, `Newsreader` italic taglines, and `JetBrains Mono` strictly for keyboard shortcuts (`Ctrl+K`).
 
 ---
 
@@ -75,6 +74,11 @@ The entire interface is styled in a cohesive editorial palette:
 - Implemented Supabase review services ([`reviews.ts`](src/services/supabase/reviews.ts)) and React Query hooks ([`useReviews.ts`](src/hooks/useReviews.ts)) with aggregate scoring, distribution bars, duplicate handling, and owner validation.
 - Integrated [`ReviewsSection.tsx`](src/components/reviews/ReviewsSection.tsx), [`ReviewForm.tsx`](src/components/reviews/ReviewForm.tsx), and [`ReviewCard.tsx`](src/components/reviews/ReviewCard.tsx) onto [`MediaDetailPage.tsx`](src/components/details/MediaDetailPage.tsx) with sorting (`Newest`, `Highest Rated`, `Lowest Rated`), rating category filters (`All`, `Positive`, `Mixed`, `Critical`), interactive spoiler warnings/reveal controls, owner-only Edit/Delete confirmation, and guest `/login` redirects while preserving existing Community Verdicts.
 - Architecture specification documented in [`docs/m7-architecture-spec.md`](docs/m7-architecture-spec.md).
+
+### Milestone 8 & 9: Obsidian Studio UI/UX Redesign & Vercel Production
+- Unified dark Obsidian Studio architecture (`#09090B`) featuring an atmospheric editorial Navbar, 2-zone dual-card Footer, macOS-inspired desktop Floating Dock, and `StudioMarquee` discovery ticker.
+- Split Bento Hero, top-2 widescreen trending gallery duo, top-3 podium audience meters, telemetry KPI verdict cards, and borderless metadata typography across Discovery, Detail Hero, Search, Reviews, Vault, and Auth screens.
+- Configured [`vercel.json`](vercel.json) SPA fallback rewrites (`/(.*) -> /index.html`) for client-side React Router routes in production on **[https://cinevault-2-0.vercel.app](https://cinevault-2-0.vercel.app)**.
 
 ---
 
@@ -170,8 +174,8 @@ Apply the SQL migrations in order against your Supabase project (via `supabase d
 3. [`supabase/migrations/20261214000002_create_reviews.sql`](supabase/migrations/20261214000002_create_reviews.sql) (M7 community reviews table, RLS & safe reviewer lookup RPC)
 
 Then configure in **Authentication -> URL Configuration**:
-- **Site URL:** `http://localhost:5173`
-- **Additional Redirect URLs:** `http://localhost:5173/reset-password`
+- **Site URL:** `https://cinevault-2-0.vercel.app` (or `http://localhost:5173` for local development)
+- **Additional Redirect URLs:** `https://cinevault-2-0.vercel.app/reset-password` and `http://localhost:5173/reset-password`
 
 ### 5. Run Development Server
 ```bash
@@ -181,7 +185,7 @@ Open [http://localhost:5173](http://localhost:5173).
 
 ### 6. Automated Testing & Verification
 ```bash
-# Run Vitest test suite (105 tests across 12 files)
+# Run Vitest test suite (121 tests across 14 files)
 npm test
 
 # Run TypeScript compiler check
@@ -190,6 +194,11 @@ npx tsc --noEmit
 # Run production build
 npm run build
 ```
+
+### 7. Production Deployment (Vercel)
+- Live URL: **[https://cinevault-2-0.vercel.app](https://cinevault-2-0.vercel.app)**
+- Framework Preset: `vite` (`npm run build` -> `dist/`), Node `22.x`, with [`vercel.json`](vercel.json) handling SPA route fallbacks.
+- Configure the same `VITE_*` variables in **Vercel Project Settings -> Environment Variables** (`Production`, `Preview`, `Development`).
 
 ---
 

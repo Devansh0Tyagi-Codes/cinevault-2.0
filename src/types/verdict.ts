@@ -17,14 +17,14 @@ export const VERDICT_PRESETS: {
   border: string;
   barBg?: string;
 }[] = [
-  { tag: 'Masterpiece', color: 'text-[#F5C451]', bg: 'bg-[#F5C451]/15', border: 'border-[#F5C451]/45', barBg: 'bg-[#F5C451]' },
-  { tag: 'Must Watch', color: 'text-emerald-400', bg: 'bg-emerald-500/15', border: 'border-emerald-500/40', barBg: 'bg-emerald-400' },
-  { tag: 'Mind Blowing', color: 'text-sky-400', bg: 'bg-sky-500/15', border: 'border-sky-500/40', barBg: 'bg-sky-400' },
-  { tag: 'Banger', color: 'text-amber-300', bg: 'bg-amber-400/15', border: 'border-amber-400/40', barBg: 'bg-amber-300' },
-  { tag: 'Worth It', color: 'text-teal-400', bg: 'bg-teal-500/15', border: 'border-teal-500/40', barBg: 'bg-teal-400' },
-  { tag: 'One Time Watch', color: 'text-cv-text-secondary', bg: 'bg-cv-surface', border: 'border-cv-border-strong', barBg: 'bg-cv-text-muted' },
-  { tag: 'Overrated', color: 'text-rose-400', bg: 'bg-rose-500/15', border: 'border-rose-500/40', barBg: 'bg-rose-400' },
-  { tag: 'Disappointing', color: 'text-red-400', bg: 'bg-red-500/15', border: 'border-red-500/40', barBg: 'bg-red-400' },
+  { tag: 'Masterpiece', color: 'text-cv-amber', bg: 'bg-cv-amber/12', border: 'border-cv-amber/35', barBg: 'bg-cv-amber' },
+  { tag: 'Must Watch', color: 'text-emerald-400', bg: 'bg-emerald-500/12', border: 'border-emerald-500/35', barBg: 'bg-emerald-400' },
+  { tag: 'Mind Blowing', color: 'text-blue-400', bg: 'bg-cv-cobalt/12', border: 'border-cv-cobalt/35', barBg: 'bg-cv-cobalt' },
+  { tag: 'Banger', color: 'text-zinc-100', bg: 'bg-white/10', border: 'border-white/25', barBg: 'bg-zinc-200' },
+  { tag: 'Worth It', color: 'text-teal-400', bg: 'bg-teal-500/12', border: 'border-teal-500/35', barBg: 'bg-teal-400' },
+  { tag: 'One Time Watch', color: 'text-cv-text-secondary', bg: 'bg-cv-surface', border: 'border-cv-border-strong', barBg: 'bg-zinc-500' },
+  { tag: 'Overrated', color: 'text-rose-400', bg: 'bg-rose-500/12', border: 'border-rose-500/35', barBg: 'bg-rose-400' },
+  { tag: 'Disappointing', color: 'text-red-400', bg: 'bg-red-500/12', border: 'border-red-500/35', barBg: 'bg-red-400' },
 ];
 
 export interface PublicVerdict {
