@@ -19,12 +19,12 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
         aria-live="polite"
       >
         <div className="bg-cv-card border border-cv-border rounded-2xl shadow-cv-card px-8 py-7 text-center text-cv-text max-w-sm w-full space-y-3">
-          <div className="inline-flex items-center justify-center h-10 w-10 rounded-full bg-cv-accent/15 text-cv-accent">
+          <div className="inline-flex items-center justify-center h-10 w-10 rounded-full bg-cv-surface border border-cv-border-strong text-cv-cobalt">
             <Loader2 className="h-5 w-5 animate-spin" />
           </div>
           <div className="space-y-1">
             <p className="font-sans text-base font-bold text-cv-text flex items-center justify-center space-x-1.5">
-              <Shield className="h-4 w-4 text-cv-accent" />
+              <Shield className="h-4 w-4 text-cv-text-secondary" />
               <span>Verifying Session</span>
             </p>
             <p className="text-xs font-mono text-cv-text-muted">

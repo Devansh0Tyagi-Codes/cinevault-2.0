@@ -78,7 +78,7 @@ export default function LoginPage() {
           <Link
             to="/signup"
             state={location.state}
-            className="font-semibold text-cv-accent hover:text-cv-accent-hover underline underline-offset-2"
+            className="font-semibold text-cv-text hover:text-white underline underline-offset-2"
           >
             Create an account
           </Link>
@@ -108,7 +108,7 @@ export default function LoginPage() {
         <div className="space-y-1.5">
           <label
             htmlFor="login-email"
-            className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
+            className="block text-xs font-mono font-medium uppercase tracking-wider text-cv-text-secondary"
           >
             Email Address
           </label>
@@ -125,7 +125,7 @@ export default function LoginPage() {
             placeholder="you@example.com"
             aria-invalid={Boolean(fieldErrors.email)}
             aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
-            className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
+            className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-canvas border border-cv-border-strong focus:border-cv-ring rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
           />
           {fieldErrors.email && (
             <p id="login-email-error" className="text-xs font-sans text-cv-danger-text">
@@ -138,13 +138,13 @@ export default function LoginPage() {
           <div className="flex items-center justify-between">
             <label
               htmlFor="login-password"
-              className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
+              className="block text-xs font-mono font-medium uppercase tracking-wider text-cv-text-secondary"
             >
               Password
             </label>
             <Link
               to="/forgot-password"
-              className="text-xs font-sans font-medium text-cv-accent hover:text-cv-accent-hover underline underline-offset-2"
+              className="text-xs font-sans font-medium text-cv-text-secondary hover:text-cv-text underline underline-offset-2"
             >
               Forgot password?
             </Link>
@@ -165,7 +165,7 @@ export default function LoginPage() {
               placeholder="Enter your password"
               aria-invalid={Boolean(fieldErrors.password)}
               aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
-              className="w-full pl-3.5 pr-10 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
+              className="w-full pl-3.5 pr-10 py-2.5 text-sm font-sans bg-cv-canvas border border-cv-border-strong focus:border-cv-ring rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
             />
             <button
               type="button"

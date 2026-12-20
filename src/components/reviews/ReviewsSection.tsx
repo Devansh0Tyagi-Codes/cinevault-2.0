@@ -153,16 +153,15 @@ export default function ReviewsSection({
       aria-labelledby="community-reviews-heading"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-cv-border">
           <div className="space-y-1">
-            <div className="flex items-center space-x-2 text-xs font-mono text-cv-accent uppercase tracking-wider font-bold">
-              <Star className="h-3.5 w-3.5 text-cv-accent fill-cv-accent" />
-              <span>MEMBER CRITIQUE // COMMUNITY REVIEWS & RATINGS</span>
+            <div className="flex items-center space-x-2 text-[11px] font-sans font-semibold text-zinc-400 uppercase tracking-[0.16em]">
+              <Star className="h-3.5 w-3.5 text-cv-amber fill-cv-amber" />
+              <span>Member Critique · Reviews &amp; Ratings</span>
             </div>
             <h2
               id="community-reviews-heading"
-              className="font-editorial text-2xl sm:text-3xl font-medium text-cv-text tracking-tight"
+              className="font-display text-2xl sm:text-3xl font-semibold text-cv-text tracking-[-0.02em]"
             >
               Community Reviews
             </h2>
@@ -174,7 +173,7 @@ export default function ReviewsSection({
           <button
             type="button"
             onClick={handleOpenComposer}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-cv-btn-primary hover:bg-cv-btn-primary-hover text-cv-btn-primary-text font-sans text-xs font-bold tracking-wider uppercase transition-colors shadow-cv-card cursor-pointer self-start sm:self-auto"
+            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-cv-btn-primary hover:bg-cv-btn-primary-hover text-cv-btn-primary-text font-sans text-xs font-semibold tracking-wide transition-colors cursor-pointer self-start sm:self-auto"
           >
             {userReview ? (
               <>
@@ -198,7 +197,7 @@ export default function ReviewsSection({
                 CINEVAULT MEMBER SCORE
               </span>
               <div className="flex items-baseline space-x-2">
-                <span className="font-editorial text-4xl font-medium text-cv-text">
+                <span className="font-sans text-4xl font-semibold tracking-tight text-cv-text tabular-nums">
                   {aggregate.averageRating !== null
                     ? aggregate.averageRating.toFixed(1)
                     : '—'}
@@ -214,7 +213,7 @@ export default function ReviewsSection({
               </p>
 
               <div className="flex flex-wrap gap-2 pt-2 text-[11px] font-mono">
-                <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-600 dark:text-emerald-300 font-bold">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/12 border border-emerald-500/35 text-emerald-300 font-semibold">
                   Positive (7-10): {aggregate.positiveCount}
                 </span>
                 <span className="px-2 py-0.5 rounded bg-cv-surface border border-cv-border text-cv-text-secondary">
@@ -226,25 +225,31 @@ export default function ReviewsSection({
               </div>
             </div>
 
-            {/* 10-Point Rating Distribution */}
+            {/* 10-Point OKLCH Chart Rating Distribution */}
             <div className="lg:col-span-8 space-y-1.5" aria-label="Rating distribution from 10 to 1">
               {aggregate.distribution.map((bucket) => {
                 const widthPercent =
                   aggregate.totalCount > 0
                     ? Math.round((bucket.count / maxBucketCount) * 100)
                     : 0;
+                const barTone =
+                  bucket.score >= 8
+                    ? 'bg-cv-amber'
+                    : bucket.score >= 6
+                      ? 'bg-cv-cobalt'
+                      : 'bg-zinc-500';
                 return (
                   <div key={bucket.score} className="flex items-center gap-3 text-xs font-mono">
-                    <span className="w-6 text-right font-bold text-cv-accent">
+                    <span className="w-6 text-right font-semibold text-cv-text-secondary tabular-nums">
                       {bucket.score}
                     </span>
-                    <div className="flex-1 h-2.5 rounded-full bg-cv-surface overflow-hidden">
+                    <div className="flex-1 h-2 rounded-full bg-cv-surface overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-cv-accent transition-all duration-300"
+                        className={`h-full rounded-full ${barTone} transition-all duration-300`}
                         style={{ width: `${widthPercent}%` }}
                       />
                     </div>
-                    <span className="w-10 text-right text-[11px] text-cv-text-muted">
+                    <span className="w-10 text-right text-[11px] text-cv-text-muted tabular-nums">
                       {bucket.count}
                     </span>
                   </div>
@@ -331,7 +336,7 @@ export default function ReviewsSection({
             <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-cv-danger/12 text-cv-danger-text border border-cv-danger/35">
               <AlertTriangle className="h-5 w-5" />
             </div>
-            <h3 className="font-editorial text-lg font-medium">
+            <h3 className="font-sans text-lg font-semibold text-cv-text">
               Unable to Load Community Reviews
             </h3>
             <p className="text-xs sm:text-sm font-sans text-cv-text-secondary max-w-lg mx-auto">
@@ -349,7 +354,7 @@ export default function ReviewsSection({
           </div>
         ) : reviews.length === 0 ? (
           <div className="bg-cv-card border border-cv-border rounded-2xl p-8 text-center space-y-3 text-cv-text shadow-cv-card">
-            <h3 className="font-editorial text-lg font-medium text-cv-text">
+            <h3 className="font-sans text-lg font-semibold text-cv-text">
               No Reviews Published Yet
             </h3>
             <p className="text-xs sm:text-sm font-sans text-cv-text-secondary max-w-md mx-auto">
@@ -366,8 +371,8 @@ export default function ReviewsSection({
                 role="group"
                 aria-label="Filter community reviews by rating"
               >
-                <span className="inline-flex items-center space-x-1 text-[11px] font-mono font-bold text-cv-text-muted uppercase mr-1">
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-cv-accent" />
+                <span className="inline-flex items-center space-x-1 text-[11px] font-mono text-cv-text-muted uppercase mr-1">
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-cv-text-secondary" />
                   <span>Filter:</span>
                 </span>
                 {(
@@ -411,8 +416,8 @@ export default function ReviewsSection({
                 role="group"
                 aria-label="Sort community reviews"
               >
-                <span className="inline-flex items-center space-x-1 text-[11px] font-mono font-bold text-cv-text-muted uppercase mr-1">
-                  <ArrowUpDown className="h-3.5 w-3.5 text-cv-accent" />
+                <span className="inline-flex items-center space-x-1 text-[11px] font-mono text-cv-text-muted uppercase mr-1">
+                  <ArrowUpDown className="h-3.5 w-3.5 text-cv-text-secondary" />
                   <span>Sort:</span>
                 </span>
                 {(
@@ -452,7 +457,7 @@ export default function ReviewsSection({
 
             {visibleReviews.length === 0 ? (
               <div className="bg-cv-card border border-cv-border rounded-2xl p-8 text-center space-y-3 text-cv-text shadow-cv-card">
-                <p className="font-editorial text-base font-medium text-cv-text">
+                <p className="font-sans text-base font-medium text-cv-text">
                   No {ratingFilter} reviews match this filter yet.
                 </p>
                 <button

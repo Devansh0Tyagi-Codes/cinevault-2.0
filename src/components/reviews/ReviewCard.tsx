@@ -49,7 +49,7 @@ export default function ReviewCard({
       {/* Card Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center space-x-3 min-w-0">
-          <div className="h-10 w-10 rounded-xl overflow-hidden bg-cv-btn-primary border border-cv-border flex items-center justify-center text-cv-btn-primary-text font-editorial text-sm font-medium shrink-0">
+          <div className="h-10 w-10 rounded-xl overflow-hidden bg-cv-surface border border-cv-border-strong flex items-center justify-center text-cv-text font-sans text-sm font-semibold shrink-0">
             {!brokenAvatar && review.authorAvatarUrl ? (
               <img
                 src={review.authorAvatarUrl}
@@ -68,18 +68,18 @@ export default function ReviewCard({
                 {review.authorName}
               </span>
               {isOwner && (
-                <span className="px-2 py-0.5 rounded bg-cv-accent/15 border border-cv-accent/35 text-[10px] font-mono font-bold uppercase tracking-wider text-cv-accent">
+                <span className="px-2 py-0.5 rounded bg-cv-cobalt/15 text-[10px] font-sans font-semibold uppercase tracking-wider text-blue-300">
                   Your Review
                 </span>
               )}
               {review.containsSpoilers && (
-                <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-cv-danger/12 border border-cv-danger/35 text-[10px] font-mono font-bold uppercase tracking-wider text-cv-danger-text">
+                <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-cv-danger/15 text-[10px] font-sans font-bold uppercase tracking-wider text-cv-danger-text">
                   <ShieldAlert className="h-3 w-3" />
                   <span>Spoilers</span>
                 </span>
               )}
             </div>
-            <p className="text-[11px] font-mono text-cv-text-muted">
+            <p className="text-xs font-sans text-zinc-400 tabular-nums">
               {formattedDate}
               {wasEdited ? ' • Edited' : ''}
             </p>
@@ -87,8 +87,8 @@ export default function ReviewCard({
         </div>
 
         {/* Rating Badge */}
-        <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-cv-surface border border-cv-border text-xs font-mono font-bold text-cv-text shrink-0">
-          <Star className="h-3.5 w-3.5 text-cv-accent fill-cv-accent" />
+        <div className="inline-flex items-center space-x-1.5 text-xs font-sans font-semibold text-white tabular-nums shrink-0">
+          <Star className="h-3.5 w-3.5 text-cv-amber fill-cv-amber" />
           <span>{review.rating}/10</span>
         </div>
       </div>
@@ -125,7 +125,7 @@ export default function ReviewCard({
       ) : (
         <div className="space-y-1.5">
           {review.title && (
-            <h3 className="font-editorial text-lg font-medium text-cv-text">
+            <h3 className="font-sans text-base sm:text-lg font-semibold text-cv-text">
               {review.title}
             </h3>
           )}
@@ -138,7 +138,7 @@ export default function ReviewCard({
                 type="button"
                 onClick={() => setIsSpoilerRevealed(false)}
                 aria-expanded={true}
-                className="inline-flex items-center space-x-1.5 text-[11px] font-mono font-bold text-cv-accent hover:text-cv-accent-hover underline underline-offset-2 cursor-pointer"
+                className="inline-flex items-center space-x-1.5 text-[11px] font-mono font-medium text-cv-text-secondary hover:text-cv-text underline underline-offset-2 cursor-pointer"
               >
                 <EyeOff className="h-3 w-3" />
                 <span>Hide Spoiler</span>
@@ -185,7 +185,7 @@ export default function ReviewCard({
                 className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-cv-surface hover:bg-cv-surface-hover border border-cv-border text-xs font-mono font-bold text-cv-text transition-colors cursor-pointer"
                 aria-label="Edit your review"
               >
-                <Edit3 className="h-3.5 w-3.5 text-cv-accent" />
+                <Edit3 className="h-3.5 w-3.5 text-cv-text-secondary" />
                 <span>Edit</span>
               </button>
               <button

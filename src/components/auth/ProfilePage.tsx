@@ -137,7 +137,7 @@ export default function ProfilePage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/"
-            className="inline-flex items-center space-x-2 text-xs font-mono font-bold text-cv-text-secondary hover:text-cv-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-accent rounded px-1 py-0.5"
+            className="inline-flex items-center space-x-2 text-xs font-mono font-bold text-cv-text-secondary hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-ring rounded px-1 py-0.5"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>BACK TO DISCOVERY</span>
@@ -147,12 +147,12 @@ export default function ProfilePage() {
             type="button"
             onClick={handleSignOut}
             disabled={isSigningOut}
-            className="inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border text-xs font-mono font-bold text-cv-text transition-colors cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-cv-surface hover:bg-cv-surface-hover border border-cv-border-strong text-xs font-mono font-bold text-cv-text transition-colors cursor-pointer disabled:opacity-60"
           >
             {isSigningOut ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <LogOut className="h-3.5 w-3.5 text-cv-accent" />
+              <LogOut className="h-3.5 w-3.5 text-cv-text-secondary" />
             )}
             <span>{isSigningOut ? 'SIGNING OUT...' : 'SIGN OUT'}</span>
           </button>
@@ -160,8 +160,8 @@ export default function ProfilePage() {
 
         <div className="bg-cv-card border border-cv-border rounded-2xl shadow-cv-card overflow-hidden text-cv-text">
           {/* Profile Header */}
-          <div className="p-6 sm:p-8 border-b border-cv-border flex flex-col sm:flex-row sm:items-center gap-5 bg-cv-surface/65">
-            <div className="h-16 w-16 rounded-2xl overflow-hidden bg-cv-btn-primary border border-cv-border flex items-center justify-center text-cv-btn-primary-text font-editorial text-2xl font-medium shrink-0 shadow-cv-subtle">
+          <div className="p-6 sm:p-8 border-b border-cv-border flex flex-col sm:flex-row sm:items-center gap-5 bg-cv-surface/40">
+            <div className="h-16 w-16 rounded-2xl overflow-hidden bg-cv-surface border border-cv-border-strong flex items-center justify-center text-white font-sans text-2xl font-bold shrink-0 shadow-cv-subtle">
               {activeAvatarSrc ? (
                 <img
                   src={activeAvatarSrc}
@@ -175,13 +175,13 @@ export default function ProfilePage() {
             </div>
 
             <div className="space-y-1 min-w-0 flex-1">
-              <div className="inline-flex items-center space-x-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-cv-success-text bg-cv-success/15 border border-cv-success/35 px-2 py-0.5 rounded">
+              <div className="inline-flex items-center space-x-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded">
                 <ShieldCheck className="h-3 w-3" />
                 <span>AUTHENTICATED MEMBER</span>
               </div>
               <h1
                 id="profile-page-title"
-                className="font-editorial text-2xl font-medium text-cv-text truncate"
+                className="font-sans text-2xl font-bold tracking-tight text-cv-text truncate"
               >
                 {resolvedName}
               </h1>
@@ -194,16 +194,16 @@ export default function ProfilePage() {
             {profileError && (
               <div
                 role="alert"
-                className="rounded-xl bg-cv-accent/12 border border-cv-accent/40 p-3.5 flex items-center justify-between gap-3 text-xs text-cv-text"
+                className="rounded-xl bg-cv-danger/10 border border-cv-danger/35 p-3.5 flex items-center justify-between gap-3 text-xs text-cv-danger-text"
               >
                 <div className="flex items-start space-x-2">
-                  <AlertCircle className="h-4 w-4 text-cv-accent shrink-0 mt-0.5" />
+                  <AlertCircle className="h-4 w-4 text-cv-danger shrink-0 mt-0.5" />
                   <span>{profileError}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => void refreshProfile()}
-                  className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-cv-surface border border-cv-border font-mono font-bold text-[11px] text-cv-accent hover:bg-cv-surface-hover shrink-0 cursor-pointer"
+                  className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-cv-surface border border-cv-border-strong font-mono font-bold text-[11px] text-cv-text hover:bg-cv-surface-hover shrink-0 cursor-pointer"
                 >
                   <RotateCcw className="h-3 w-3" />
                   <span>RETRY</span>
@@ -235,7 +235,7 @@ export default function ProfilePage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="profile-display-name"
-                  className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
+                  className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-text-secondary"
                 >
                   Display Name
                 </label>
@@ -257,7 +257,7 @@ export default function ProfilePage() {
                   aria-describedby={
                     fieldErrors.displayName ? 'profile-name-error' : undefined
                   }
-                  className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
+                  className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-canvas focus:bg-cv-card border border-cv-border-strong focus:border-cv-ring rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
                 />
                 {fieldErrors.displayName && (
                   <p id="profile-name-error" className="text-xs font-sans text-cv-danger-text">
@@ -269,7 +269,7 @@ export default function ProfilePage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="profile-avatar-url"
-                  className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-accent"
+                  className="block text-xs font-mono font-bold uppercase tracking-wider text-cv-text-secondary"
                 >
                   Avatar Image URL (Optional)
                 </label>
@@ -292,7 +292,7 @@ export default function ProfilePage() {
                   aria-describedby={
                     fieldErrors.avatarUrl ? 'profile-avatar-error' : undefined
                   }
-                  className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-surface focus:bg-cv-card border border-cv-border focus:border-cv-accent rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
+                  className="w-full px-3.5 py-2.5 text-sm font-sans bg-cv-canvas focus:bg-cv-card border border-cv-border-strong focus:border-cv-ring rounded-xl text-cv-text placeholder:text-cv-text-muted focus:outline-none transition-colors"
                 />
                 {fieldErrors.avatarUrl && (
                   <p id="profile-avatar-error" className="text-xs font-sans text-cv-danger-text">
@@ -330,7 +330,7 @@ export default function ProfilePage() {
                   </button>
 
                   {hasUnsavedChanges && (
-                    <span className="text-[11px] font-mono font-semibold text-cv-accent">
+                    <span className="text-[11px] font-mono font-semibold text-cv-cobalt">
                       Unsaved changes
                     </span>
                   )}
@@ -338,7 +338,7 @@ export default function ProfilePage() {
 
                 <Link
                   to="/reset-password"
-                  className="text-xs font-mono font-bold text-cv-accent hover:text-cv-accent-hover underline underline-offset-2"
+                  className="text-xs font-mono font-bold text-cv-cobalt hover:text-blue-400 underline underline-offset-2"
                 >
                   Update Password
                 </Link>
@@ -349,14 +349,14 @@ export default function ProfilePage() {
             <div className="pt-5 border-t border-cv-border grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <Link
                 to="/watchlist"
-                className="flex items-center justify-between p-4 rounded-xl bg-cv-surface/70 hover:bg-cv-surface border border-cv-border hover:border-cv-accent/60 transition-colors group"
+                className="flex items-center justify-between p-4 rounded-xl bg-cv-surface/50 hover:bg-cv-surface border border-cv-border hover:border-cv-cobalt/50 transition-colors group"
               >
                 <div className="flex items-center space-x-3">
-                  <div className="h-9 w-9 rounded-lg bg-cv-btn-primary text-cv-btn-primary-text flex items-center justify-center shrink-0">
+                  <div className="h-9 w-9 rounded-lg bg-cv-cobalt/15 border border-cv-cobalt/35 text-cv-cobalt flex items-center justify-center shrink-0">
                     <Bookmark className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="font-sans text-sm font-bold text-cv-text group-hover:text-cv-accent">
+                    <p className="font-sans text-sm font-bold text-cv-text group-hover:text-white">
                       My Watchlist
                     </p>
                     <p className="text-[11px] font-mono text-cv-text-muted">
@@ -364,14 +364,14 @@ export default function ProfilePage() {
                     </p>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-md bg-cv-card border border-cv-border text-xs font-mono font-bold text-cv-accent">
+                <span className="px-2.5 py-1 rounded-md bg-cv-card border border-cv-border text-xs font-mono font-bold text-cv-text">
                   {watchlistQuery.isLoading ? '...' : watchlistQuery.items.length}
                 </span>
               </Link>
 
               <Link
                 to="/favorites"
-                className="flex items-center justify-between p-4 rounded-xl bg-cv-surface/70 hover:bg-cv-surface border border-cv-border hover:border-cv-heart/60 transition-colors group"
+                className="flex items-center justify-between p-4 rounded-xl bg-cv-surface/50 hover:bg-cv-surface border border-cv-border hover:border-cv-heart/60 transition-colors group"
               >
                 <div className="flex items-center space-x-3">
                   <div className="h-9 w-9 rounded-lg bg-cv-heart/15 border border-cv-heart/35 text-cv-heart flex items-center justify-center shrink-0">
@@ -386,7 +386,7 @@ export default function ProfilePage() {
                     </p>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-md bg-cv-card border border-cv-border text-xs font-mono font-bold text-cv-accent">
+                <span className="px-2.5 py-1 rounded-md bg-cv-card border border-cv-border text-xs font-mono font-bold text-cv-text">
                   {favoritesQuery.isLoading ? '...' : favoritesQuery.items.length}
                 </span>
               </Link>
@@ -394,16 +394,16 @@ export default function ProfilePage() {
 
             {/* Account Metadata */}
             <div className="pt-5 border-t border-cv-border grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono text-cv-text-muted">
-              <div className="rounded-xl bg-cv-surface/65 border border-cv-border p-3 space-y-1">
-                <span className="flex items-center space-x-1.5 font-bold text-cv-accent">
+              <div className="rounded-xl bg-cv-surface/50 border border-cv-border p-3 space-y-1">
+                <span className="flex items-center space-x-1.5 font-bold text-cv-text-secondary">
                   <UserIcon className="h-3.5 w-3.5" />
                   <span>ACCOUNT ID</span>
                 </span>
-                <p className="truncate text-[11px] text-cv-text-secondary">{user?.id}</p>
+                <p className="truncate text-[11px] text-cv-text-muted">{user?.id}</p>
               </div>
-              <div className="rounded-xl bg-cv-surface/65 border border-cv-border p-3 space-y-1">
-                <span className="font-bold text-cv-accent block">PROFILE RECORD</span>
-                <p className="text-[11px] text-cv-text-secondary">
+              <div className="rounded-xl bg-cv-surface/50 border border-cv-border p-3 space-y-1">
+                <span className="font-bold text-cv-text-secondary block">PROFILE RECORD</span>
+                <p className="text-[11px] text-cv-text-muted">
                   {profile?.updated_at
                     ? `Updated ${new Date(profile.updated_at).toLocaleDateString()}`
                     : 'Backed by Supabase RLS (public.profiles)'}
