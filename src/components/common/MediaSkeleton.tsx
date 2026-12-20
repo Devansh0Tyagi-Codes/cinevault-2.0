@@ -21,14 +21,14 @@ export default function MediaSkeleton({
 
   return (
     <div
-      className={`animate-pulse rounded-lg border border-cv-border bg-cv-card text-cv-accent ${aspectClass} ${className} flex items-center justify-center overflow-hidden relative`}
+      className={`animate-pulse rounded-xl border border-cv-border bg-cv-card text-cv-text-muted ${aspectClass} ${className} flex items-center justify-center overflow-hidden relative`}
       aria-label="Loading cinematic media..."
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-cv-surface/40 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-cv-surface/50 to-transparent"
       />
-      <span className="relative z-10 text-[10px] font-sans font-medium tracking-[0.16em] uppercase opacity-75">
+      <span className="relative z-10 text-[10px] font-mono font-medium tracking-[0.16em] uppercase opacity-65">
         Loading
       </span>
     </div>

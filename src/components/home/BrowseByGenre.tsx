@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Film, Tv } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   useDiscoveryFeed,
   useGenres,
@@ -12,30 +13,11 @@ import SectionHeader from './SectionHeader';
 import PosterCarousel from './PosterCarousel';
 
 const CURATED_MOVIE_GENRE_IDS = [
-  18, // Drama
-  878, // Science Fiction
-  53, // Thriller
-  80, // Crime
-  28, // Action
-  35, // Comedy
-  10749, // Romance
-  9648, // Mystery
-  36, // History
-  14, // Fantasy
-  16, // Animation
-  27, // Horror
-  99, // Documentary
+  18, 878, 53, 80, 28, 35, 10749, 9648, 36, 14, 16, 27, 99,
 ];
 
 const CURATED_TV_GENRE_IDS = [
-  18, // Drama
-  10765, // Sci-Fi & Fantasy
-  80, // Crime
-  35, // Comedy
-  10759, // Action & Adventure
-  9648, // Mystery
-  99, // Documentary
-  16, // Animation
+  18, 10765, 80, 35, 10759, 9648, 99, 16,
 ];
 
 const FALLBACK_GENRE_NAMES: Record<number, string> = {
@@ -57,12 +39,12 @@ const FALLBACK_GENRE_NAMES: Record<number, string> = {
 };
 
 export default function BrowseByGenre() {
+  const prefersReducedMotion = useReducedMotion();
   const [mediaFilter, setMediaFilter] = useState<'movie' | 'tv'>('movie');
   const [selectedGenreId, setSelectedGenreId] = useState<number | undefined>(undefined);
   const [isExpanded, setIsExpanded] = useState(false);
 
   const { data: genreMap } = useGenres();
-  // Reuse already-cached homepage queries when "All" is active to avoid duplicate requests
   const trendingMovies = useTrendingMovies('week');
   const popularSeries = usePopularSeries();
 
@@ -104,18 +86,17 @@ export default function BrowseByGenre() {
   return (
     <section
       id="genres"
-      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas transition-colors duration-300"
+      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas-alt"
       aria-labelledby="browse-by-genre-title"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <SectionHeader
-          kicker="Curated Index · Filter by Mood & Form"
+          kicker="Curated Index · Mood & Format"
           title="Browse by Genre"
           titleId="browse-by-genre-title"
           subtitle={`Exploring ${activeGenreLabel ?? 'All Genres'} across ${
             mediaFilter === 'tv' ? 'television series' : 'feature films'
           }.`}
-          surface="light"
           viewAllLabel={allItems.length > 6 ? `View All (${allItems.length})` : undefined}
           isExpanded={isExpanded}
           onToggleExpand={
@@ -123,7 +104,7 @@ export default function BrowseByGenre() {
           }
           action={
             <div
-              className="inline-flex items-center rounded-xl border border-cv-border bg-cv-surface p-1 text-xs font-sans"
+              className="inline-flex items-center rounded-xl border border-cv-border bg-cv-card p-1 text-xs font-sans"
               role="group"
               aria-label="Filter genre catalog by format"
             >
@@ -131,9 +112,9 @@ export default function BrowseByGenre() {
                 type="button"
                 onClick={() => handleMediaSwitch('movie')}
                 aria-pressed={mediaFilter === 'movie'}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-medium transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
                   mediaFilter === 'movie'
-                    ? 'bg-cv-btn-primary text-cv-btn-primary-text shadow-sm'
+                    ? 'bg-cv-surface text-cv-text border border-cv-border-strong'
                     : 'text-cv-text-secondary hover:text-cv-text'
                 }`}
               >
@@ -144,9 +125,9 @@ export default function BrowseByGenre() {
                 type="button"
                 onClick={() => handleMediaSwitch('tv')}
                 aria-pressed={mediaFilter === 'tv'}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-medium transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
                   mediaFilter === 'tv'
-                    ? 'bg-cv-btn-primary text-cv-btn-primary-text shadow-sm'
+                    ? 'bg-cv-surface text-cv-text border border-cv-border-strong'
                     : 'text-cv-text-secondary hover:text-cv-text'
                 }`}
               >
@@ -157,9 +138,9 @@ export default function BrowseByGenre() {
           }
         />
 
-        {/* Clean Genre Navigation Strip */}
+        {/* 21st.dev Capsule Genre Pill Dock */}
         <div
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:flex-wrap"
+          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:flex-wrap"
           role="navigation"
           aria-label="Genre categories"
         >
@@ -170,13 +151,21 @@ export default function BrowseByGenre() {
               setIsExpanded(false);
             }}
             aria-pressed={selectedGenreId === undefined}
-            className={`px-3.5 py-1.5 rounded-sm border text-xs font-sans font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+            className={`relative px-3.5 py-1.5 rounded-full border text-xs font-sans font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
               selectedGenreId === undefined
-                ? 'bg-cv-btn-primary border-cv-btn-primary text-cv-btn-primary-text'
-                : 'bg-cv-surface border-cv-border text-cv-text-secondary hover:border-cv-accent/70 hover:text-cv-text'
+                ? 'border-cv-accent text-cv-accent-ink font-semibold'
+                : 'bg-cv-card border-cv-border text-cv-text-secondary hover:border-cv-border-strong hover:text-cv-text'
             }`}
           >
-            All Genres
+            {selectedGenreId === undefined && (
+              <motion.span
+                layoutId={prefersReducedMotion ? undefined : 'genre-capsule-active'}
+                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                aria-hidden="true"
+                className="absolute inset-0 rounded-full bg-cv-accent"
+              />
+            )}
+            <span className="relative z-10">All Genres</span>
           </button>
 
           {genreOptions.map((genre) => {
@@ -190,13 +179,21 @@ export default function BrowseByGenre() {
                   setIsExpanded(false);
                 }}
                 aria-pressed={isActive}
-                className={`px-3.5 py-1.5 rounded-sm border text-xs font-sans font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                className={`relative px-3.5 py-1.5 rounded-full border text-xs font-sans font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                   isActive
-                    ? 'bg-cv-btn-primary border-cv-btn-primary text-cv-btn-primary-text'
-                    : 'bg-cv-surface border-cv-border text-cv-text-secondary hover:border-cv-accent/70 hover:text-cv-text'
+                    ? 'border-cv-accent text-cv-accent-ink font-semibold'
+                    : 'bg-cv-card border-cv-border text-cv-text-secondary hover:border-cv-border-strong hover:text-cv-text'
                 }`}
               >
-                {genre.label}
+                {isActive && (
+                  <motion.span
+                    layoutId={prefersReducedMotion ? undefined : 'genre-capsule-active'}
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full bg-cv-accent"
+                  />
+                )}
+                <span className="relative z-10">{genre.label}</span>
               </button>
             );
           })}
@@ -206,12 +203,11 @@ export default function BrowseByGenre() {
         {activeFeed.isLoading ? (
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
-              <MediaSkeleton key={i} aspectRatio="2/3" surface="light" />
+              <MediaSkeleton key={i} aspectRatio="2/3" />
             ))}
           </div>
         ) : activeFeed.isError ? (
           <ErrorCard
-            surface="light"
             title="Genre Discovery Unavailable"
             message={
               activeFeed.error instanceof Error
@@ -222,7 +218,7 @@ export default function BrowseByGenre() {
           />
         ) : visibleItems.length === 0 ? (
           <div className="p-8 text-center rounded-xl bg-cv-card border border-cv-border space-y-2">
-            <h3 className="font-editorial text-lg font-medium text-cv-text">
+            <h3 className="font-sans text-lg font-medium text-cv-text">
               No Titles Found in {activeGenreLabel}
             </h3>
             <p className="font-sans text-xs text-cv-text-secondary">
@@ -232,7 +228,6 @@ export default function BrowseByGenre() {
         ) : (
           <PosterCarousel
             items={visibleItems}
-            surface="light"
             ariaLabel={`${activeGenreLabel ?? 'All'} ${mediaFilter} selection`}
             isExpanded={isExpanded}
           />

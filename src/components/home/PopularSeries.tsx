@@ -16,15 +16,15 @@ export default function PopularSeries() {
   return (
     <section
       id="series"
-      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas transition-colors duration-300"
+      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas-alt"
       aria-labelledby="popular-tv-title"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <SectionHeader
-          kicker="Episodic Television · Acclaimed Series"
+          kicker="Episodic Television · Global Series"
           title="Popular TV Shows"
           titleId="popular-tv-title"
-          subtitle="Long-form storytelling and prestige television series trending worldwide."
+          subtitle="Acclaimed multi-season series and episodic premieres trending worldwide."
           viewAllLabel={`View All (${allItems.length})`}
           isExpanded={isExpanded}
           onToggleExpand={
@@ -43,7 +43,7 @@ export default function PopularSeries() {
         ) : (
           <SkeletonHandoff
             isLoading={isLoading}
-            contentKey={`series-${visibleItems.length}`}
+            contentKey="popular-series-content"
             skeleton={
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                 {Array.from({ length: 5 }).map((_, i) => (

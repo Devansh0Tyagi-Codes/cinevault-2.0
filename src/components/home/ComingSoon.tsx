@@ -31,14 +31,14 @@ export default function ComingSoon() {
   return (
     <section
       id="coming-soon"
-      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas transition-colors duration-300"
+      className="scroll-mt-16 py-12 sm:py-16 border-b border-cv-border bg-cv-canvas-alt"
       aria-labelledby="coming-soon-title"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <SectionHeader
           kicker={
             data?.isMockMode
-              ? 'Demonstration Timeline · Upcoming'
+              ? 'Demo Timeline · Upcoming'
               : `Upcoming Premieres · ${preferredRegion}`
           }
           title="Coming Soon"

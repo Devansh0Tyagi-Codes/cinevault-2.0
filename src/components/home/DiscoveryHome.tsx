@@ -1,4 +1,5 @@
 import CinematicHero from './CinematicHero';
+import StudioMarquee from './StudioMarquee';
 import TrendingMovies from './TrendingMovies';
 import BrowseByGenre from './BrowseByGenre';
 import LatestReleases from './LatestReleases';
@@ -12,8 +13,11 @@ import WatchlistTeaser from './WatchlistTeaser';
 export default function DiscoveryHome() {
   return (
     <>
-      {/* 2. Featured Movie Hero (with Trending Rail) */}
+      {/* 2. Featured Movie Hero (with Trending Queue) */}
       <CinematicHero />
+
+      {/* Studio Index Marquee Ticker */}
+      <StudioMarquee />
 
       {/* 3. Trending Now */}
       <TrendingMovies />
